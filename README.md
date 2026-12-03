@@ -1,0 +1,163 @@
+# Office Internal System
+
+The company's internal system for the work we deliver: **projects** from start to delivery (and the works-done list
+that follows), the **hosting** each one runs on, a **password vault** for the credentials to reach it, the **tasks**
+and **sprints** inside each project, the **time** spent on them, and the **invoices** that bill it. A **HTML5 +
+Tailwind CSS + vanilla ES modules SPA** on **Node.js (Express) + MySQL**, built to the CIRERMS standard and hosted on
+shared cPanel for now, ready to move to a VPS.
+
+> **Status (03/12/2026): planned, not built.** The plan is `docs/PLAN.md` (Revision 2); the work is handed out in
+> `docs/waves/`. Wave 0 (the deployed skeleton and the design) is the first to start. Each package updates this file
+> with what it built.
+
+---
+
+## 1. What it does
+
+| Area | Pages | Package |
+|---|---|---|
+| Accounts | Sign in with 2FA (every user), first sign-in (password and 2FA enrolment), Forgot Password, the session lock | S0, WP1 |
+| Administration | Manage Users, Manage Roles, Audit Trail, Static Tables (each with Print List), Settings | S0, WP1, WP2, P1 |
+| Projects | Projects and their record (members, repos, stack, links, environments, activity), Clients, Works Done; the project sheet and works-done report | WP3 |
+| Hosting | Servers ("what runs here"), Domains and renewals, environments and their deployment history; the server sheet and renewals report | WP4 |
+| Search and imports | Ctrl K across projects, clients, repos, URLs, domains and server IPs; Excel imports | WP5 |
+| Vault | Secrets by project, environment, server and company; reveal with re-authentication; grants; the offboarding checklist | WP6, WP7 |
+| Tasks | Board, list, My Tasks, comments and mentions, e-mail notifications; the task report. Built in-house | WP8 |
+| Sprints | The backlog, planning, starting and completing a sprint, points, the burndown; the sprint report | D4, WP9 |
+| Time | My Time (a week at a glance), a timer, time on each task, Team Time for leads and administrators; timesheets | D4, WP10 |
+| Billing | Rates, invoices drafted from logged time and fixed lines, issuing, voiding, payments, e-mailing an invoice; the billing report (administrators only) | D4, WP11 |
+| Dashboard | Tiles for projects, renewals, deployments, tasks, sprints, hours, billing and the vault's health; Excel and CSV exports | WP12 |
+| Printouts | PDFs made on the server from approved templates, opened in the app's own preview | D3, P1 and each module |
+| Installable app | Installs on a phone or desktop; an offline page and an update banner | X1 |
+| User guide | In the app (Ctrl+H, `#guide`), cut to each person's privileges, searchable, and as a PDF book | G1, G2 |
+| Handbook | Developer documents and runbooks, built into one Word file and one PDF | K1 |
+| CI and deployment | Rule checks and every walkthrough on every push; a deploy to the host that the owner starts | C1 |
+
+Two roles are seeded: **Administrator** (everything) and **Developer** (every project and task; edits their own work
+and the projects they belong to; logs their own time; reaches secrets through project membership). A project's
+**lead** also reaches its production secrets, manages its members, plans its sprints and sees its team's time.
+Billing is the Administrator's alone.
+
+## 2. Tech stack
+
+| Layer | Choice |
+|---|---|
+| Frontend | `public/`: `index.html` (sign in), `app.html` (the shell), screens in `public/js/sections/` drawn with the component kit in `public/js/ui/`; Tailwind CSS v3 precompiled to `public/css/output.css`; Lucide icons from one sprite. No framework, no build chain, no CDN |
+| Backend | Node.js 20 + Express 4, module-first (`src/modules/<module>/`), each module in three layers: `*.routes.js` → `*.service.js` → `*.repo.js` |
+| Database | MySQL 8 (or MariaDB 10.11+) through `mysql2`, parameterised SQL, no ORM; `-- UP` / `-- DOWN` migrations with checksums (`migrate.js`) |
+| Security | JWT in an HttpOnly `SameSite=Strict` cookie naming a session row; TOTP 2FA (`otplib`) with recovery codes; Forgot Password by e-mailed code; `bcryptjs`; `helmet` with a strict CSP; rate limits and lockout; AES-256-GCM for the vault (Node's `crypto`) |
+| Printouts | Handlebars templates made into PDFs by Chromium (`puppeteer-core` + `@sparticuz/chromium`); shown in the app's preview (PDF.js on phones) |
+| Mail and jobs | `nodemailer` through the cPanel mailbox; daily and nightly cron scripts (`scripts/cron/`), no in-process timers |
+| Imports and exports | `exceljs` |
+| Installable app | A web app manifest and a service worker that caches only the app's own static files |
+| CI | GitHub Actions: rule checks and every Playwright walkthrough on every push; a deploy the owner starts |
+| Hosting | A cPanel Node.js app (Passenger) now; a VPS later. Docker for local development |
+
+## 3. Documentation
+
+- [CONVENTIONS.md](CONVENTIONS.md): the binding rules (stack, layout, database, frontend, access, the vault, printouts,
+  CI, the guide and handbook, hosting).
+- [CLAUDE.md](CLAUDE.md): the brief for AI coding sessions working in this repository.
+- [docs/waves/README.md](docs/waves/README.md): every package, its order, its branch, its model and effort, the rules,
+  checks and report note.
+- [docs/PLAN.md](docs/PLAN.md): the plan (Revision 2, with a note of what changed since) and the status of every
+  package.
+- `docs/design/demo.html`: the approved look and pages (D1, D2, D4); `docs/design/printouts/`: the approved printouts
+  (D3, D4).
+- `docs/manual/`: the user guide's chapters (G1, G2).
+- `docs/development/` and `docs/handbook/`: the developer documents and the technical handbook (K1).
+- `docs/runbooks/`: hosting, deployment, database recovery, restore drill, key custody, VPS migration,
+  troubleshooting (as the packages write them).
+- `docs/reports/`: one report note per package.
+- CIRERMS (`hicadsystems/cirerms`): the standard this project follows; its `CONVENTIONS.md` holds the full frontend
+  and printout rules.
+
+## 4. Quick start (development)
+
+1. Node.js `>= 20`, and MySQL 8 in Docker:
+   ```bash
+   docker run -d --name ois-db -e MYSQL_ROOT_PASSWORD=rootpw -e MYSQL_DATABASE=ois -e MYSQL_USER=ois -e MYSQL_PASSWORD=ois_password -p 3306:3306 mirror.gcr.io/library/mysql:8.0
+   ```
+2. Configure:
+   ```bash
+   cp .env.example .env
+   ```
+   Set the database credentials above and a long random `JWT_SECRET`.
+3. Make a development vault key (written where `VAULT_KEY_FILE` points; never commit it):
+   ```bash
+   npm run vault:keygen
+   ```
+4. Install, build the database with its demo data, and start:
+   ```bash
+   npm ci
+   npm run migrate:fresh
+   npm start
+   ```
+5. Open **http://localhost:3000** and sign in with a demo account (section 8).
+
+## 5. Configuration (`.env`)
+
+| Variable | Meaning |
+|---|---|
+| `NODE_ENV`, `HOST`, `PORT` | `production` on the host; it turns off demo seeds, `migrate:fresh` and debug pages |
+| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_POOL_LIMIT` | The database |
+| `JWT_SECRET`, `JWT_EXPIRES_IN` | The session token |
+| `SESSION_IDLE_MINUTES` | Minutes without use before the screen locks (default 15) |
+| `VAULT_KEY_FILE` | The master key file (or `VAULT_KEY_<n>` and `VAULT_KEY_CURRENT`). Kept outside the folders cPanel backs up where the host allows it, and never with a database backup |
+| `BACKUP_KEY`, `BACKUP_DIR` | The key that encrypts the nightly dump (not the vault key) and where dumps are kept |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` | The mailbox (Forgot Password codes, reminders, notifications). With no `SMTP_HOST`, development writes each message to `MAIL_DIR` (`storage/mail/`) instead |
+| `PDF_CHROMIUM_PATH`, `PDF_TEMP_DIR`, `PDF_TAB_POOL_SIZE`, `PDF_BROWSER_IDLE_MS`, `PDF_BROWSER_MAX_PAGES`, `PDF_TIMEOUT_MS`, `PDF_FONT_WAIT_MS`, `PDF_MAX_HTML_MB` | Printouts, as CIRERMS. On the shared host leave `PDF_CHROMIUM_PATH` empty and set `PDF_TEMP_DIR` to a folder inside the app |
+
+Business values that may change (lockout, reveal limits, re-authentication time, reminder days, the time zone printed
+on PDFs, the time edit window, and billing's currency, VAT, payment terms, invoice prefix and the details printed on
+invoices) are **settings** in the database, changed on the Settings page, not variables.
+
+## 6. Commands
+
+| Command | Does |
+|---|---|
+| `npm start` / `npm run dev` | Start the server (`dev` restarts on changes) |
+| `npm run migrate:up` / `migrate:down [n]` / `migrate:status` | Apply, roll back or list migrations |
+| `npm run migrate:fresh` | Drop everything, migrate and seed (refused in production) |
+| `npm run migrate:make <name>` | Scaffold a migration |
+| `npm run seed` | Run the seeds (demo seeds outside production only) |
+| `npm run admin:create` | Make the first administrator in production (prints a one-time password once) |
+| `npm run vault:keygen` | Write a new vault key file |
+| `npm run check:host` | Check the database, sessions, mail, encryption and one PDF on this machine (prints no secret) |
+| `npm run cron:daily` / `npm run cron:backup` | What the host's cron jobs run: the daily jobs, the nightly backup |
+| `npm run css:build` | Rebuild `public/css/output.css` after adding classes |
+| `npm run icons:build` / `npm run icons:pwa` | Rebuild the icon sprite; rebuild the installable app's icons from the logo |
+| `npm run demo:build` | Rebuild the design demo (`docs/design/demo.html`) |
+| `npm run printouts:render` | Render D3's sample printouts to `docs/design/printouts/pdf/` |
+| `npm run guide:shots [-- --stale]` / `npm run guide:check` | Retake the user guide's pictures; check the chapters against the screens |
+| `npm run docs:book` | Rebuild the technical handbook (Word and PDF) |
+
+## 7. Deployment
+
+The app runs as a cPanel Node.js app. In short (S0 writes the full runbook, `docs/runbooks/deployment.md`, and what
+this host allows, `docs/runbooks/hosting.md`):
+
+1. The owner starts the **Deploy** workflow from `master` (C1): it puts the code on the host, runs
+   `npm ci --omit=dev` and `npm run migrate:up`, restarts the app and runs `npm run check:host`. By hand, the runbook
+   gives the same steps from the cPanel terminal.
+2. On a new install, `npm run admin:create`; the administrator signs in, changes the password and enrols in 2FA.
+3. Cron jobs: `npm run cron:daily` once a day, `npm run cron:backup` once a night.
+4. Limit the app by IP or put it behind Cloudflare Access if the host allows it.
+
+**Shared hosting is an accepted risk**: the host can in principle read the key, so the vault protects against a
+database leak or a stolen backup, not against the host. It stands until the move to a VPS
+(`docs/runbooks/vps-migration.md`), after which the master key and the most sensitive credentials are changed.
+
+## 8. Demo accounts (development only)
+
+The demo seeds (`src/db/seeds/demo/`) never run in production. WP1 adds the accounts and lists them here:
+`admin` (Administrator), `lead1` (a project lead), `dev1` and `dev2` (Developers), each with a demo password, a demo
+e-mail address and a demo 2FA secret the walkthroughs use, plus a locked and an inactive account.
+
+## 9. Tests and CI
+
+Playwright walkthroughs, one per module, in `tests/e2e/` (`<module>-walkthrough.js`). Each runs on a fresh database
+(`npm run migrate:fresh` first), checks the rules, privileges and audit rows through the API, every action through
+the screens and every printout in the preview, on desktop and phone, light and dark, and finishes in 5 minutes at
+most. CI runs every walkthrough and the rule checks on every push (`.github/workflows/ci.yml`). See
+`docs/waves/README.md`, section 3.
