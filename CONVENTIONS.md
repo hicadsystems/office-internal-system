@@ -26,6 +26,7 @@ file wins; the differences are listed under *Changes from the plan*.
 | Tasks | Built in-house (owner, 03/12/2026), not adopted from Jira, Linear or Plane |
 | Sprints, time, billing | Built in-house (owner, 03/12/2026): sprints and the backlog (WP9), time tracking (WP10), and rates, invoices and payments (WP11), designed by D4 (see *Sprints, time and billing*) |
 | Beyond the plan, in scope | CI on every push, and a deploy the owner starts (C1); printouts as PDFs with the in-app preview (D3, P1); Forgot Password (WP1); the installable app (X1); the user guide in the app and as a PDF book (G1, G2); the technical handbook as one Word file and one PDF (K1); sprints, time tracking and billing (D4, WP9 to WP11). All built the CIRERMS way |
+| Name | **Office Internal System**, short name **OIS** (owner, 03/12/2026): `ois` in the package, the database and the request header. The repository is `hicadsystems/office-internal-system` |
 | Current focus | Wave 0: the deployed skeleton (S0) and the design (D1) |
 
 ### Changes from the plan
@@ -471,7 +472,6 @@ CIRERMS's printouts, unchanged in how they work (CIRERMS `CONVENTIONS.md`, *Fron
 
 ## Open items
 
-- The system's name and short name (`OIS` is a working name).
 - The palette and logo (D1 proposes; the owner approves).
 - The plan's open questions: the access gate, the interim vault policy, the two key custodians, the host's limits
   (all in `docs/PLAN.md`, section 10).
