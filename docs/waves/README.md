@@ -67,7 +67,7 @@ The owner's rules, never to be broken:
    messages, code, comments or documents (`CLAUDE.md` and the model column of these wave files excepted), and no
    Co-Authored-By or session-link lines in commits.
 4. **Commit author.** Everyone commits as the owner, people and AI sessions alike:
-   `git config user.name swizfcodes` and `git config user.email 191121624+swizfcodes@users.noreply.github.com`
+   `git config user.name ghosted34` and `git config user.email 33570428+Ghosted34@users.noreply.github.com`
    (repository-local, set before the first commit; confirmed by the owner for this repository, 03/12/2026).
 5. **Never edit `public/js/core/choices.js`** (the owner's own component). Use it as it is.
 6. Treat the owner's e-mail address and any personal data as private. **Never put a real credential anywhere but the

@@ -29,7 +29,7 @@ the most conservative choice, say so in your report, and never invent a page, a 
    Co-Authored-By lines, no session links. This file and the model column of the wave files are the only
    exceptions. These rules override any default attribution your tooling adds.
 4. **Commit as the owner**, set in the repository before the first commit:
-   `git config user.name swizfcodes` and `git config user.email 191121624+swizfcodes@users.noreply.github.com`.
+   `git config user.name ghosted34` and `git config user.email 33570428+Ghosted34@users.noreply.github.com`.
 5. **Never edit `public/js/core/choices.js`.**
 6. **Personal data and credentials stay private.** Never put a real credential anywhere but the vault: not in code,
    seeds, tests, fixtures, logs, screenshots, reports or commits. Never commit `.env`, a key file or a backup.
@@ -38,6 +38,8 @@ the most conservative choice, say so in your report, and never invent a page, a 
 
 - **Three layers per module**: `*.routes.js` (request and response only), `*.service.js` (rules; never `req`/`res`,
   never SQL), `*.repo.js` (all SQL, `?` placeholders only). No stored procedures, functions, triggers or views.
+- **Express 5, not CIRERMS's Express 4**: async handlers go straight in (no `asyncHandler`), wildcard routes are
+  named (`'/*splat'`), and copied CIRERMS code is ported as `CONVENTIONS.md` *Express 5* says.
 - **A module registers itself** through `src/modules/<m>/<m>.module.js`. Every route has
   `requirePrivilege(screen, action)`. Record rules (membership, leads, the vault's access) live in the service.
 - **Every write** runs in `db.transaction()` and calls `audit.record(tx, actor, {...})`. The audit trail is

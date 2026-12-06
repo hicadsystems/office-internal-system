@@ -27,7 +27,7 @@ Common to all five:
   modules*), `src/` and `public/` for the files listed below.
 
 ### Build
-1. **The repository**, laid out as `CONVENTIONS.md` *Folder layout*, with `package.json` named `ois`, the CIRERMS
+1. **The repository**, laid out as `CONVENTIONS.md` *Folder layout*, with `package.json` named `ois` and `express` at `^5.3.0`, the CIRERMS
    scripts that apply (`start`, `dev`, `migrate*`, `seed`, `css:*`, `icons:build`, `demo:build`) and the new ones
    (`admin:create`, `vault:keygen`, `check:host`, `cron:daily`, `cron:backup`).
 2. **Copy the CIRERMS core**: `migrate.js`; `src/server.js`, `app.js`, `config/`; `src/db/index.js` and `migrator.js`;
@@ -38,7 +38,8 @@ Common to all five:
    helpers. Leave out everything navy and the rating search select (`CONVENTIONS.md`, *Not carried over*). Printouts
    and the PDF preview arrive with P1, Forgot Password with WP1, the installable app with X1, the user guide with G1
    and the handbook with K1: leave them out here so each comes with its own package. Copy
-   `public/js/core/choices.js` exactly as it is.
+   `public/js/core/choices.js` exactly as it is. Port the copied server code from Express 4 to Express 5 as
+   `CONVENTIONS.md` *Express 5* says.
 3. **Accounts stand alone**: `users.username` (unique), `full_name` (required), `email`, `role_id`, `is_active`,
    `must_change_password`. Write fresh migrations in block `00` (users, roles and privileges, user sessions, audit
    trail, settings, `job_runs`); do not copy CIRERMS's migration history.

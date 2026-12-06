@@ -6,9 +6,11 @@ and **sprints** inside each project, the **time** spent on them, and the **invoi
 Tailwind CSS + vanilla ES modules SPA** on **Node.js (Express) + MySQL**, built to the CIRERMS standard and hosted on
 shared cPanel for now, ready to move to a VPS.
 
-> **Status (03/12/2026): planned, not built.** The plan is `docs/PLAN.md` (Revision 2); the work is handed out in
-> `docs/waves/`. Wave 0 (the deployed skeleton and the design) is the first to start. Each package updates this file
-> with what it built.
+> **Status (06/12/2026): the skeleton (S0) is built, not yet deployed.** Sign in, the forced password change, the
+> session lock, Manage Users, Manage Roles, the Audit Trail and an empty Settings page run on Express 5 and MySQL, with
+> the vault's crypto core, the daily jobs and the host check; the look is a neutral placeholder until D1's design is
+> merged. The plan is `docs/PLAN.md` (Revision 2); the work is handed out in `docs/waves/`. Each package updates this
+> file with what it built.
 
 ---
 
@@ -43,7 +45,7 @@ Billing is the Administrator's alone.
 | Layer | Choice |
 |---|---|
 | Frontend | `public/`: `index.html` (sign in), `app.html` (the shell), screens in `public/js/sections/` drawn with the component kit in `public/js/ui/`; Tailwind CSS v3 precompiled to `public/css/output.css`; Lucide icons from one sprite. No framework, no build chain, no CDN |
-| Backend | Node.js 20 + Express 4, module-first (`src/modules/<module>/`), each module in three layers: `*.routes.js` → `*.service.js` → `*.repo.js` |
+| Backend | Node.js 20 + Express 5, module-first (`src/modules/<module>/`), each module in three layers: `*.routes.js` → `*.service.js` → `*.repo.js` |
 | Database | MySQL 8 (or MariaDB 10.11+) through `mysql2`, parameterised SQL, no ORM; `-- UP` / `-- DOWN` migrations with checksums (`migrate.js`) |
 | Security | JWT in an HttpOnly `SameSite=Strict` cookie naming a session row; TOTP 2FA (`otplib`) with recovery codes; Forgot Password by e-mailed code; `bcryptjs`; `helmet` with a strict CSP; rate limits and lockout; AES-256-GCM for the vault (Node's `crypto`) |
 | Printouts | Handlebars templates made into PDFs by Chromium (`puppeteer-core` + `@sparticuz/chromium`); shown in the app's preview (PDF.js on phones) |
@@ -119,7 +121,7 @@ invoices) are **settings** in the database, changed on the Settings page, not va
 | `npm start` / `npm run dev` | Start the server (`dev` restarts on changes) |
 | `npm run migrate:up` / `migrate:down [n]` / `migrate:status` | Apply, roll back or list migrations |
 | `npm run migrate:fresh` | Drop everything, migrate and seed (refused in production) |
-| `npm run migrate:make <name>` | Scaffold a migration |
+| `npm run migrate:make <block> <name>` | Scaffold a migration in your package's block (`npm run migrate:make 03 create_projects`) |
 | `npm run seed` | Run the seeds (demo seeds outside production only) |
 | `npm run admin:create` | Make the first administrator in production (prints a one-time password once) |
 | `npm run vault:keygen` | Write a new vault key file |
@@ -150,9 +152,10 @@ database leak or a stolen backup, not against the host. It stands until the move
 
 ## 8. Demo accounts (development only)
 
-The demo seeds (`src/db/seeds/demo/`) never run in production. WP1 adds the accounts and lists them here:
-`admin` (Administrator), `lead1` (a project lead), `dev1` and `dev2` (Developers), each with a demo password, a demo
-e-mail address and a demo 2FA secret the walkthroughs use, plus a locked and an inactive account.
+The demo seeds (`src/db/seeds/demo/`) never run in production. S0 adds one: `admin` (Administrator), password
+`Admin123`, e-mail `admin@ois.example`. WP1 adds the rest and lists them here: `lead1` (a project lead), `dev1` and
+`dev2` (Developers), each with a demo password, a demo e-mail address and a demo 2FA secret the walkthroughs use, plus
+a locked and an inactive account.
 
 ## 9. Tests and CI
 
