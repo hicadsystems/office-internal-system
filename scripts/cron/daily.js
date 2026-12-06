@@ -1,0 +1,37 @@
+#!/usr/bin/env node
+'use strict';
+
+/*
+ * The daily cron entry (npm run cron:daily), run once a day by the host's cron. Runs every registered job
+ * (src/shared/jobs) once for today; a second run the same day does nothing. Exits non-zero when a job failed,
+ * so cron's own e-mail reports it.
+ *
+ *   npm run cron:daily                     today, by this machine's clock
+ *   npm run cron:daily -- --today 2026-12-31
+ */
+const db = require('../../src/db');
+const jobs = require('../../src/shared/jobs');
+
+function localToday() {
+  const d = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+async function main() {
+  const at = process.argv.indexOf('--today');
+  const today = at > -1 ? process.argv[at + 1] : localToday();
+  const names = jobs.loadAll();
+  console.log(`[OIS] Daily jobs for ${today}: ${names.join(', ') || 'none'}`);
+  const results = await jobs.runDue({ today });
+  for (const r of results) console.log(`  ${r.status.padEnd(7)} ${r.name}${r.note ? `: ${r.note}` : ''}`);
+  return results.some((r) => r.status === 'failed') ? 1 : 0;
+}
+
+main()
+  .then(async (code) => { await db.close(); process.exit(code); })
+  .catch(async (err) => {
+    console.error(`[OIS] The daily jobs stopped: ${err.message}`);
+    await db.close().catch(() => {});
+    process.exit(1);
+  });
