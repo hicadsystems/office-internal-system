@@ -1,0 +1,142 @@
+{
+  "title": "Offboarding Checklist: Bola Ogunleye",
+  "marking": "CONFIDENTIAL",
+  "generatedBy": "Adaeze Okonkwo",
+  "generatedAt": "2026-12-10T10:42:00",
+  "orientation": "portrait",
+  "subtitle": "Every secret this person revealed | Printed 10/12/2026",
+  "summary": [
+    {
+      "label": "Secrets Revealed",
+      "value": "5"
+    },
+    {
+      "label": "Rotated Since",
+      "value": "1"
+    },
+    {
+      "label": "To Change",
+      "value": "4",
+      "tone": "bad"
+    }
+  ],
+  "facts": [
+    {
+      "label": "Person",
+      "value": "Bola Ogunleye"
+    },
+    {
+      "label": "Username",
+      "value": "bola"
+    },
+    {
+      "label": "Role",
+      "value": "Developer"
+    },
+    {
+      "label": "Status",
+      "value": "Inactive since 07/12/2026"
+    },
+    {
+      "label": "Projects",
+      "value": "Fleet Tracker (member)"
+    },
+    {
+      "label": "Grants",
+      "value": "None open"
+    }
+  ],
+  "table": {
+    "columns": [
+      {
+        "label": "No",
+        "kind": "index",
+        "w": "5%"
+      },
+      {
+        "label": "Secret",
+        "key": "label",
+        "kind": "name",
+        "w": "29%"
+      },
+      {
+        "label": "Where It Lives",
+        "key": "scope",
+        "w": "22%"
+      },
+      {
+        "label": "Template",
+        "key": "type",
+        "w": "10%"
+      },
+      {
+        "label": "Last Revealed",
+        "key": "at",
+        "kind": "datetime",
+        "w": "14%"
+      },
+      {
+        "label": "Rotated Since",
+        "key": "since",
+        "w": "13%"
+      },
+      {
+        "label": "Done",
+        "kind": "check",
+        "w": "7%"
+      }
+    ],
+    "rows": [
+      {
+        "label": "vps-lagos-01 root",
+        "scope": "Server · vps-lagos-01",
+        "type": "VPS",
+        "at": "2026-11-18T14:02:00",
+        "since": "No",
+        "sinceTone": "bad"
+      },
+      {
+        "label": "Fleet Tracker production database",
+        "scope": "Fleet Tracker · Production",
+        "type": "Database",
+        "at": "2026-11-19T09:40:00",
+        "since": "No",
+        "sinceTone": "bad"
+      },
+      {
+        "label": "Google Maps API key",
+        "scope": "Project · Fleet Tracker",
+        "type": "Generic",
+        "at": "2026-11-12T11:15:00",
+        "since": "No",
+        "sinceTone": "bad"
+      },
+      {
+        "label": "cp-shared-01 cPanel",
+        "scope": "Server · cp-shared-01",
+        "type": "cPanel",
+        "at": "2026-12-01T16:30:00",
+        "since": "No",
+        "sinceTone": "bad"
+      },
+      {
+        "label": "Fleet Tracker staging database",
+        "scope": "Fleet Tracker · Staging",
+        "type": "Database",
+        "at": "2026-10-02T10:00:00",
+        "since": "Yes, 20/11/2026",
+        "sinceTone": "good"
+      }
+    ]
+  },
+  "signatures": [
+    {
+      "role": "Changed by",
+      "name": ""
+    },
+    {
+      "role": "Checked by (Administrator)",
+      "name": ""
+    }
+  ]
+}

@@ -25,7 +25,8 @@
     "vault:keygen": "node scripts/vault/keygen.js",
     "check:host": "node scripts/check-host.js",
     "cron:daily": "node scripts/cron/daily.js",
-    "cron:backup": "node scripts/cron/backup.js"
+    "cron:backup": "node scripts/cron/backup.js",
+    "printouts:render": "node docs/design/printouts/render.js"
   },
   "dependencies": {
     "@sparticuz/chromium": "153.0.0",

@@ -1,0 +1,127 @@
+{
+  "title": "Server Sheet: vps-lagos-01",
+  "ref": "SRV-2",
+  "generatedBy": "Adaeze Okonkwo",
+  "generatedAt": "2026-12-10T10:42:00",
+  "orientation": "portrait",
+  "subtitle": "Contabo | Printed 10/12/2026",
+  "facts": [
+    {
+      "label": "Name",
+      "value": "vps-lagos-01"
+    },
+    {
+      "label": "Provider",
+      "value": "Contabo"
+    },
+    {
+      "label": "IP or Panel URL",
+      "value": "203.0.113.21",
+      "kind": "code"
+    },
+    {
+      "label": "Operating System",
+      "value": "Ubuntu 24.04"
+    },
+    {
+      "label": "Renewal Date",
+      "value": "2027-02-01",
+      "kind": "date"
+    },
+    {
+      "label": "Notes",
+      "value": "Node apps behind Nginx."
+    }
+  ],
+  "runsNote": "2 environments of 1 project; decommissioned ones are listed struck through.",
+  "runs": {
+    "columns": [
+      {
+        "label": "Project",
+        "key": "project",
+        "kind": "name",
+        "w": "24%"
+      },
+      {
+        "label": "Environment",
+        "key": "type",
+        "w": "14%"
+      },
+      {
+        "label": "URL",
+        "key": "url",
+        "w": "28%"
+      },
+      {
+        "label": "Lifecycle",
+        "key": "lifecycle",
+        "w": "12%"
+      },
+      {
+        "label": "Last Deployed",
+        "key": "at",
+        "kind": "datetime",
+        "w": "22%"
+      }
+    ],
+    "rows": [
+      {
+        "project": "Fleet Tracker",
+        "type": "Production",
+        "url": "fleet.lagoon.example",
+        "lifecycle": "Active",
+        "at": "2026-12-09T17:40:00"
+      },
+      {
+        "project": "Lagoon Staff Portal",
+        "type": "Production",
+        "url": "staff.lagoon.example",
+        "lifecycle": "Decommissioned",
+        "at": "2025-05-30T16:00:00",
+        "struck": true
+      }
+    ]
+  },
+  "domains": {
+    "columns": [
+      {
+        "label": "Domain",
+        "key": "domain",
+        "kind": "name",
+        "w": "30%"
+      },
+      {
+        "label": "Registrar",
+        "key": "registrar",
+        "w": "20%"
+      },
+      {
+        "label": "Expiry",
+        "key": "expiry",
+        "kind": "date",
+        "w": "18%"
+      },
+      {
+        "label": "Auto-Renew",
+        "key": "auto",
+        "kind": "yesno",
+        "w": "14%"
+      },
+      {
+        "label": "SSL by Hand",
+        "key": "ssl",
+        "kind": "date",
+        "w": "18%"
+      }
+    ],
+    "rows": [
+      {
+        "domain": "lagoon.example",
+        "registrar": "Qservers",
+        "expiry": "2027-04-02",
+        "auto": "Yes",
+        "ssl": ""
+      }
+    ]
+  }
+}

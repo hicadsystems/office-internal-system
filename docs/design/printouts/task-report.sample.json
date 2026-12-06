@@ -1,0 +1,202 @@
+{
+  "title": "Task Report",
+  "generatedBy": "Adaeze Okonkwo",
+  "generatedAt": "2026-12-10T10:42:00",
+  "orientation": "landscape",
+  "subtitle": "Open tasks, grouped by project | Printed 10/12/2026",
+  "filters": [
+    {
+      "label": "Project",
+      "value": ""
+    },
+    {
+      "label": "Assignee",
+      "value": ""
+    },
+    {
+      "label": "Status",
+      "value": "Not Done"
+    },
+    {
+      "label": "Priority",
+      "value": ""
+    },
+    {
+      "label": "Type",
+      "value": ""
+    }
+  ],
+  "summary": [
+    {
+      "label": "Tasks",
+      "value": "9"
+    },
+    {
+      "label": "Urgent",
+      "value": "2",
+      "tone": "bad"
+    },
+    {
+      "label": "Overdue",
+      "value": "1",
+      "tone": "bad"
+    },
+    {
+      "label": "Unassigned",
+      "value": "1",
+      "tone": "warn"
+    }
+  ],
+  "table": {
+    "columns": [
+      {
+        "label": "Key",
+        "key": "key",
+        "kind": "code",
+        "w": "9%"
+      },
+      {
+        "label": "Title",
+        "key": "title",
+        "kind": "name",
+        "w": "33%"
+      },
+      {
+        "label": "Type",
+        "key": "type",
+        "w": "9%"
+      },
+      {
+        "label": "Status",
+        "key": "status",
+        "w": "11%"
+      },
+      {
+        "label": "Priority",
+        "key": "priority",
+        "w": "9%"
+      },
+      {
+        "label": "Assignee",
+        "key": "assignee",
+        "w": "17%"
+      },
+      {
+        "label": "Due",
+        "key": "due",
+        "kind": "date",
+        "w": "12%"
+      }
+    ],
+    "rows": [
+      {
+        "group": "Fleet Tracker (FLT) · 5 tasks"
+      },
+      {
+        "key": "FLT-43",
+        "title": "Drivers cannot upload receipts over 5 MB",
+        "type": "Bug",
+        "status": "To Do",
+        "priority": "Urgent",
+        "priorityTone": "bad",
+        "assignee": "Kemi Adeyemi",
+        "due": "2026-12-10",
+        "dueTone": ""
+      },
+      {
+        "key": "FLT-41",
+        "title": "Fuel report: cost per kilometre by truck",
+        "type": "Feature",
+        "status": "In Progress",
+        "priority": "High",
+        "priorityTone": "",
+        "assignee": "Ifeoma Nwachukwu",
+        "due": "2026-12-12",
+        "dueTone": ""
+      },
+      {
+        "key": "FLT-42",
+        "title": "Map markers overlap at low zoom",
+        "type": "Bug",
+        "status": "In Review",
+        "priority": "Normal",
+        "priorityTone": "",
+        "assignee": "Musa Abdullahi",
+        "due": "2026-12-11",
+        "dueTone": ""
+      },
+      {
+        "key": "FLT-45",
+        "title": "Upgrade Node to 22 on vps-lagos-01",
+        "type": "Chore",
+        "status": "To Do",
+        "priority": "Normal",
+        "priorityTone": "",
+        "assignee": "Musa Abdullahi",
+        "due": "2026-12-18",
+        "dueTone": ""
+      },
+      {
+        "key": "FLT-44",
+        "title": "Nightly trip summary e-mail",
+        "type": "Feature",
+        "status": "Backlog",
+        "priority": "Low",
+        "priorityTone": "",
+        "assignee": "",
+        "due": "",
+        "dueTone": ""
+      },
+      {
+        "group": "Warehouse Portal (WHP) · 2 tasks"
+      },
+      {
+        "key": "WHP-13",
+        "title": "Client QA feedback round 1",
+        "type": "Support",
+        "status": "To Do",
+        "priority": "High",
+        "priorityTone": "",
+        "assignee": "Ifeoma Nwachukwu",
+        "due": "2026-12-14",
+        "dueTone": ""
+      },
+      {
+        "key": "WHP-12",
+        "title": "Pick list printout",
+        "type": "Feature",
+        "status": "In Progress",
+        "priority": "Normal",
+        "priorityTone": "",
+        "assignee": "Musa Abdullahi",
+        "due": "2026-12-15",
+        "dueTone": ""
+      },
+      {
+        "group": "Clinic Bookings (CLB) · 2 tasks"
+      },
+      {
+        "key": "CLB-8",
+        "title": "Fix IIS app pool start on deploy",
+        "type": "Bug",
+        "status": "To Do",
+        "priority": "Urgent",
+        "priorityTone": "bad",
+        "assignee": "Chidi Eze",
+        "due": "2026-12-09",
+        "dueTone": "bad"
+      },
+      {
+        "key": "CLB-7",
+        "title": "SMS reminder 24 hours before",
+        "type": "Feature",
+        "status": "In Progress",
+        "priority": "High",
+        "priorityTone": "",
+        "assignee": "Kemi Adeyemi",
+        "due": "2026-12-19",
+        "dueTone": ""
+      }
+    ]
+  }
+}

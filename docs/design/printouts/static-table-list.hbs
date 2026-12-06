@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head>
+{{> head orientation=orientation}}
+</head>
+<body>
+{{> header}}
+{{#if summary}}<div class="summary">{{#each summary}}<div class="item{{#if tone}} {{tone}}{{/if}}"><div class="label">{{label}}</div><div class="value">{{value}}</div></div>{{/each}}</div>{{/if}}
+{{#if facts}}{{> facts items=facts cols=3}}{{/if}}
+{{> datatable table}}
+{{#if note}}<p class="note">{{note}}</p>{{/if}}
+</body>
+</html>
