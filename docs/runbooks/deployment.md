@@ -36,7 +36,8 @@ variables (or `.env` on the host) and with the two key custodians.
 10. **Start**: Restart on the app's page. Open the URL, sign in with the one-time password, choose a new password.
 11. **Cron jobs** (cPanel > Cron Jobs), with the app's environment:
     - once a day, for example 06:00: `cd ~/ois && <node> scripts/cron/daily.js` (the daily jobs; the administrators
-      get a one-line e-mail that they ran)
+      get a one-line e-mail that they ran). The jobs count the day in UTC whatever the server's time zone, so keep
+      the time well away from midnight UTC (01:00 in Lagos)
     - once a night, for example 02:00: `cd ~/ois && <node> scripts/cron/backup.js` (the backup, from WP2)
     `<node>` is the Node binary of the app's environment (shown on its page). Give cron your e-mail so a failed run
     reaches you.

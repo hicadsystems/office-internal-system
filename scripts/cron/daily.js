@@ -6,21 +6,22 @@
  * (src/shared/jobs) once for today; a second run the same day does nothing. Exits non-zero when a job failed,
  * so cron's own e-mail reports it.
  *
- *   npm run cron:daily                     today, by this machine's clock
+ * "Today" is the UTC date, whatever the server's own time zone (shared hosts and VPSes differ), so a job's day is the
+ * same on every host. Schedule the cron job well away from midnight UTC (01:00 in Lagos).
+ *
+ *   npm run cron:daily                     today, in UTC
  *   npm run cron:daily -- --today 2026-12-31
  */
 const db = require('../../src/db');
 const jobs = require('../../src/shared/jobs');
 
-function localToday() {
-  const d = new Date();
-  const pad = (n) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+function utcToday() {
+  return new Date().toISOString().slice(0, 10);
 }
 
 async function main() {
   const at = process.argv.indexOf('--today');
-  const today = at > -1 ? process.argv[at + 1] : localToday();
+  const today = at > -1 ? process.argv[at + 1] : utcToday();
   const names = jobs.loadAll();
   console.log(`[OIS] Daily jobs for ${today}: ${names.join(', ') || 'none'}`);
   const results = await jobs.runDue({ today });
