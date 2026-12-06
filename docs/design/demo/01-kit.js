@@ -15,6 +15,8 @@ const state = {
   guide: false,
   fromGuide: false,
 };
+// actions the later demo files add (merged into ACTIONS by demo/90-boot.js)
+const ACTIONS_EXTRA = {};
 const me = () => (state.role === 'Administrator' ? USERS[0] : USERS[2]);
 const can = (screen, action = 'view') => state.role === 'Administrator' || DEV_GRANTS.has(`${screen}:${action}`);
 
@@ -60,7 +62,7 @@ const INPUT = 'w-full rounded-ctl border border-input bg-background px-3 py-2 te
 const LABEL = 'mb-1 block text-xs font-semibold text-muted-foreground';
 const TH = 'bg-subtle/70 px-4 py-2.5 text-left text-2xs font-semibold uppercase tracking-wider text-muted-foreground';
 
-const card = (body, { title, actions = '', cls = '', padded = true } = {}) => `<section class="${CARD} ${cls}">${title ? `<header class="flex items-center gap-2 border-b border-border/60 px-4 py-3"><h2 class="min-w-0 flex-1 truncate text-sm font-semibold">${esc(title)}</h2>${actions}</header>` : ''}<div class="${padded ? 'p-4' : ''}">${body}</div></section>`;
+const card = (body, { title, actions = '', cls = '', padded = true } = {}) => `<section class="${CARD} min-w-0 ${cls}">${title ? `<header class="flex items-center gap-2 border-b border-border/60 px-4 py-3"><h2 class="min-w-0 flex-1 truncate text-sm font-semibold">${esc(title)}</h2>${actions}</header>` : ''}<div class="${padded ? 'p-4' : ''}">${body}</div></section>`;
 
 function pageHeader(title, subtitle = '', actions = '') {
   return `<div class="mb-4 flex items-start gap-3 phone:mb-3 phone:flex-col phone:items-stretch">

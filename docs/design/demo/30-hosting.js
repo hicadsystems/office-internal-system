@@ -34,7 +34,7 @@ function viewServer({ id }) {
     ${card(facts([['Provider', s.provider], ['IP or Panel URL', s.address], ['Operating System', s.os], ['Renewal Date', fmt(s.renewal)], ['Notes', s.notes]]), { title: 'Details', cls: 'col-span-2 phone:col-span-1' })}
     ${card(runs, { title: 'What Runs Here', padded: false, cls: 'col-span-3 phone:col-span-1' })}
     </div>
-    <div class="mt-4 flex items-start gap-2 rounded-card border border-border bg-subtle px-4 py-3 text-sm text-muted-foreground">${ic('key-round', 'icon mt-0.5 flex-none')}<span>This server's credentials are kept once, in the vault, scoped to the server: administrators and the leads of projects that run here reach them (D2 designs the Secrets tab).</span></div>` };
+    <div class="mt-4">${secretsCard(SECRETS.filter((x) => x.scope.kind === 'server' && x.scope.id === s.id), { title: 'Secrets', scope: { kind: 'server', id: s.id }, note: 'Kept once for every project on this server. Administrators and the leads of projects that run here reach them.' })}</div>` };
 }
 function openServerForm(id) {
   const s = id ? serverById(Number(id)) : null;

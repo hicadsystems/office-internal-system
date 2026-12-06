@@ -94,6 +94,8 @@ const ACTIONS = {
   'close-phone': () => { $('#phone-frame').classList.add('hidden'); $('#phone-frame').classList.remove('flex'); $('#phone-iframe').src = 'about:blank'; },
 };
 
+Object.assign(ACTIONS, ACTIONS_EXTRA);
+
 function showLock() {
   const u = me();
   $('#lock-initials').textContent = initials(u.fullName);

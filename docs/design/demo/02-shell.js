@@ -8,14 +8,14 @@ const AREAS = [
     { key: 'projects', label: 'Projects', short: 'Projects', icon: 'folder-kanban', href: 'projects', screen: 'projects.list' },
     { key: 'clients', label: 'Clients', short: 'Clients', icon: 'building-2', href: 'clients', screen: 'projects.clients' },
     { key: 'works-done', label: 'Works Done', short: 'Works Done', icon: 'circle-check', href: 'works-done', screen: 'projects.works-done' },
-    { key: 'tasks', label: 'Tasks', short: 'Tasks', icon: 'list-checks', soon: 'D2' },
+    { key: 'tasks', label: 'Tasks', short: 'Tasks', icon: 'list-checks', href: 'tasks/board', screen: 'tasks.board' },
   ] },
   { key: 'hosting', label: 'Hosting', modules: [
     { key: 'servers', label: 'Servers', short: 'Servers', icon: 'server', href: 'servers', screen: 'hosting.servers' },
     { key: 'domains', label: 'Domains', short: 'Domains', icon: 'globe', href: 'domains', screen: 'hosting.domains' },
   ] },
   { key: 'vault', label: 'Vault', modules: [
-    { key: 'vault', label: 'Vault', short: 'Vault', icon: 'key-round', soon: 'D2' },
+    { key: 'vault', label: 'Vault', short: 'Vault', icon: 'key-round', href: 'vault', screen: 'vault.secrets' },
   ] },
   { key: 'admin', label: 'Administration', modules: [
     { key: 'users', label: 'Users', short: 'Users', icon: 'users', href: 'admin/users', screen: 'admin.users' },
@@ -29,12 +29,16 @@ const MODULES = AREAS.flatMap((a) => a.modules.map((m) => ({ ...m, area: a.key }
 const moduleVisible = (m) => !m.screen || can(m.screen);
 const moduleHref = (m) => (m.soon ? `soon/${m.key}` : m.href);
 // the module tabs (desktop strip, phone chips): only Static Tables has more than one page in D1's scope
-const MODULE_TABS = { tables: STATIC.map((t) => ({ route: `tables/${t.slug}`, label: t.tab })) };
+const MODULE_TABS = {
+  tables: STATIC.map((t) => ({ route: `tables/${t.slug}`, label: t.tab })),
+  tasks: [{ route: 'tasks/board', label: 'Board' }, { route: 'tasks/list', label: 'List' }, { route: 'tasks/mine', label: 'My Tasks' }],
+  vault: [{ route: 'vault', label: 'My Secrets' }, { route: 'vault/company', label: 'Company Secrets', screen: 'vault.company' }, { route: 'vault/offboarding', label: 'Offboarding Report', screen: 'vault.offboarding' }],
+};
 const BOTTOM = [
   { key: 'dashboard', label: 'Home', icon: 'house', href: 'dashboard' },
   { key: 'projects', label: 'Projects', icon: 'folder-kanban', href: 'projects' },
-  { key: 'tasks', label: 'Tasks', icon: 'list-checks', href: 'soon/tasks' },
-  { key: 'vault', label: 'Vault', icon: 'key-round', href: 'soon/vault' },
+  { key: 'tasks', label: 'Tasks', icon: 'list-checks', href: 'tasks/board' },
+  { key: 'vault', label: 'Vault', icon: 'key-round', href: 'vault' },
   { key: 'more', label: 'More', icon: 'layout-grid' },
 ];
 
@@ -55,6 +59,12 @@ const ROUTES = [
   ['admin/audit', 'audit', 'Audit Trail', 'viewAudit', 'Audit'],
   ['admin/settings', 'settings', 'Settings', 'viewSettings'],
   ['tables/:slug', 'tables', null, 'viewStaticTable'],
+  ['tasks/board', 'tasks', 'Tasks', 'viewBoard', 'Board'],
+  ['tasks/list', 'tasks', 'Tasks', 'viewTaskList', 'Tasks'],
+  ['tasks/mine', 'tasks', 'My Tasks', 'viewMyTasks'],
+  ['vault', 'vault', 'Vault', 'viewVault'],
+  ['vault/company', 'vault', 'Company Secrets', 'viewCompanySecrets', 'Company'],
+  ['vault/offboarding', 'vault', 'Offboarding Report', 'viewOffboarding', 'Offboarding'],
   ['guide', null, 'User Guide', 'viewGuide'],
   ['offline', null, 'Offline', 'viewOfflinePage'],
   ['soon/:key', null, null, 'viewSoon'],
@@ -114,7 +124,7 @@ function renderRail(info) {
 /* ---- the module tabs ---- */
 function renderTabs(info) {
   const nav = $('#tabs');
-  const tabs = info && MODULE_TABS[info.module];
+  const tabs = info && MODULE_TABS[info.module] && MODULE_TABS[info.module].filter((t) => !t.screen || can(t.screen));
   if (!tabs) { nav.innerHTML = ''; return; }
   const cur = currentPath();
   nav.innerHTML = `<div class="flex gap-1 overflow-x-auto scrollbar-none border-b border-border/60 bg-background/60 px-4 backdrop-blur-xl phone:hidden">${tabs.map((t) => `<a href="#${t.route}" class="-mb-px flex-none whitespace-nowrap border-b-2 px-3 py-3 text-sm font-medium ${t.route === cur ? 'border-brand text-brand' : 'border-transparent text-muted-foreground hover:text-foreground'}">${esc(t.label)}</a>`).join('')}</div>
@@ -175,6 +185,7 @@ function paletteItems() {
     ...CLIENTS.map((c) => ({ icon: 'building-2', label: c.name, sub: 'Client', href: 'clients' })),
     ...SERVERS.map((s) => ({ icon: 'server', label: s.name, sub: `Server · ${s.address}`, href: `servers/${s.id}` })),
     ...DOMAINS.map((x) => ({ icon: 'globe', label: x.name, sub: `Domain · expires ${fmt(x.expiry)}`, href: 'domains' })),
+    ...TASKS.map((t) => ({ icon: 'list-checks', label: `${t.id} ${t.title}`, sub: `Task · ${projectById(t.projectId).name}`, href: 'tasks/list' })),
     ...REPOS.map((r) => ({ icon: 'git-branch', label: r.url.replace('https://', ''), sub: `Repo · ${projectById(r.projectId).name}`, href: `projects/${r.projectId}/repos` })),
   ];
   return { screens, records };

@@ -192,3 +192,63 @@ it inactive instead. **Print** is the table's Print List (D3's `static-table-lis
     join with D4.
 14. **The bottom bar** on a phone: Home, Projects, Tasks, Vault, More.
 15. **The dashboard** greets the person and shows four tiles and two lists as a frame for WP12.
+
+## The vault and tasks (D2)
+
+### The vault
+
+Secrets live where they belong, and every list is **masked**: label, template, scope and last rotation, never a value.
+
+| Page | What it shows |
+|---|---|
+| A project's **Secrets** tab | Project Secrets (API keys, accounts), then one card per environment (the URL as its title, a line saying who reaches it), then **Production Grants**. Add Secret on each card for those who may add there |
+| A server's **Secrets** | On the server's record: one card, "kept once for every project on this server" |
+| **Vault** (My Secrets) | Three plain promises (encrypted, revealed on demand, recorded), then every secret the person reaches across projects, environments and servers. Filters: scope, template, project. A note says where to add a secret |
+| **Company Secrets** | Administrators only: the registrar, the cloud root, the app stores. Anyone else gets the not-allowed state |
+| A secret's dialog | Its template, scope, a Production pill, the last rotation (amber after 180 days, with a note to rotate). The values are dots; **Reveal** opens the re-authentication dialog, then shows the values with **Copy** beside each secret field. An amber line says it was recorded and that closing forgets it; **Hide** masks it again. **Mark Rotated** confirms and sets today; **Wipe** confirms; Edit |
+| Re-authentication | "Confirm It Is You": the password, or a 2FA code (two tabs); it lasts 15 minutes, so a second reveal soon after does not ask again; 30 reveals an hour at most |
+| Add and Edit | Pick the template first (VPS, cPanel, Database, Generic as four tiles). Then: the label (with "never put the secret in the label"), the scope (fixed: where Add was pressed), the template's fields (password fields masked; on Edit, "unchanged unless you type a new one"), and for Generic, **key and value pairs** with Add a Pair. Notes are encrypted with the values |
+| Wipe | "Its value is destroyed and cannot be recovered by anyone. The record stays, marked wiped, for the Audit Trail." A wiped secret is struck through with its date and cannot be opened |
+| **Not allowed** | A production secret the person is not granted shows a lock, a red "Not allowed" pill and no way in, with a note: ask the project's lead for a grant. They see that it exists, never its value |
+| Grants | On the project's Secrets tab: who, to what (a secret, or every secret of a production environment), by whom, when, and an expiry pill. **Grant Access**: a member, what, an optional expiry. **Revoke** confirms. Only an administrator or the lead |
+| **Offboarding Report** | Administrators: pick a person, then every secret they revealed (secret, scope, last revealed, **rotated since**: green Yes with the date, or red "No: change it"). Print is D3's offboarding checklist. Built from the trail's REVEAL rows; never a value |
+
+The demo's revealed values are visibly fake (`demo-Not-A-Real-Pass-7`). Revealing works in the demo only to show the
+layout.
+
+### Tasks
+
+| Page | What it shows |
+|---|---|
+| **Board** | One project at a time (the picker), and an assignee filter. Columns by status, **grouped by category** (To Do: Backlog, To Do; In Progress: In Progress, In Review; Done: Done), each with its count. Cards show the key and type icon, the title, priority (Urgent has a flag), due date (amber within 2 days, red when overdue), subtasks done of total, comments and the assignee. **Drag** a card to another column on a desktop, or use **Move** (on hover) |
+| Board on a phone | Status chips with counts (one column at a time), cards full width, and **Move** on every card: a sheet of the statuses grouped by category, the current one marked "Now". No dragging |
+| **List** | 25 a page: task (key, project, title), assignee, status, priority. Filters: **project, assignee, status, priority, type** |
+| **My Tasks** | What is assigned to the person and not done: Overdue, Due This Week, Later |
+| A project's **Tasks** tab | Its tasks as the list, the next key, Open the Board, New Task |
+| The task's dialog | The **key** in the title (FLT-41). Status, priority and type pills; title and description. **Subtasks** (one level deep, said under them), each with its key, status and assignee, with Add Subtask. **Comments** with **@mentions** highlighted ("they get an e-mail"), and an **Activity** tab. At the side: project, status (changeable), assignee, reporter, priority, type, due date. Edit, Delete (with a confirmation: the key is not reused) |
+| New Task and Edit | Project (the key it will get is shown), type, title, description, status, priority, assignee, due date, and parent task (making it a subtask) |
+
+### Static Tables added
+
+Task Statuses (with a category: To Do, In Progress, Done), Task Types and Task Priorities.
+
+### Questions the plan did not answer (what the demo assumes)
+
+1. **Where secrets live on screen**: on the project's Secrets tab (the project's own, then each environment's), and on
+   the server's record. The Vault page lists what the person reaches. Company Secrets is a tab of the Vault for
+   administrators.
+2. **Who may add a secret**:
+   - an administrator anywhere;
+   - a lead on their project and its environments;
+   - a member on the project and its non-production environments.
+3. **The Vault's rail item** opens My Secrets, with tabs for Company Secrets and the Offboarding Report (both for
+   administrators).
+4. **Re-authentication** offers the password or a 2FA code as two tabs.
+5. **A grant** is to one secret or to every secret of a production environment, for a member only, with an optional
+   expiry.
+6. **Hide** after Reveal masks the values again without closing the dialog.
+7. **Rotation warning**: amber after 180 days (`vault.rotation_days`).
+8. **The board** shows one project at a time; the list shows all projects.
+9. **Board columns** are the statuses, under their category, in sort order. Backlog is a status in the To Do category.
+10. **Due-date pills** turn amber within 2 days and red when overdue; done tasks are grey.
+11. **The project's record** gains Secrets and Tasks tabs (nine tabs; chips scroll on a phone).

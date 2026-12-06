@@ -98,7 +98,7 @@ function openNewProject() {
   openDialog({ title: 'New Project', size: 'lg', body: projectForm(), foot: saveFoot('Add Project', { icon: 'plus' }), onClose: () => { if (currentPath() === 'projects/new') location.hash = '#projects'; } });
 }
 
-const PROJECT_TABS = [['overview', 'Overview'], ['members', 'Members'], ['repos', 'Repos'], ['stack', 'Stack'], ['environments', 'Environments and Deployments'], ['links', 'Links'], ['activity', 'Activity']];
+const PROJECT_TABS = [['overview', 'Overview'], ['members', 'Members'], ['repos', 'Repos'], ['stack', 'Stack'], ['environments', 'Environments and Deployments'], ['secrets', 'Secrets'], ['tasks', 'Tasks'], ['links', 'Links'], ['activity', 'Activity']];
 function viewProject({ id, tab = 'overview' }) {
   const p = projectById(Number(id));
   if (!p) return { title: 'Project', html: card(emptyState('folder-kanban', 'Project Not Found'), { padded: false }) };
@@ -116,9 +116,9 @@ function viewProject({ id, tab = 'overview' }) {
       <p class="mt-0.5 text-sm text-muted-foreground"><a href="#clients" class="hover:underline">${esc(clientById(p.clientId).name)}</a> · ${esc(typeName(p.type))} · Lead ${esc(userName(p.leadId))}</p></div>
       <div class="flex flex-none flex-wrap gap-2 phone:w-full phone:[&>*]:flex-1">${actions}</div></div>`;
   const envs = ENVS.filter((e) => e.projectId === p.id);
-  const counts = { members: p.memberIds.length + 1, repos: REPOS.filter((r) => r.projectId === p.id).length, stack: (STACK[p.id] || []).length, environments: envs.length, links: LINKS.filter((l) => l.from === p.id || l.to === p.id).length };
+  const counts = { members: p.memberIds.length + 1, repos: REPOS.filter((r) => r.projectId === p.id).length, stack: (STACK[p.id] || []).length, environments: envs.length, secrets: SECRETS.filter((x) => projectOfSecret(x) === p).length, tasks: TASKS.filter((t) => t.projectId === p.id).length, links: LINKS.filter((l) => l.from === p.id || l.to === p.id).length };
   const tabs = tabsBar(PROJECT_TABS.map(([k, l]) => [k, l, counts[k]]), tab, `projects/${p.id}`);
-  const body = ({ overview: projectOverview, members: projectMembers, repos: projectRepos, stack: projectStack, environments: projectEnvironments, links: projectLinks, activity: projectActivity }[tab] || projectOverview)(p);
+  const body = ({ overview: projectOverview, members: projectMembers, repos: projectRepos, stack: projectStack, environments: projectEnvironments, secrets: projectSecrets, tasks: projectTasks, links: projectLinks, activity: projectActivity }[tab] || projectOverview)(p);
   return { title: p.name, back: 'projects', html: head + (legacy ? `<div class="mb-4 flex items-start gap-2 rounded-card border border-border bg-subtle px-4 py-3 text-sm text-muted-foreground">${ic('archive', 'icon mt-0.5 flex-none')}<span>A legacy stub: an old system kept on record for its server, files and secrets. Reports ignore it; it has no tasks or dates.</span></div>` : '') + tabs + body };
 }
 
