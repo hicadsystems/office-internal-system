@@ -9,6 +9,9 @@ const AREAS = [
     { key: 'clients', label: 'Clients', short: 'Clients', icon: 'building-2', href: 'clients', screen: 'projects.clients' },
     { key: 'works-done', label: 'Works Done', short: 'Works Done', icon: 'circle-check', href: 'works-done', screen: 'projects.works-done' },
     { key: 'tasks', label: 'Tasks', short: 'Tasks', icon: 'list-checks', href: 'tasks/board', screen: 'tasks.board' },
+    { key: 'sprints', label: 'Backlog and Sprints', short: 'Sprints', icon: 'iteration-ccw', href: 'sprints', screen: 'sprints.backlog' },
+    { key: 'my-time', label: 'My Time', short: 'My Time', icon: 'timer', href: 'time/mine', screen: 'time.mine' },
+    { key: 'team-time', label: 'Team Time', short: 'Team Time', icon: 'users-round', href: 'time/team', screen: 'time.team' },
   ] },
   { key: 'hosting', label: 'Hosting', modules: [
     { key: 'servers', label: 'Servers', short: 'Servers', icon: 'server', href: 'servers', screen: 'hosting.servers' },
@@ -16,6 +19,11 @@ const AREAS = [
   ] },
   { key: 'vault', label: 'Vault', modules: [
     { key: 'vault', label: 'Vault', short: 'Vault', icon: 'key-round', href: 'vault', screen: 'vault.secrets' },
+  ] },
+  // only administrators see Billing: no billing privilege is ever granted to the Developer role
+  { key: 'billing', label: 'Billing', modules: [
+    { key: 'invoices', label: 'Invoices', short: 'Invoices', icon: 'receipt', href: 'billing/invoices', screen: 'billing.invoices' },
+    { key: 'rates', label: 'Rates and Billing Details', short: 'Rates', icon: 'landmark', href: 'billing/rates', screen: 'billing.rates' },
   ] },
   { key: 'admin', label: 'Administration', modules: [
     { key: 'users', label: 'Users', short: 'Users', icon: 'users', href: 'admin/users', screen: 'admin.users' },
@@ -65,6 +73,11 @@ const ROUTES = [
   ['vault', 'vault', 'Vault', 'viewVault'],
   ['vault/company', 'vault', 'Company Secrets', 'viewCompanySecrets', 'Company'],
   ['vault/offboarding', 'vault', 'Offboarding Report', 'viewOffboarding', 'Offboarding'],
+  ['sprints', 'sprints', 'Backlog and Sprints', 'viewBacklog', 'Sprints'],
+  ['time/mine', 'my-time', 'My Time', 'viewMyTime'],
+  ['time/team', 'team-time', 'Team Time', 'viewTeamTime'],
+  ['billing/invoices', 'invoices', 'Invoices', 'viewInvoices'],
+  ['billing/rates', 'rates', 'Rates and Billing Details', 'viewRates', 'Rates'],
   ['guide', null, 'User Guide', 'viewGuide'],
   ['offline', null, 'Offline', 'viewOfflinePage'],
   ['soon/:key', null, null, 'viewSoon'],
@@ -100,6 +113,12 @@ function setTheme(t) {
 const toggleTheme = () => setTheme(currentTheme() === 'dark' ? 'light' : 'dark');
 
 /* ---- the rail ---- */
+/* the running timer: a chip in the top bar (desktop) and on My Time; it counts from started_at, nothing runs on the server */
+function timerChip() {
+  if (!timerOn()) return '';
+  return `<a href="#time/mine" class="inline-flex h-8 flex-none items-center gap-1.5 rounded-full bg-success-soft px-3 text-xs font-semibold text-success ring-1 ring-success/30" title="The timer is running">${ic('timer')}<span data-timer>${elapsed()}</span><span class="font-normal phone:hidden">${esc(TIMER.task)}</span></a>`;
+}
+
 function renderRail(info) {
   const c = state.collapsed;
   const rail = $('#rail');
@@ -253,6 +272,7 @@ function render() {
   renderTabs(info);
   renderPhone(info, info.short || title);
   renderGuidePanel(info);
+  const tc = $('#timer-chip'); if (tc) tc.innerHTML = timerChip();
   $('#view').innerHTML = html;
   $('#page').scrollTop = 0;
   document.title = `${title} · OIS Design Demo`;

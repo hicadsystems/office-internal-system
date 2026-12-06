@@ -1,0 +1,226 @@
+{
+  "title": "Invoice",
+  "ref": "INV-2026-0014",
+  "generatedBy": "Adaeze Okonkwo",
+  "generatedAt": "2026-12-10T10:42:00",
+  "orientation": "portrait",
+  "currency": "NGN",
+  "taxLabel": "VAT (0%)",
+  "subtitle": "Fleet Tracker | Period 01/11/2026 to 30/11/2026",
+  "billTo": "Lagoon Logistics Ltd\nAttn: Accounts Payable\n14 Wharf Road, Apapa, Lagos",
+  "facts": [
+    {
+      "label": "Invoice No",
+      "value": "INV-2026-0014",
+      "kind": "code"
+    },
+    {
+      "label": "Issued",
+      "value": "2026-11-30",
+      "kind": "date"
+    },
+    {
+      "label": "Due",
+      "value": "2026-12-30",
+      "kind": "date"
+    },
+    {
+      "label": "Status",
+      "value": "Part Paid"
+    }
+  ],
+  "lines": {
+    "columns": [
+      {
+        "label": "No",
+        "kind": "index",
+        "w": "6%"
+      },
+      {
+        "label": "Description",
+        "key": "desc",
+        "kind": "name",
+        "w": "46%"
+      },
+      {
+        "label": "Quantity",
+        "key": "qty",
+        "kind": "num",
+        "w": "12%"
+      },
+      {
+        "label": "Rate or Price (NGN)",
+        "key": "rate",
+        "kind": "money",
+        "w": "17%"
+      },
+      {
+        "label": "Amount (NGN)",
+        "key": "amount",
+        "kind": "money",
+        "w": "19%"
+      }
+    ],
+    "rows": [
+      {
+        "desc": "Fleet Tracker: Ifeoma Nwachukwu, 4h 00m",
+        "qty": "4:00 h",
+        "rate": 3200000,
+        "amount": 12800000
+      },
+      {
+        "desc": "Fleet Tracker: Musa Abdullahi, 3h 00m",
+        "qty": "3:00 h",
+        "rate": 2800000,
+        "amount": 8400000
+      },
+      {
+        "desc": "Fleet Tracker: Kemi Adeyemi, 2h 00m",
+        "qty": "2:00 h",
+        "rate": 2800000,
+        "amount": 5600000
+      },
+      {
+        "desc": "Retainer, November 2026",
+        "qty": 1,
+        "rate": 150000000,
+        "amount": 150000000
+      }
+    ]
+  },
+  "totals": {
+    "subtotal": 176800000,
+    "tax": 0,
+    "total": 176800000,
+    "paid": 100000000,
+    "balance": 76800000
+  },
+  "payments": {
+    "heading": "Payments Received",
+    "columns": [
+      {
+        "label": "Date",
+        "key": "date",
+        "kind": "date",
+        "w": "18%"
+      },
+      {
+        "label": "Method",
+        "key": "method",
+        "w": "28%"
+      },
+      {
+        "label": "Reference",
+        "key": "ref",
+        "kind": "code",
+        "w": "30%"
+      },
+      {
+        "label": "Amount (NGN)",
+        "key": "amount",
+        "kind": "money",
+        "w": "24%"
+      }
+    ],
+    "rows": [
+      {
+        "date": "2026-12-05",
+        "method": "Bank Transfer",
+        "ref": "LAG-TRF-88213",
+        "amount": 100000000
+      }
+    ]
+  },
+  "payTo": [
+    {
+      "label": "Bank",
+      "value": "Example Bank Plc"
+    },
+    {
+      "label": "Account Name",
+      "value": "HICAD Systems Limited"
+    },
+    {
+      "label": "Account Number",
+      "value": "0000000000",
+      "kind": "code"
+    },
+    {
+      "label": "Reference",
+      "value": "INV-2026-0014"
+    }
+  ],
+  "note": "Please quote the invoice number with your payment. Questions: accounts@hicad.example.",
+  "appendix": {
+    "heading": "Appendix: Time Billed",
+    "note": "Each time line above is the sum of these entries.",
+    "dense": true,
+    "columns": [
+      {
+        "label": "Date",
+        "key": "date",
+        "kind": "date",
+        "w": "13%"
+      },
+      {
+        "label": "Task",
+        "key": "task",
+        "kind": "code",
+        "w": "11%"
+      },
+      {
+        "label": "Note",
+        "key": "note",
+        "w": "52%"
+      },
+      {
+        "label": "Time",
+        "key": "minutes",
+        "kind": "hours",
+        "w": "12%"
+      },
+      {
+        "label": "Rate (NGN)",
+        "key": "rate",
+        "kind": "money",
+        "w": "12%"
+      }
+    ],
+    "rows": [
+      {
+        "group": "Ifeoma Nwachukwu · 4:00"
+      },
+      {
+        "date": "2026-11-04",
+        "task": "FLT-46",
+        "note": "Trip totals fix",
+        "minutes": 240,
+        "rate": 3200000
+      },
+      {
+        "group": "Musa Abdullahi · 3:00"
+      },
+      {
+        "date": "2026-11-05",
+        "task": "FLT-46",
+        "note": "Tests",
+        "minutes": 180,
+        "rate": 2800000
+      },
+      {
+        "group": "Kemi Adeyemi · 2:00"
+      },
+      {
+        "date": "2026-11-05",
+        "task": "",
+        "note": "Deploy",
+        "minutes": 120,
+        "rate": 2800000
+      }
+    ],
+    "totals": {
+      "date": "Total",
+      "minutes": 540
+    }
+  }
+}

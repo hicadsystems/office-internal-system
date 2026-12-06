@@ -1,0 +1,103 @@
+{
+  "title": "Invoice",
+  "ref": "INV-2026-0013",
+  "stamp": "VOID",
+  "marking": "VOID",
+  "generatedBy": "Adaeze Okonkwo",
+  "generatedAt": "2026-12-10T10:42:00",
+  "orientation": "portrait",
+  "currency": "NGN",
+  "taxLabel": "VAT (0%)",
+  "subtitle": "Mobile Banking API | Period 01/11/2026 to 30/11/2026",
+  "billTo": "Riverside Microfinance Bank\n2 Marina, Lagos Island",
+  "facts": [
+    {
+      "label": "Invoice No",
+      "value": "INV-2026-0013",
+      "kind": "code"
+    },
+    {
+      "label": "Issued",
+      "value": "2026-11-03",
+      "kind": "date"
+    },
+    {
+      "label": "Due",
+      "value": "2026-12-03",
+      "kind": "date"
+    },
+    {
+      "label": "Status",
+      "value": "Void"
+    }
+  ],
+  "voidedOn": "2026-11-04",
+  "voidReason": "Billed the wrong project; reissued as INV-2026-0015.",
+  "lines": {
+    "columns": [
+      {
+        "label": "No",
+        "kind": "index",
+        "w": "6%"
+      },
+      {
+        "label": "Description",
+        "key": "desc",
+        "kind": "name",
+        "w": "46%"
+      },
+      {
+        "label": "Quantity",
+        "key": "qty",
+        "kind": "num",
+        "w": "12%"
+      },
+      {
+        "label": "Rate or Price (NGN)",
+        "key": "rate",
+        "kind": "money",
+        "w": "17%"
+      },
+      {
+        "label": "Amount (NGN)",
+        "key": "amount",
+        "kind": "money",
+        "w": "19%"
+      }
+    ],
+    "rows": [
+      {
+        "desc": "Mobile Banking API: discovery",
+        "qty": 1,
+        "rate": 80000000,
+        "amount": 80000000
+      }
+    ]
+  },
+  "totals": {
+    "subtotal": 80000000,
+    "tax": 0,
+    "total": 80000000,
+    "paid": 0,
+    "balance": 80000000
+  },
+  "payTo": [
+    {
+      "label": "Bank",
+      "value": "Example Bank Plc"
+    },
+    {
+      "label": "Account Name",
+      "value": "HICAD Systems Limited"
+    },
+    {
+      "label": "Account Number",
+      "value": "0000000000",
+      "kind": "code"
+    },
+    {
+      "label": "Reference",
+      "value": ""
+    }
+  ]
+}

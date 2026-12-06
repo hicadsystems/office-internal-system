@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+{{> head orientation=orientation}}
+</head>
+<body>
+{{> header}}
+<div class="summary">{{#each summary}}<div class="item{{#if tone}} {{tone}}{{/if}}"><div class="label">{{label}}</div><div class="value">{{value}}</div></div>{{/each}}</div>
+{{> facts items=facts cols=3}}
+<div class="keep">
+<h2 class="sec">Burndown</h2>
+{{burndown burn burnLabels}}
+<div class="legend"><span><i></i>Points left (a snapshot a day)</span><span><i class="dash"></i>Ideal</span></div>
+</div>
+{{> datatable done}}
+{{> datatable carried}}
+{{#if note}}<p class="note">{{note}}</p>{{/if}}
+</body>
+</html>

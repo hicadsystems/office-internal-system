@@ -1,0 +1,303 @@
+{
+  "title": "Billing Report",
+  "generatedBy": "Adaeze Okonkwo",
+  "generatedAt": "2026-12-10T10:42:00",
+  "orientation": "landscape",
+  "subtitle": "Invoices issued from 01/09/2026 to 10/12/2026, as at 10/12/2026 | Amounts in NGN",
+  "filters": [
+    {
+      "label": "Client",
+      "value": ""
+    },
+    {
+      "label": "Status",
+      "value": ""
+    },
+    {
+      "label": "From",
+      "value": "01/09/2026"
+    },
+    {
+      "label": "To",
+      "value": "10/12/2026"
+    }
+  ],
+  "summary": [
+    {
+      "label": "Invoiced",
+      "value": "NGN 8,118,000.00"
+    },
+    {
+      "label": "Received",
+      "value": "NGN 2,050,000.00"
+    },
+    {
+      "label": "Outstanding",
+      "value": "NGN 6,068,000.00"
+    },
+    {
+      "label": "Overdue",
+      "value": "NGN 4,500,000.00",
+      "tone": "bad"
+    }
+  ],
+  "invoices": {
+    "heading": "Invoices",
+    "no": 1,
+    "columns": [
+      {
+        "label": "Number",
+        "key": "no",
+        "kind": "code",
+        "w": "13%"
+      },
+      {
+        "label": "Client",
+        "key": "client",
+        "kind": "name",
+        "w": "23%"
+      },
+      {
+        "label": "Issued",
+        "key": "issued",
+        "kind": "date",
+        "w": "10%"
+      },
+      {
+        "label": "Due",
+        "key": "due",
+        "kind": "date",
+        "w": "10%"
+      },
+      {
+        "label": "Status",
+        "key": "status",
+        "w": "10%"
+      },
+      {
+        "label": "Total",
+        "key": "total",
+        "kind": "money",
+        "w": "12%"
+      },
+      {
+        "label": "Paid",
+        "key": "paid",
+        "kind": "money",
+        "w": "11%"
+      },
+      {
+        "label": "Balance",
+        "key": "bal",
+        "kind": "money",
+        "w": "11%"
+      }
+    ],
+    "rows": [
+      {
+        "no": "INV-2026-0011",
+        "client": "Greenfield Schools",
+        "issued": "2026-09-30",
+        "due": "2026-10-30",
+        "status": "Paid",
+        "statusTone": "good",
+        "total": 105000000,
+        "paid": 105000000,
+        "bal": 0,
+        "struck": false
+      },
+      {
+        "no": "INV-2026-0012",
+        "client": "Kano State Health Board",
+        "issued": "2026-10-31",
+        "due": "2026-11-30",
+        "status": "Overdue",
+        "statusTone": "bad",
+        "total": 450000000,
+        "paid": 0,
+        "bal": 450000000,
+        "struck": false
+      },
+      {
+        "no": "INV-2026-0013",
+        "client": "Riverside Microfinance",
+        "issued": "2026-11-03",
+        "due": "2026-12-03",
+        "status": "Void",
+        "statusTone": "",
+        "total": 80000000,
+        "paid": 0,
+        "bal": 0,
+        "struck": true
+      },
+      {
+        "no": "INV-2026-0014",
+        "client": "Lagoon Logistics Ltd",
+        "issued": "2026-11-30",
+        "due": "2026-12-30",
+        "status": "Part Paid",
+        "statusTone": "warn",
+        "total": 176800000,
+        "paid": 100000000,
+        "bal": 76800000,
+        "struck": false
+      },
+      {
+        "no": "INV-2026-0015",
+        "client": "Riverside Microfinance",
+        "issued": "2026-12-04",
+        "due": "2027-01-03",
+        "status": "Issued",
+        "statusTone": "",
+        "total": 80000000,
+        "paid": 0,
+        "bal": 80000000,
+        "struck": false
+      }
+    ],
+    "totals": {
+      "no": "Total (not Void)",
+      "total": 811800000,
+      "paid": 205000000,
+      "bal": 606800000
+    }
+  },
+  "aging": {
+    "heading": "Outstanding by Age",
+    "no": 2,
+    "note": "Days past the due date, as at 10/12/2026.",
+    "columns": [
+      {
+        "label": "Client",
+        "key": "client",
+        "kind": "name",
+        "w": "28%"
+      },
+      {
+        "label": "Not Yet Due",
+        "key": "a",
+        "kind": "money",
+        "w": "14%"
+      },
+      {
+        "label": "1 to 30 Days",
+        "key": "b",
+        "kind": "money",
+        "w": "14%"
+      },
+      {
+        "label": "31 to 60 Days",
+        "key": "c",
+        "kind": "money",
+        "w": "14%"
+      },
+      {
+        "label": "Over 60 Days",
+        "key": "dd",
+        "kind": "money",
+        "w": "14%"
+      },
+      {
+        "label": "Total",
+        "key": "t",
+        "kind": "money",
+        "w": "16%"
+      }
+    ],
+    "rows": [
+      {
+        "client": "Kano State Health Board",
+        "a": 0,
+        "b": 450000000,
+        "c": 0,
+        "dd": 0,
+        "t": 450000000,
+        "bTone": "bad"
+      },
+      {
+        "client": "Lagoon Logistics Ltd",
+        "a": 76800000,
+        "b": 0,
+        "c": 0,
+        "dd": 0,
+        "t": 76800000
+      },
+      {
+        "client": "Riverside Microfinance",
+        "a": 80000000,
+        "b": 0,
+        "c": 0,
+        "dd": 0,
+        "t": 80000000
+      }
+    ],
+    "totals": {
+      "client": "Total",
+      "a": 156800000,
+      "b": 450000000,
+      "c": 0,
+      "dd": 0,
+      "t": 606800000
+    }
+  },
+  "unbilled": {
+    "heading": "Billable Time Not Yet Invoiced",
+    "no": 3,
+    "note": "Billable entries on no invoice, priced at today's rates. A draft's entries count as invoiced.",
+    "columns": [
+      {
+        "label": "Client",
+        "key": "client",
+        "kind": "name",
+        "w": "28%"
+      },
+      {
+        "label": "Project",
+        "key": "project",
+        "w": "28%"
+      },
+      {
+        "label": "Entries",
+        "key": "n",
+        "kind": "num",
+        "w": "10%"
+      },
+      {
+        "label": "Time",
+        "key": "m",
+        "kind": "hours",
+        "w": "14%"
+      },
+      {
+        "label": "Value",
+        "key": "v",
+        "kind": "money",
+        "w": "20%"
+      }
+    ],
+    "rows": [
+      {
+        "client": "Lagoon Logistics Ltd",
+        "project": "Fleet Tracker",
+        "n": 4,
+        "m": 405,
+        "v": 20000000
+      },
+      {
+        "client": "Lagoon Logistics Ltd",
+        "project": "Warehouse Portal",
+        "n": 3,
+        "m": 525,
+        "v": 21875000
+      },
+      {
+        "client": "Kano State Health Board",
+        "project": "Clinic Bookings",
+        "n": 3,
+        "m": 620,
+        "v": 20666667
+      }
+    ]
+  },
+  "note": "Money is kept in whole kobo and rounded once a line, half up. A void invoice is listed, struck through, and left out of the totals."
+}

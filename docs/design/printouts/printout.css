@@ -109,3 +109,28 @@ p.note.warn { border-left-color: var(--warn); }
 .keep { break-inside: avoid; }
 .chips { display: flex; flex-wrap: wrap; gap: 1.2mm; }
 .chip { display: inline-block; padding: 0.4mm 2mm; border: 0.5pt solid var(--border); border-radius: 2mm; font-size: 7.8pt; background: var(--stripe); }
+
+/* ---- D4: money, the burndown, the invoice ---- */
+table.data td.num { white-space: nowrap; }
+svg.chart { display: block; width: 100%; height: auto; margin: 0 0 1mm; }
+.legend { display: flex; gap: 6mm; font-size: 7.6pt; color: var(--muted); margin-bottom: 3mm; }
+.legend i { display: inline-block; width: 6mm; height: 0; border-top: 1.6pt solid var(--brand); vertical-align: middle; margin-right: 1.5mm; }
+.legend i.dash { border-top: 1pt dashed var(--muted); }
+
+/* DRAFT and VOID: a large word across every page, behind the content */
+.stamp { position: fixed; top: 42%; left: 0; width: 100%; text-align: center; transform: rotate(-24deg); font-size: 92pt; font-weight: 700; letter-spacing: 0.12em; color: var(--bad); opacity: 0.13; z-index: -1; pointer-events: none; }
+.stamp.draft { color: var(--muted); }
+
+.inv-top { display: grid; grid-template-columns: 1.15fr 1fr; column-gap: 10mm; margin-bottom: 5mm; break-inside: avoid; }
+.inv-top .box { border: 0.6pt solid var(--border); border-top: 1.6pt solid var(--brand); padding: 2.5mm 3mm; }
+.inv-top .box h3 { margin: 0 0 1.2mm; font-size: 7pt; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.inv-top .billto { white-space: pre-line; font-size: 9pt; line-height: 1.45; font-weight: 500; }
+.inv-top dl.facts { margin: 0; }
+.inv-top dl.facts .fact { grid-template-columns: 26mm 1fr; }
+.totals { margin: 1mm 0 5mm auto; width: 82mm; border-collapse: collapse; break-inside: avoid; }
+.totals td { padding: 1.3mm 1.6mm; border-bottom: 0.5pt solid var(--border); }
+.totals td:last-child { text-align: right; font-weight: 600; white-space: nowrap; }
+.totals tr.grand td { border-top: 1.3pt solid var(--brand); border-bottom: 1.3pt solid var(--brand); background: var(--tint); font-size: 10.5pt; font-weight: 700; color: var(--deep); }
+.totals tr.due td { font-weight: 700; color: var(--bad); }
+.pay { break-inside: avoid; }
+.page-break { break-before: page; }

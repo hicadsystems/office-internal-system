@@ -1,0 +1,216 @@
+{
+  "title": "Timesheet: Ifeoma Nwachukwu",
+  "generatedBy": "Adaeze Okonkwo",
+  "generatedAt": "2026-12-10T10:42:00",
+  "orientation": "portrait",
+  "subtitle": "Week of 07/12/2026 to 13/12/2026 | Printed 10/12/2026",
+  "filters": [
+    {
+      "label": "Person",
+      "value": "Ifeoma Nwachukwu"
+    },
+    {
+      "label": "Project",
+      "value": ""
+    },
+    {
+      "label": "Billable",
+      "value": ""
+    }
+  ],
+  "summary": [
+    {
+      "label": "Total",
+      "value": "21:15"
+    },
+    {
+      "label": "Billable",
+      "value": "18:15"
+    },
+    {
+      "label": "Not Billable",
+      "value": "3:00"
+    },
+    {
+      "label": "Days Logged",
+      "value": "4"
+    }
+  ],
+  "entries": {
+    "heading": "Entries",
+    "no": 1,
+    "dense": true,
+    "note": "Time is whole minutes, shown as hours and minutes. An entry on an invoice can no longer change.",
+    "columns": [
+      {
+        "label": "Project",
+        "key": "project",
+        "kind": "name",
+        "w": "24%"
+      },
+      {
+        "label": "Task",
+        "key": "task",
+        "kind": "code",
+        "w": "11%"
+      },
+      {
+        "label": "Note",
+        "key": "note",
+        "w": "39%"
+      },
+      {
+        "label": "Billable",
+        "key": "billable",
+        "kind": "ctr",
+        "w": "11%"
+      },
+      {
+        "label": "Time",
+        "key": "minutes",
+        "kind": "hours",
+        "w": "15%"
+      }
+    ],
+    "rows": [
+      {
+        "group": "Monday 07/12/2026 · 7:00"
+      },
+      {
+        "project": "Fleet Tracker",
+        "task": "FLT-41",
+        "note": "Fuel query and index",
+        "billable": "Yes",
+        "minutes": 210
+      },
+      {
+        "project": "Fleet Tracker",
+        "task": "FLT-42",
+        "note": "Review",
+        "billable": "Yes",
+        "minutes": 90
+      },
+      {
+        "project": "Office Internal System",
+        "task": "OIS-3",
+        "note": "Design review",
+        "billable": "No",
+        "minutes": 120
+      },
+      {
+        "group": "Tuesday 08/12/2026 · 7:30"
+      },
+      {
+        "project": "Fleet Tracker",
+        "task": "FLT-41",
+        "note": "Report page",
+        "billable": "Yes",
+        "minutes": 300
+      },
+      {
+        "project": "Warehouse Portal",
+        "task": "WHP-13",
+        "note": "Client QA call",
+        "billable": "Yes",
+        "minutes": 150
+      },
+      {
+        "group": "Wednesday 09/12/2026 · 5:00"
+      },
+      {
+        "project": "Fleet Tracker",
+        "task": "FLT-41",
+        "note": "Filters and totals",
+        "billable": "Yes",
+        "minutes": 240
+      },
+      {
+        "project": "Fleet Tracker",
+        "task": "",
+        "note": "Sprint planning",
+        "billable": "No",
+        "minutes": 60
+      },
+      {
+        "group": "Thursday 10/12/2026 · 1:45"
+      },
+      {
+        "project": "Warehouse Portal",
+        "task": "WHP-13",
+        "note": "QA fixes",
+        "billable": "Yes",
+        "minutes": 105
+      }
+    ],
+    "totals": {
+      "project": "Total",
+      "minutes": 1275
+    }
+  },
+  "byProject": {
+    "heading": "By Project",
+    "no": 2,
+    "columns": [
+      {
+        "label": "Project",
+        "key": "project",
+        "kind": "name",
+        "w": "55%"
+      },
+      {
+        "label": "Billable",
+        "key": "b",
+        "kind": "hours",
+        "w": "15%"
+      },
+      {
+        "label": "Not Billable",
+        "key": "nb",
+        "kind": "hours",
+        "w": "15%"
+      },
+      {
+        "label": "Total",
+        "key": "t",
+        "kind": "hours",
+        "w": "15%"
+      }
+    ],
+    "rows": [
+      {
+        "project": "Fleet Tracker",
+        "b": 840,
+        "nb": 60,
+        "t": 900
+      },
+      {
+        "project": "Office Internal System",
+        "b": 0,
+        "nb": 120,
+        "t": 120
+      },
+      {
+        "project": "Warehouse Portal",
+        "b": 255,
+        "nb": 0,
+        "t": 255
+      }
+    ],
+    "totals": {
+      "project": "Total",
+      "b": 1095,
+      "nb": 180,
+      "t": 1275
+    }
+  },
+  "signatures": [
+    {
+      "role": "Staff",
+      "name": "Ifeoma Nwachukwu"
+    },
+    {
+      "role": "Project Lead or Administrator",
+      "name": ""
+    }
+  ]
+}

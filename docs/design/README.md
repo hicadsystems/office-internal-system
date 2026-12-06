@@ -305,3 +305,88 @@ internet.
 4. The task report prints open tasks by default (status "Not Done"); the filters on screen decide.
 5. The offboarding checklist has two signatures: who changed the passwords, and the administrator who checked.
 6. The fonts are Inter only (CIRERMS also used a serif for titles; a single sans keeps the company's modern look).
+
+## Sprints, time and billing (D4)
+
+### The rail
+
+Under **Work**: Backlog and Sprints, My Time, Team Time. A **Billing** group (Invoices; Rates and Billing Details)
+that only administrators see; a Developer who opens a billing address gets the not-allowed state. While a timer runs,
+the top bar shows a green chip with the elapsed time on every page.
+
+### Sprints
+
+| Page | What it shows |
+|---|---|
+| **Backlog and Sprints** | One project at a time (the picker). The **active sprint** (name, Active pill, dates, days left, goal; its tasks, points done of committed), then each **planned sprint** with Start, then the **Backlog** (tasks in no sprint and not done) with New Task. Counts and points on every heading. Closed sprints below, each with Print. Drag a task between sprints on a desktop, or **Move to Sprint** from its menu |
+| New and Edit Sprint | Name, goal, start and end dates. Leads and administrators only; members move tasks |
+| **Start** | Confirms the dates and what it commits (tasks and points); refused while another sprint of the project is active |
+| **Complete** | Says how many tasks are unfinished and where they go: the next planned sprint or the backlog. Done is counted from the closing snapshot |
+| The sprint's dialog | Goal; Dates (days left), Committed (at Start), Done, Carried Over; the **burndown** (points left, a snapshot a day, against the ideal line). Print is the sprint report |
+| Board and tasks | The board gains a **Sprint** filter (the active sprint by default). A card shows its points; the task's dialog shows Sprint and Points, and its form sets them. Points are optional |
+
+### Time
+
+| Page | What it shows |
+|---|---|
+| **My Time** on a desktop | The week (Monday to Sunday, today ringed): each day's entries as small cards (time, project, task and note, Not billable, a lock when on an invoice) with the day's total and Log. Totals: this week, billable, not billable. Previous and next week; Print is the timesheet |
+| **My Time** on a phone | A strip of the week's days; one day at a time, its total and its entries |
+| **The timer** | Start (project, optional task and note). While it runs: the start time, the elapsed time, what it is on, and **Stop**, which opens Log Time with the minutes rounded up for the person to check and save. Only the start is kept on the server |
+| **Log Time** | Date (no future dates; after 31 days only an administrator), project (only those the person belongs to), task, hours and minutes (24 hours a day in all), billable, note. Edit adds Delete. An entry on an invoice cannot be opened for change: it says why |
+| The task's **Time** tab | The entries on the task with their total, and Log Time with the task filled in |
+| **Team Time** | Leads see their projects, administrators everyone. From and to, filters (person, project, billable), totals **by person** and **by project** (billable and in all), then the entries, 25 a page. Print is the timesheet for the filter |
+
+Time shows as `h:mm` everywhere (it is whole minutes underneath).
+
+### Billing (administrators only)
+
+| Page | What it shows |
+|---|---|
+| **Invoices** | Outstanding, Overdue and Paid This Month; filters (client, status, year); each invoice's number (or Draft and its period), client and project, a **status pill** (Draft grey, Issued blue, Part Paid amber, Paid green, Overdue red, Void red and struck through) and its total, with the balance due when part paid and the due date. New Invoice (client, project or all, period) makes a draft. Print is the billing report |
+| A **draft**'s dialog | "Draft (no number yet)", bill-to and invoice e-mail, the lines (description; time or fixed; quantity; rate or price; amount) with remove, subtotal, VAT and total. **Add Time**: the client's billable entries on no invoice, **grouped by person** with each group's minutes × rate and amount, every entry ticked; a person with no rate is named. **Add Fixed Line**: description, quantity, unit price. **Preview** is the invoice printout marked DRAFT; **Issue** confirms the number, total, date and due date and says it never changes after; Delete Draft releases its entries |
+| An **issued** invoice's dialog | The same, read only, with Issued, Due, Paid and Balance. **Payments** (date, method, reference, amount; remove only with a reason). **Record Payment**: date, amount (the balance at most), method (a Static Table), reference. **E-mail Invoice** confirms the address it goes to. **Void** asks for a reason; a void invoice keeps its number, shows the reason, takes no payment and releases its entries |
+| **Rates and Billing Details** | One card a client: the **bill-to text** (printed as written) and **invoice e-mail** (Edit Details), the client's rate with its history (old rates struck through with their dates), each project's rate, and per-person rates on a project. Add Rate: what it applies to, the hourly rate, valid from |
+
+Money is right-aligned with the currency code, two decimals and thousands separators (`NGN 1,768,000.00`), in tabular
+figures. It is whole kobo underneath.
+
+### Static Tables and settings added
+
+Payment Methods (Bank Transfer, Cheque, Cash, POS / Card). Settings groups **Time** (`time.edit_days`, 31) and **Billing**
+(the currency, the VAT rate, payment terms in days, the invoice prefix, a default hourly rate, empty by default,
+and the bank details printed on an invoice).
+
+### The printouts (D4)
+
+| Printout | For | Printed from | Layout | Data shape |
+|---|---|---|---|---|
+| `sprint-report` | A closed (or active) sprint on paper | The sprint's dialog, closed sprints on the backlog | Portrait | `ref` (the key prefix); `summary` (committed, done, carried over, completed %); `facts` (project, client, goal, lead, time logged, next sprint); `burn` and `burnLabels` (the burndown, drawn by the `burndown` helper); `done` (key, title, assignee, points, time) and `carried` (key, title, status, points, moved to) with totals |
+| `timesheet` | One person's (or a team's) time for a period | My Time, Team Time | Portrait | `filters` (person, project, billable); `summary` (total, billable, not billable, days logged); `entries` grouped by day (project, task, note, billable, time) with a total; `byProject` (billable, not billable, total); signatures (staff, lead or administrator) |
+| `invoice` | The invoice sent to the client | The invoice's dialog (Print, Preview, and the PDF that E-mail Invoice attaches) | Portrait | `ref` (the number, or DRAFT); `stamp` (DRAFT or VOID across every page) and `marking` (in the footer); `billTo`; `facts` (number, issued, due, status); `voidedOn` and `voidReason`; `lines` (no, description, quantity, rate or price, amount); `totals` (subtotal, tax, total, paid, balance) with `currency` and `taxLabel`; `payments`; `payTo` (bank details, reference); `note`; the optional `appendix` (the time billed, grouped by person, on a new page) |
+| `billing-report` | What was invoiced, received and is owed | Invoices | Landscape | `filters` (client, status, from, to); `summary` (invoiced, received, outstanding, overdue); `invoices` (number, client, issued, due, status in colour, total, paid, balance; void struck through and left out of the totals); `aging` (not yet due, 1 to 30, 31 to 60, over 60 days); `unbilled` (billable time on no invoice, by client and project) |
+
+The invoice has three samples: `invoice.sample.json` (issued, part paid, with the appendix),
+`invoice.draft.sample.json` and `invoice.void.sample.json`. `render.js` now renders every `<name>.<variant>.sample.json`
+too. The shared parts gained, additively: the `money` and `hours` cell kinds and helpers (integers in, never a float),
+the `burndown` helper, and in `printout.css` the chart, the DRAFT and VOID stamp and the invoice's boxes and totals.
+Nothing existing changed.
+
+### Questions the plan did not answer (what the demo assumes)
+
+1. **Days left** counts the end date. A sprint's dates are whole days; Complete may happen before the end date.
+2. Points are whole numbers with no fixed scale (the demo uses 1, 2, 3, 5, 8).
+3. **Committed** is what the sprint held at Start; tasks added later count in the sprint but not in Committed.
+4. The week starts on **Monday**. A phone shows one day at a time.
+5. **Stop** rounds up to the next whole minute and opens Log Time, unsaved: nothing is logged until the person saves.
+6. Leads see Team Time for the projects they lead only; members see only My Time.
+7. The **rate** for a time entry is the most specific one in force on the entry's date: the person's on the project,
+   then the project's, then the client's, then the default rate setting. That is empty by default, so an entry with no
+   rate stops Issue and is named.
+8. Add Time takes every billable, uninvoiced entry of the client (or the project) in the invoice's period, grouped
+   into one line per person, project and rate.
+9. **VAT** is one rate for the company (0% until the owner sets it), shown on every invoice even at 0%.
+10. **Overdue** is an issued invoice with a balance after its due date; **Part Paid** has a payment and a balance.
+11. A payment can be no more than the balance; a wrong payment is removed with a reason (kept in the Audit Trail).
+12. The invoice's bank details come from the Billing settings; the sample's are invented (`Example Bank Plc`,
+    `0000000000`).
+13. The billing report's aging is as at the day it is printed.

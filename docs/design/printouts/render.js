@@ -3,6 +3,7 @@
    Run:  npm run printouts:render   (one name renders one:  npm run printouts:render -- draft-form)
    Each <name>.hbs is filled with <name>.sample.json, written next to this script, and loaded from disk,
    so the stylesheet, the mark and the fonts all come from this folder: nothing is fetched from the internet.
+   A template may have more samples, <name>.<variant>.sample.json, each rendered to pdf/<name>.<variant>.pdf.
    Needs Handlebars (npm i --no-save handlebars until P1 adds it as a dependency) and Playwright (installed globally
    is fine); CHROME=<path> uses that browser instead of Playwright's own. From CIRERMS. */
 const fs = require('fs');
@@ -39,11 +40,14 @@ async function main() {
   fs.mkdirSync(BUILD, { recursive: true });
   const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
   let failed = 0;
+  let jobs = [];
   try {
-    for (const name of names) {
+    jobs = names.flatMap((tpl) => fs.readdirSync(DIR).filter((f) => f === `${tpl}.sample.json` || (f.startsWith(`${tpl}.`) && f.endsWith('.sample.json')))
+      .sort().map((f) => ({ tpl, name: f.replace(/\.sample\.json$/, '') })));
+    for (const { tpl, name } of jobs) {
       try {
         const data = JSON.parse(fs.readFileSync(path.join(DIR, `${name}.sample.json`), 'utf8'));
-        const html = Handlebars.compile(fs.readFileSync(path.join(DIR, `${name}.hbs`), 'utf8'))(data);
+        const html = Handlebars.compile(fs.readFileSync(path.join(DIR, `${tpl}.hbs`), 'utf8'))(data);
         const file = path.join(BUILD, `${name}.html`);
         // the page sits in this folder's .build, so link the folder's files by an absolute base
         fs.writeFileSync(file, html.replace('<head>', `<head><base href="file://${DIR}/">`));
@@ -74,6 +78,6 @@ async function main() {
     fs.rmSync(BUILD, { recursive: true, force: true });
   }
   if (failed) { console.error(`${failed} failed`); process.exit(1); }
-  console.log(`${names.length} PDFs in ${path.relative(process.cwd(), OUT)}`);
+  console.log(`${jobs.length} PDFs in ${path.relative(process.cwd(), OUT)}`);
 }
 main();
