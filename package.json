@@ -1,0 +1,46 @@
+{
+  "name": "ois",
+  "version": "0.1.0",
+  "description": "Office Internal System: projects, hosting, the password vault, tasks, sprints, time and billing (Node/Express + Tailwind CSS + vanilla JS SPA)",
+  "private": true,
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "migrate": "node migrate.js up",
+    "migrate:make": "node migrate.js make",
+    "migrate:up": "node migrate.js up",
+    "migrate:down": "node migrate.js down",
+    "migrate:status": "node migrate.js status",
+    "migrate:fresh": "node migrate.js fresh",
+    "seed": "node migrate.js seed",
+    "css:build": "tailwindcss -i ./public/css/input.css -o ./public/css/output.css --minify",
+    "css:watch": "tailwindcss -i ./public/css/input.css -o ./public/css/output.css --watch",
+    "icons:build": "node scripts/build-icons.js",
+    "demo:build": "node docs/design/build-demo.js",
+    "admin:create": "node scripts/admin-create.js",
+    "vault:keygen": "node scripts/vault/keygen.js",
+    "check:host": "node scripts/check-host.js",
+    "cron:daily": "node scripts/cron/daily.js",
+    "cron:backup": "node scripts/cron/backup.js"
+  },
+  "dependencies": {
+    "@sparticuz/chromium": "153.0.0",
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.5",
+    "exceljs": "^4.4.0",
+    "express": "^5.3.0",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mysql2": "^3.11.5",
+    "nodemailer": "10.6.1",
+    "puppeteer-core": "25.18.1"
+  },
+  "devDependencies": {
+    "lucide-static": "1.49.0",
+    "tailwindcss": "^3.4.17"
+  }
+}
