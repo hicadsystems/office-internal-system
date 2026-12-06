@@ -1,0 +1,172 @@
+{
+  "title": "Renewals Report",
+  "generatedBy": "Adaeze Okonkwo",
+  "generatedAt": "2026-12-10T10:42:00",
+  "orientation": "portrait",
+  "subtitle": "Domains, hand-renewed SSL and servers due, by date | Printed 10/12/2026",
+  "filters": [
+    {
+      "label": "Due within",
+      "value": "30 days"
+    },
+    {
+      "label": "Kinds",
+      "value": "Domains, SSL, Servers"
+    }
+  ],
+  "summary": [
+    {
+      "label": "Expired",
+      "value": "1",
+      "tone": "bad"
+    },
+    {
+      "label": "Within 7 Days",
+      "value": "5",
+      "tone": "bad"
+    },
+    {
+      "label": "Within 30 Days",
+      "value": "2",
+      "tone": "warn"
+    },
+    {
+      "label": "In All",
+      "value": "8"
+    }
+  ],
+  "table": {
+    "columns": [
+      {
+        "label": "Due",
+        "key": "date",
+        "kind": "date",
+        "w": "13%"
+      },
+      {
+        "label": "What",
+        "key": "kind",
+        "w": "14%"
+      },
+      {
+        "label": "Name",
+        "key": "name",
+        "kind": "name",
+        "w": "22%"
+      },
+      {
+        "label": "Registrar or Provider",
+        "key": "who",
+        "w": "15%"
+      },
+      {
+        "label": "Auto",
+        "key": "auto",
+        "kind": "ctr",
+        "w": "7%"
+      },
+      {
+        "label": "Time Left",
+        "key": "left",
+        "w": "13%"
+      },
+      {
+        "label": "Used By",
+        "key": "used",
+        "w": "16%"
+      }
+    ],
+    "rows": [
+      {
+        "group": "November 2026"
+      },
+      {
+        "date": "2026-11-30",
+        "kind": "Domain",
+        "name": "apexrealty.example",
+        "who": "GoDaddy",
+        "auto": "No",
+        "left": "Expired 10 days ago",
+        "leftTone": "bad",
+        "used": "Nothing"
+      },
+      {
+        "group": "December 2026"
+      },
+      {
+        "date": "2026-12-12",
+        "kind": "Server",
+        "name": "cp-shared-old",
+        "who": "Whogohost",
+        "auto": "",
+        "left": "2 days",
+        "leftTone": "bad",
+        "used": "1 environment"
+      },
+      {
+        "date": "2026-12-13",
+        "kind": "Domain",
+        "name": "riverside-mfb.example",
+        "who": "Qservers",
+        "auto": "No",
+        "left": "3 days",
+        "leftTone": "bad",
+        "used": "Nothing"
+      },
+      {
+        "date": "2026-12-14",
+        "kind": "SSL (by hand)",
+        "name": "greenfield.example",
+        "who": "Whogohost",
+        "auto": "",
+        "left": "4 days",
+        "leftTone": "bad",
+        "used": "2 environments"
+      },
+      {
+        "date": "2026-12-15",
+        "kind": "Server",
+        "name": "cp-shared-01",
+        "who": "Whogohost",
+        "auto": "",
+        "left": "5 days",
+        "leftTone": "bad",
+        "used": "2 environments"
+      },
+      {
+        "date": "2026-12-16",
+        "kind": "Domain",
+        "name": "khb.example",
+        "who": "Whogohost",
+        "auto": "No",
+        "left": "6 days",
+        "leftTone": "bad",
+        "used": "2 environments"
+      },
+      {
+        "date": "2026-12-31",
+        "kind": "Server",
+        "name": "vps-lagos-02",
+        "who": "Contabo",
+        "auto": "",
+        "left": "21 days",
+        "leftTone": "warn",
+        "used": "3 environments"
+      },
+      {
+        "group": "January 2027"
+      },
+      {
+        "date": "2027-01-07",
+        "kind": "Domain",
+        "name": "greenfield.example",
+        "who": "Whogohost",
+        "auto": "No",
+        "left": "28 days",
+        "leftTone": "warn",
+        "used": "2 environments"
+      }
+    ]
+  },
+  "note": "Reminders are e-mailed to the administrators 30 and 7 days before each date. Renewing by hand: update the date in the app afterwards."
+}

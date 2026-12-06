@@ -1,0 +1,153 @@
+{
+  "title": "Works Done",
+  "generatedBy": "Adaeze Okonkwo",
+  "generatedAt": "2026-12-10T10:42:00",
+  "orientation": "landscape",
+  "subtitle": "Completed projects, newest first | Printed 10/12/2026",
+  "filters": [
+    {
+      "label": "Year",
+      "value": ""
+    },
+    {
+      "label": "Client",
+      "value": ""
+    },
+    {
+      "label": "Type",
+      "value": ""
+    }
+  ],
+  "summary": [
+    {
+      "label": "Projects",
+      "value": "6"
+    },
+    {
+      "label": "Clients",
+      "value": "4"
+    },
+    {
+      "label": "Web Applications",
+      "value": "2"
+    },
+    {
+      "label": "Websites",
+      "value": "3"
+    },
+    {
+      "label": "Mobile Apps",
+      "value": "1"
+    }
+  ],
+  "table": {
+    "columns": [
+      {
+        "label": "No",
+        "kind": "index",
+        "w": "5%"
+      },
+      {
+        "label": "Project",
+        "key": "project",
+        "kind": "name",
+        "w": "22%"
+      },
+      {
+        "label": "Client",
+        "key": "client",
+        "w": "18%"
+      },
+      {
+        "label": "Type",
+        "key": "type",
+        "w": "13%"
+      },
+      {
+        "label": "Engagement",
+        "key": "engagement",
+        "w": "11%"
+      },
+      {
+        "label": "Started",
+        "key": "started",
+        "kind": "date",
+        "w": "10%"
+      },
+      {
+        "label": "Completed",
+        "key": "completed",
+        "kind": "date",
+        "w": "10%"
+      },
+      {
+        "label": "Lead",
+        "key": "lead",
+        "w": "11%"
+      }
+    ],
+    "rows": [
+      {
+        "group": "2026 · 3 projects"
+      },
+      {
+        "project": "Fleet Tracker Driver App",
+        "client": "Lagoon Logistics Ltd",
+        "type": "Mobile App",
+        "engagement": "Retainer",
+        "started": "2026-03-02",
+        "completed": "2026-10-30",
+        "lead": "Ifeoma Nwachukwu"
+      },
+      {
+        "project": "Greenfield Results",
+        "client": "Greenfield Schools",
+        "type": "Web Application",
+        "engagement": "Retainer",
+        "started": "2025-09-01",
+        "completed": "2026-07-15",
+        "lead": "Ifeoma Nwachukwu"
+      },
+      {
+        "project": "Health Board Website",
+        "client": "Kano State Health Board",
+        "type": "Website",
+        "engagement": "Fixed Price",
+        "started": "2025-11-03",
+        "completed": "2026-02-27",
+        "lead": "Kemi Adeyemi"
+      },
+      {
+        "group": "2025 · 3 projects"
+      },
+      {
+        "project": "Greenfield Website",
+        "client": "Greenfield Schools",
+        "type": "Website",
+        "engagement": "Fixed Price",
+        "started": "2025-06-02",
+        "completed": "2025-08-29",
+        "lead": "Kemi Adeyemi"
+      },
+      {
+        "project": "Lagoon Staff Portal",
+        "client": "Lagoon Logistics Ltd",
+        "type": "Web Application",
+        "engagement": "Fixed Price",
+        "started": "2025-01-13",
+        "completed": "2025-05-30",
+        "lead": "Musa Abdullahi"
+      },
+      {
+        "project": "Riverside Brochure Site",
+        "client": "Riverside Microfinance",
+        "type": "Website",
+        "engagement": "Fixed Price",
+        "started": "2025-02-03",
+        "completed": "2025-03-14",
+        "lead": "Kemi Adeyemi"
+      }
+    ]
+  },
+  "note": "Cancelled projects and legacy stubs are not works done and are left out."
+}

@@ -1,0 +1,118 @@
+{
+  "title": "Project Statuses",
+  "generatedBy": "Adaeze Okonkwo",
+  "generatedAt": "2026-12-10T10:42:00",
+  "orientation": "portrait",
+  "subtitle": "7 entries | Printed 10/12/2026",
+  "filters": [
+    {
+      "label": "Search",
+      "value": ""
+    },
+    {
+      "label": "Status",
+      "value": "All"
+    }
+  ],
+  "table": {
+    "columns": [
+      {
+        "label": "No",
+        "kind": "index",
+        "w": "6%"
+      },
+      {
+        "label": "Name",
+        "key": "name",
+        "kind": "name",
+        "w": "26%"
+      },
+      {
+        "label": "Code",
+        "key": "code",
+        "kind": "code",
+        "w": "20%"
+      },
+      {
+        "label": "Category",
+        "key": "category",
+        "w": "18%"
+      },
+      {
+        "label": "Colour",
+        "key": "color",
+        "w": "12%"
+      },
+      {
+        "label": "System",
+        "key": "system",
+        "kind": "ctr",
+        "w": "9%"
+      },
+      {
+        "label": "Active",
+        "key": "active",
+        "kind": "ctr",
+        "w": "9%"
+      }
+    ],
+    "rows": [
+      {
+        "name": "Planned",
+        "code": "PLANNED",
+        "category": "Planned",
+        "color": "Info",
+        "system": "Yes",
+        "active": "Yes"
+      },
+      {
+        "name": "In Progress",
+        "code": "IN_PROGRESS",
+        "category": "Active",
+        "color": "Brand",
+        "system": "Yes",
+        "active": "Yes"
+      },
+      {
+        "name": "In QA",
+        "code": "IN_QA",
+        "category": "Active",
+        "color": "Warning",
+        "system": "No",
+        "active": "Yes"
+      },
+      {
+        "name": "On Hold",
+        "code": "ON_HOLD",
+        "category": "On Hold",
+        "color": "Muted",
+        "system": "Yes",
+        "active": "Yes"
+      },
+      {
+        "name": "Completed",
+        "code": "COMPLETED",
+        "category": "Completed",
+        "color": "Success",
+        "system": "Yes",
+        "active": "Yes"
+      },
+      {
+        "name": "Cancelled",
+        "code": "CANCELLED",
+        "category": "Cancelled",
+        "color": "Error",
+        "system": "Yes",
+        "active": "Yes"
+      },
+      {
+        "name": "Legacy",
+        "code": "LEGACY",
+        "category": "Legacy",
+        "color": "Muted",
+        "system": "Yes",
+        "active": "Yes"
+      }
+    ]
+  }
+}
