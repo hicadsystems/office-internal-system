@@ -1,0 +1,365 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Design tokens: the only place a colour is defined. tailwind.config.js turns
+ * each one into classes by its role (bg-background, text-muted-foreground,
+ * border-input, bg-sidebar, bg-primary hover:bg-primary-hover ...). The token
+ * names are CIRERMS's.
+ *
+ * PLACEHOLDER VALUES (S0): neutral greys until D1's palette is approved and
+ * merged; the status colours (success, warning, info, error) and the meter keep
+ * CIRERMS's. Every text pair carries its WCAG 2 contrast ratio, computed, not
+ * estimated: AA is 4.5:1 for body text and 3:1 for large or bold text.
+ *
+ * Solid colours are "R G B" channels so Tailwind's opacity modifiers work
+ * (bg-primary/10). Colours with their own alpha are whole rgb() values and
+ * take no modifier.
+ */
+@layer base {
+  :root {
+    /* ---- Surfaces and text ----
+       No white anywhere: surfaces are an off-white grey, and the page sits on a
+       soft gradient (--canvas-*). */
+    --background: 248 248 246;            /* #f8f8f6: cards, bars, fields (neutral placeholder until D1) */
+    --foreground: 31 35 40;               /* #1f2328: text. 14.86:1 on background, 13.00:1 on muted */
+    --card: 248 248 246;            /* #f8f8f6 */
+    --paper: 250 249 240;                 /* the page of a printout (PDF preview): paper in light and dark */
+    --card-foreground: 31 35 40;               /* #1f2328: 14.86:1 */
+    --popover: 248 248 246;            /* #f8f8f6: menus, dropdown lists, dialogs */
+    --popover-foreground: 31 35 40;               /* #1f2328: 14.86:1 */
+    --canvas-from: 246 246 244;            /* #f6f6f4: page gradient, top left */
+    --canvas-via: 240 241 242;            /* #f0f1f2: page gradient, middle */
+    --canvas-to: 229 231 234;            /* #e5e7ea: page gradient, bottom right */
+    --muted: 232 233 235;            /* #e8e9eb: tracks, chips, table heads */
+    --muted-foreground: 91 97 105;              /* #5b6169: secondary text. 5.88:1 on background, 5.15:1 on muted, 5.53:1 on subtle, 5.05:1 on canvas-to */
+    --subtle: 240 241 242;            /* #f0f1f2: hover rows, quiet bands */
+    --border: 214 216 220;            /* #d6d8dc: dividers and card edges */
+    --input: 196 199 204;            /* #c4c7cc: field borders */
+    --ring: 107 114 128;            /* #6b7280: focus ring */
+    --on-fill: 248 248 246;            /* #f8f8f6: text and icons on a coloured fill, in place of white */
+
+    /* ---- Actions ---- */
+    --primary: 55 65 81;               /* #374151: the main action (Save). on-fill 9.69:1 */
+    --primary-hover: 31 41 55;               /* #1f2937: on-fill 13.80:1 */
+    --primary-foreground: var(--on-fill); /* 9.69:1 on primary, 13.80:1 on primary-hover */
+    --secondary: 75 85 99;               /* #4b5563: a second action, links. on-fill 7.11:1, 7.11:1 as text on background */
+    --secondary-hover: 55 65 81;               /* #374151: on-fill 9.69:1 */
+    --secondary-foreground: var(--on-fill); /* 7.11:1 on secondary, 9.69:1 on secondary-hover */
+    --destructive: 217 83 79;             /* #d9534f: delete */
+    --destructive-hover: 201 48 44;       /* #c9302c */
+    --destructive-foreground: var(--on-fill); /* 3.75:1 on destructive (under AA), 5.04:1 on destructive-hover */
+
+    /* ---- Status: text on its soft fill (derived: Bootstrap 3's alert colours, the old system's framework) ---- */
+    --success: 60 118 61;                 /* #3c763d: 4.57:1 on success-soft */
+    --success-soft: 223 240 216;          /* #dff0d8 */
+    --warning: 138 109 59;                /* #8a6d3b: the legacy note colour. 4.54:1 on warning-soft */
+    --warning-soft: 252 248 227;          /* #fcf8e3 */
+    --info: 49 112 143;                   /* #31708f: 4.53:1 on info-soft */
+    --info-soft: 217 237 247;             /* #d9edf7 */
+    --error: 169 68 66;                   /* #a94442: 4.53:1 on error-soft */
+    --error-soft: 242 222 222;            /* #f2dede */
+
+    /* ---- Sidebar ---- */
+    --sidebar: 51 60 73;               /* #333c49: on-fill 10.49:1 */
+    --sidebar-deep: 31 38 48;               /* #1f2630: where the sidebar gradient ends. on-fill 14.33:1 */
+    --sidebar-foreground: var(--on-fill); /* 10.49:1 on sidebar, 14.33:1 on sidebar-deep */
+    --sidebar-muted: 176 183 193;            /* #b0b7c1: the group labels. 5.52:1 on sidebar, 7.54:1 on sidebar-deep */
+    --sidebar-accent: var(--background); /* the open module */
+    --sidebar-accent-foreground: 31 35 40;               /* #1f2328: 14.86:1 on sidebar-accent */
+    --sidebar-primary: 107 114 128;            /* #6b7280: the current screen's pill. on-fill 4.55:1 */
+    --sidebar-primary-foreground: var(--on-fill); /* 4.55:1 on sidebar-primary */
+    --sidebar-hover: rgb(var(--on-fill) / 0.10);
+    --sidebar-border: rgb(var(--on-fill) / 0.15);
+
+    /* ---- Sign-in page (public/index.html): its gradient, ink, glass card, link and button.
+       Values with "/ A" carry their own alpha. ---- */
+    --login-from: 246 246 244;            /* #f6f6f4: the sign-in page, top */
+    --login-via: 240 241 242;            /* #f0f1f2 */
+    --login-to: 229 231 234;            /* #e5e7ea: bottom */
+    --login-ink: 31 35 40;               /* #1f2328: text and lines. 14.86:1 on the card, 70% ink 5.9:1 or better */
+    --login-glass: 248 248 246 / 0.80;    /* the sign-in card: frosted glass */
+    --login-link: 55 65 81;               /* #374151: the footer link. 9.69:1 */
+    --login-dot: 107 114 128;            /* #6b7280: the icon badge, focus rings, hover edges */
+    --login-accent: 55 65 81;               /* #374151: the Sign In button, light end. on-fill 9.69:1 */
+    --login-accent-deep: 31 41 55;               /* #1f2937: its dark end. on-fill 13.80:1 */
+
+    /* ---- Overlays ---- */
+    --scrim: rgb(0 0 0 / 0.5);            /* behind a modal */
+    --scrollbar: rgb(var(--sidebar));     /* thin scrollbar thumb */
+    --scrollbar-hover: rgb(var(--sidebar-deep));
+    --scrollbar-on-sidebar: rgb(var(--on-fill) / 0.35); /* on the sidebar itself */
+
+    /* ---- Brand accent: the selected tab, chip and bottom-bar item, links, avatars and icon badges.
+       Darker in light mode; lighter in dark mode, where the sidebar is too dark to show. ---- */
+    --brand: 55 65 81;               /* #374151: accent text and selected fills. 9.69:1 on background */
+    --brand-foreground: var(--on-fill);   /* text on a brand fill: 9.69:1 */
+    --brand-fill: 75 85 99;               /* #4b5563: avatar and icon-badge gradients, light end. on-fill 7.11:1 */
+    --brand-deep: 55 65 81;               /* #374151: their dark end */
+
+    /* ---- Shadows: tinted with the text colour in light mode, plain black in dark mode ---- */
+    --shadow-card: 0 1px 2px 0 rgb(var(--foreground) / 0.04), 0 1px 3px 0 rgb(var(--foreground) / 0.06);
+    --shadow-card-hover: 0 2px 4px -1px rgb(var(--foreground) / 0.06), 0 8px 20px -6px rgb(var(--foreground) / 0.12);
+    --shadow-pop: 0 12px 32px -8px rgb(var(--foreground) / 0.22), 0 4px 12px -4px rgb(var(--foreground) / 0.10);
+    --shadow-btn: inset 0 1px 0 0 rgb(var(--on-fill) / 0.18), 0 1px 2px 0 rgb(var(--foreground) / 0.14);
+
+    color-scheme: light;
+
+    /* ---- Completeness meter (derived: Bootstrap 3's danger, warning and success, the old system's framework) ---- */
+    --meter-low: 217 83 79;               /* #d9534f: 0 to 49% */
+    --meter-mid: 240 173 78;              /* #f0ad4e: 50 to 79% */
+    --meter-high: 92 184 92;              /* #5cb85c: 80 to 100% */
+  }
+
+  /*
+   * Dark mode: deep grey surfaces (never black), off-white text (never white),
+   * depth by lighter surfaces, and dark text on the bright buttons and pills. Set by
+   * data-theme="dark" on <html> (js/core/theme-boot.js sets it before the page draws).
+   * Every text pair is AA: ratios against the surface it sits on.
+   */
+  :root[data-theme="dark"] {
+    --background: 28 30 34;               /* #1c1e22: cards, bars, fields */
+    --foreground: 232 232 228;            /* #e8e8e4: text, never white. 13.59:1 on background, 12.20:1 on popover, 10.92:1 on muted */
+    --card: 28 30 34;               /* #1c1e22 */
+    --paper: 250 249 240;                 /* a printout stays paper-coloured in dark mode */
+    --card-foreground: 232 232 228;            /* 13.59:1 */
+    --popover: 36 39 44;               /* #24272c: menus, dropdown lists, dialogs, one step up */
+    --popover-foreground: 232 232 228;            /* 12.20:1 */
+    --canvas-from: 15 17 20;               /* #0f1114: page gradient, top left */
+    --canvas-via: 19 21 25;               /* #131519 */
+    --canvas-to: 26 29 34;               /* #1a1d22: bottom right */
+    --muted: 44 47 53;               /* #2c2f35: tracks, chips, table heads */
+    --muted-foreground: 160 165 173;            /* #a0a5ad: 6.74:1 on background, 5.42:1 on muted, 6.05:1 on popover */
+    --subtle: 34 37 42;               /* #22252a: hover rows */
+    --border: 55 59 66;               /* #373b42 */
+    --input: 70 75 83;               /* #464b53 */
+    --ring: 156 163 175;            /* #9ca3af */
+    --on-fill: 232 232 228;            /* #e8e8e4 */
+
+    --primary: 209 213 219;            /* #d1d5db: the main action. dark text 12.63:1 */
+    --primary-hover: 229 231 235;            /* #e5e7eb: 15.03:1 */
+    --primary-foreground: 17 19 22;               /* #111316: dark text on the light buttons */
+    --secondary: 156 163 175;            /* #9ca3af: links. dark text 7.33:1 */
+    --secondary-hover: 186 191 199;            /* #babfc7: 10.07:1 */
+    --secondary-foreground: 17 19 22;               /* #111316 */
+    --destructive: 224 98 93;             /* #e0625d: 4.87:1 as text on background */
+    --destructive-hover: 234 123 118;     /* #ea7b76 */
+    --destructive-foreground: 10 16 32;   /* 5.48:1 on destructive, 6.85:1 on hover */
+
+    --success: 111 211 160;               /* #6fd3a0: 7.60:1 on success-soft */
+    --success-soft: 17 50 42;             /* #11322a */
+    --warning: 242 196 109;               /* #f2c46d: 8.16:1 on warning-soft */
+    --warning-soft: 58 46 20;             /* #3a2e14 */
+    --info: 124 196 236;                  /* #7cc4ec: 7.44:1 on info-soft */
+    --info-soft: 17 45 64;                /* #112d40 */
+    --error: 240 139 134;                 /* #f08b86: 6.41:1 on error-soft */
+    --error-soft: 61 26 29;               /* #3d1a1d */
+
+    --sidebar: 22 24 28;               /* #16181c: sidebar-foreground 14.47:1 */
+    --sidebar-deep: 15 17 20;               /* #0f1114 */
+    --sidebar-foreground: 232 232 228;            /* 14.47:1 on sidebar */
+    --sidebar-muted: 150 156 165;            /* #969ca5: 6.43:1 */
+    --sidebar-accent: 48 52 59;               /* #30343b: the open module */
+    --sidebar-accent-foreground: 232 232 228;            /* 10.17:1 */
+    --sidebar-primary: 156 163 175;            /* #9ca3af */
+    --sidebar-primary-foreground: 17 19 22;               /* 7.33:1 */
+    --sidebar-hover: rgb(236 233 221 / 0.07);
+    --sidebar-border: rgb(236 233 221 / 0.10);
+
+    --brand: 186 191 199;            /* #babfc7: 9.03:1 on background, 7.26:1 on muted */
+    --brand-foreground: 17 19 22;               /* 10.07:1 on brand */
+    --brand-fill: 75 85 99;               /* #4b5563: light initials 6.15:1 here, 8.39:1 at the deep end */
+    --brand-deep: 55 65 81;               /* #374151 */
+
+    --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.35), 0 1px 3px 0 rgb(0 0 0 / 0.40);
+    --shadow-card-hover: 0 2px 4px -1px rgb(0 0 0 / 0.40), 0 8px 20px -6px rgb(0 0 0 / 0.55);
+    --shadow-pop: 0 12px 32px -8px rgb(0 0 0 / 0.65), 0 4px 12px -4px rgb(0 0 0 / 0.45);
+    --shadow-btn: inset 0 1px 0 0 rgb(var(--on-fill) / 0.12), 0 1px 2px 0 rgb(0 0 0 / 0.45);
+
+    --login-from: 15 17 20;               /* #0f1114: the sign-in page, top */
+    --login-via: 19 21 25;               /* #131519 */
+    --login-to: 36 39 44;               /* #24272c: bottom */
+    --login-ink: 232 232 228;            /* #e8e8e4: text and lines. 13.59:1 on the card */
+    --login-glass: 232 232 228 / 0.05;    /* the sign-in card: smoked glass */
+    --login-link: 186 191 199;            /* #babfc7: the footer link. 10.07:1 */
+
+    --scrim: rgb(0 0 0 / 0.6);
+    --scrollbar: rgb(var(--secondary));
+    --scrollbar-hover: rgb(var(--secondary-hover));
+    --scrollbar-on-sidebar: rgb(var(--on-fill) / 0.25);
+
+    color-scheme: dark;
+  }
+
+  html,
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: rgb(var(--foreground));
+    background-color: rgb(var(--canvas-via));
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* The page gradient from the reference screen, for pages that ask for it with
+     class="app-canvas" (the app shell); it stays put while the page scrolls. The
+     sign-in page has its own gradient (--login-*). */
+  .app-canvas {
+    background-image: linear-gradient(135deg, rgb(var(--canvas-from)) 0%, rgb(var(--canvas-via)) 45%, rgb(var(--canvas-to)) 100%);
+    background-attachment: fixed;
+  }
+
+  /* Thin rounded scrollbars everywhere, as on the sidebar: Chrome, Edge and Safari
+     draw the ::-webkit-scrollbar parts, Firefox reads scrollbar-width and -color. */
+  @supports selector(::-webkit-scrollbar) {
+    *::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    *::-webkit-scrollbar-track,
+    *::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+    *::-webkit-scrollbar-thumb {
+      background: var(--scrollbar);
+      border-radius: 9999px;
+    }
+    *::-webkit-scrollbar-thumb:hover {
+      background: var(--scrollbar-hover);
+    }
+    .ois-scroll::-webkit-scrollbar-thumb,
+    .ois-scroll::-webkit-scrollbar-thumb:hover {
+      background: var(--scrollbar-on-sidebar);
+    }
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar) transparent;
+    }
+    .ois-scroll {
+      scrollbar-color: var(--scrollbar-on-sidebar) transparent;
+    }
+  }
+}
+
+@layer utilities {
+  /* A row that scrolls sideways with no scrollbar showing (tab strips, chip rows; js/ui/scroll-row.js). */
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer components {
+  /* An icon from the sprite: <svg class="icon"><use href="/assets/icons.svg#search"></use></svg>.
+     1rem square by default; size it with h-* w-* or size-*. */
+  .icon {
+    @apply inline-block h-4 w-4 shrink-0;
+  }
+}
+
+/* Completeness meter: a thin plain bar, red below 50%, amber to 79%, green from 80%.
+   The page sets data-level="low|mid|high" on the bar with its width. */
+.ois-progress-track {
+  background-color: rgb(var(--muted));
+  border-radius: 9999px;
+  height: 6px;
+  overflow: hidden;
+}
+
+.ois-progress-bar {
+  height: 100%;
+  border-radius: 9999px;
+  background-color: rgb(var(--meter-low));
+  transition: width 240ms ease-in-out, background-color 240ms ease-in-out;
+}
+.ois-progress-bar[data-level="mid"] {
+  background-color: rgb(var(--meter-mid));
+}
+.ois-progress-bar[data-level="high"] {
+  background-color: rgb(var(--meter-high));
+}
+
+/*
+ * Searchable dropdowns (js/core/choices.js) in the app's look: the field
+ * matches the kit's text fields (INPUT in js/ui/classes.js), the list is a rounded floating panel with a tick on
+ * the chosen item, and the chevron is a 16 px muted icon like the rest of the
+ * set. The script draws its own colours (classes on its parts and a <style> it
+ * adds at run time), so these rules start with `html` and are marked important
+ * to win over both. Delete this block to get its own look back.
+ */
+html .custom-dropdown-search {
+  @apply rounded-ctl border-input bg-background text-sm text-foreground shadow-sm transition !important;
+}
+html .custom-dropdown-search:focus {
+  @apply border-ring ring-4 ring-ring/15 !important;
+}
+html .custom-dropdown-search:disabled {
+  @apply bg-subtle text-muted-foreground !important;
+}
+html .custom-dropdown-arrow {
+  @apply pr-3 text-muted-foreground !important;
+}
+html .custom-dropdown-arrow svg {
+  @apply h-4 w-4 text-muted-foreground !important;
+}
+html .custom-dropdown-clear {
+  @apply right-8 text-lg text-muted-foreground/70 !important;
+}
+html .custom-dropdown-clear:hover {
+  @apply text-destructive !important;
+}
+html .custom-dropdown-list {
+  @apply mt-1 rounded-card border-border bg-popover text-sm text-popover-foreground shadow-pop !important;
+}
+html .custom-dropdown-items {
+  @apply p-1 !important;
+}
+html .custom-dropdown-item {
+  @apply relative my-px rounded-md border-0 px-2.5 py-2 transition-colors !important;
+}
+html .custom-dropdown-item:hover,
+html .custom-dropdown-item.cdd-active {
+  @apply bg-secondary/10 !important;
+}
+html .custom-dropdown-item.cdd-selected {
+  @apply bg-secondary/15 pr-8 font-medium text-foreground !important;
+}
+html .custom-dropdown-item.cdd-selected::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 0.625rem;
+  width: 1rem;
+  height: 1rem;
+  transform: translateY(-50%);
+  background-color: rgb(var(--secondary));
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+html .custom-dropdown-item.cdd-placeholder {
+  @apply bg-transparent text-muted-foreground !important;
+}
+html .custom-dropdown-item.cdd-placeholder:hover,
+html .custom-dropdown-item.cdd-placeholder.cdd-active {
+  @apply bg-subtle !important;
+}
+html .custom-dropdown-items::-webkit-scrollbar {
+  width: 6px !important;
+}
+html .custom-dropdown-items::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+html .custom-dropdown-items::-webkit-scrollbar-thumb {
+  background: var(--scrollbar) !important;
+  border-radius: 9999px !important;
+}
+html .custom-dropdown-search::placeholder {
+  color: rgb(var(--muted-foreground));
+}
+html .custom-dropdown-search::selection {
+  background: rgb(var(--secondary) / 0.2);
+  color: inherit;
+}

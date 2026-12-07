@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+{{> head orientation=orientation}}
+</head>
+<body>
+{{> header}}
+{{> facts items=facts cols=2}}
+{{#if description}}<p class="note">{{description}}</p>{{/if}}
+<div class="sec-note">Secrets are never printed: they stay in the vault.</div>
+<h2 class="sec"><span class="n">1</span>Members</h2>
+{{> datatable members}}
+<h2 class="sec"><span class="n">2</span>Repos</h2>
+{{> datatable repos}}
+<h2 class="sec"><span class="n">3</span>Stack</h2>
+<dl class="facts cols-2">{{#each stack}}<div class="fact"><dt>{{category}}</dt>{{#if items.length}}<dd><span class="chips">{{#each items}}<span class="chip">{{this}}</span>{{/each}}</span></dd>{{else}}<dd class="empty">N/A</dd>{{/if}}</div>{{/each}}</dl>
+<h2 class="sec"><span class="n">4</span>Environments and their last deployment</h2>
+{{> datatable environments}}
+<h2 class="sec"><span class="n">5</span>Links</h2>
+{{> datatable links}}
+</body>
+</html>

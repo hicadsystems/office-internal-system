@@ -1,0 +1,201 @@
+/*
+ * Navigation catalogue: the one list of areas, modules, each module's tabs and
+ * every page the router knows. The desktop rail, the module tabs, the phone
+ * header, bottom bar and More sheet, the router and (later) the Ctrl K search
+ * all read it, so a new screen is added here once.
+ *
+ *   AREAS     areas in rail order, each with its modules
+ *   MODULES   every module, flat, with `href` (its first page, or soon/<key>)
+ *   PAGES     every route pattern with its title, module, tab and screen id
+ *   BOTTOM    the phone's bottom bar
+ *
+ * A module marked `soon` has no screens yet: it opens #soon/<key>, the
+ * "Coming in a Later Release" page.
+ *
+ * Adding a module's screens: its pages here (with `screen` and `view`), its tabs in AREAS,
+ * and its section files in js/sections/. The shell loads each page's `view` itself and checks
+ * the person's privileges (core/access.js) for `screen` and `action`; nothing else is edited.
+ */
+
+/*
+ * The Static Tables: the route tables/<slug>, the tab's label, the page title and the privilege screen
+ * tables.<slug>. Empty in S0: WP2 adds each table here and in src/modules/tables/tables.config.js (the columns
+ * and rules live there).
+ */
+export const TABLES = [];
+
+// The rail, grouped by area. A module marked `soon` has no screens yet (its package builds them).
+export const AREAS = [
+  {
+    key: 'work',
+    label: 'Work',
+    modules: [
+      { key: 'dashboard', label: 'Dashboard', short: 'Home', icon: 'layout-dashboard', href: 'dashboard', tabs: [] },
+      { key: 'projects', label: 'Projects', short: 'Projects', icon: 'folder-kanban', soon: true, tabs: [] },
+      { key: 'clients', label: 'Clients', short: 'Clients', icon: 'building-2', soon: true, tabs: [] },
+      { key: 'works-done', label: 'Works Done', short: 'Works Done', icon: 'circle-check', soon: true, tabs: [] },
+      { key: 'tasks', label: 'Tasks', short: 'Tasks', icon: 'list-checks', soon: true, tabs: [] },
+    ],
+  },
+  {
+    key: 'hosting',
+    label: 'Hosting',
+    modules: [
+      { key: 'servers', label: 'Servers', short: 'Servers', icon: 'server', soon: true, tabs: [] },
+      { key: 'domains', label: 'Domains', short: 'Domains', icon: 'globe', soon: true, tabs: [] },
+    ],
+  },
+  {
+    key: 'vault',
+    label: 'Vault',
+    modules: [
+      { key: 'vault', label: 'Vault', short: 'Vault', icon: 'key-round', soon: true, tabs: [] },
+    ],
+  },
+  {
+    key: 'administration',
+    label: 'Administration',
+    modules: [
+      { key: 'users', label: 'Users', short: 'Users', icon: 'users', href: 'admin/users', tabs: [] },
+      { key: 'roles', label: 'Roles', short: 'Roles', icon: 'shield-user', href: 'admin/roles', tabs: [] },
+      { key: 'audit', label: 'Audit Trail', short: 'Audit', icon: 'history', href: 'admin/audit', tabs: [] },
+      // one tab and page per table (TABLES above); each is its own privilege, screen tables.<slug>
+      { key: 'tables', label: 'Static Tables', short: 'Tables', icon: 'database', soon: true, tabs: [] },
+      { key: 'settings', label: 'Settings', short: 'Settings', icon: 'sliders-horizontal', href: 'admin/settings', tabs: [] },
+    ],
+  },
+];
+
+// the Static Tables module's tabs, one per table; it opens its first table once there is one
+{
+  const tables = AREAS.flatMap((a) => a.modules).find((m) => m.key === 'tables');
+  tables.tabs = TABLES.map((t) => ({ route: `tables/${t.slug}`, label: t.tab, screen: `tables.${t.slug}` }));
+  if (TABLES.length) {
+    tables.href = `tables/${TABLES[0].slug}`;
+    delete tables.soon;
+  }
+}
+
+export const MODULES = AREAS.flatMap((area) =>
+  area.modules.map((m) => ({ tabs: [], ...m, area: area.key, href: (!m.soon && m.href) || `soon/${m.key}` }))
+);
+
+export function findModule(key) {
+  return MODULES.find((m) => m.key === key) || null;
+}
+
+/*
+ * Every route. `pattern` segments starting with ':' are parameters.
+ *   module    the module highlighted in the rail
+ *   tab       the module tab highlighted (a record or form keeps its list's tab)
+ *   title     page title (string, or a function of the params)
+ *   subtitle  one line under the title (hidden on phones)
+ *   short     the phone header's title (defaults to the module's short name)
+ *   back      a route: the phone header shows a back arrow to it instead of the crest
+ *   screen    the screen id (module.screen): the privilege key, with `action`
+ *   action    the privilege needed to open the page (default 'view')
+ *   open      true: every signed-in person may open the page, whatever their role (the User Guide)
+ *   view      { file, mount, props }: the section file in js/sections/, the function it
+ *             exports to draw the page (mount(outlet, { params, query, info, ...props })),
+ *             and extra options for it. The shell imports it when the page opens.
+ */
+export const PAGES = [
+  { pattern: 'dashboard', module: 'dashboard', title: 'Dashboard', subtitle: 'The office at a glance', short: 'Home', screen: 'dashboard.home', view: { file: 'dashboard.js', mount: 'mountDashboard' } },
+  ...TABLES.map((t) => ({
+    pattern: `tables/${t.slug}`,
+    module: 'tables',
+    tab: `tables/${t.slug}`,
+    title: t.title,
+    subtitle: 'Reference values the other screens pick from',
+    short: t.tab,
+    screen: `tables.${t.slug}`,
+    view: { file: 'static-table.js', mount: 'mountStaticTable', props: { slug: t.slug } },
+  })),
+  { pattern: 'admin/users', module: 'users', title: 'Manage Users', subtitle: 'Accounts that can sign in', short: 'Users', screen: 'admin.users', view: { file: 'admin-users.js', mount: 'mountAdminUsers' } },
+  { pattern: 'admin/roles', module: 'roles', title: 'Manage Roles', subtitle: 'What each role may open and change', short: 'Roles', screen: 'admin.roles', view: { file: 'admin-roles.js', mount: 'mountAdminRoles' } },
+  { pattern: 'admin/audit', module: 'audit', title: 'Audit Trail', subtitle: 'Every action and change, newest first', short: 'Audit', screen: 'admin.audit', view: { file: 'admin-audit.js', mount: 'mountAdminAudit' } },
+  { pattern: 'admin/settings', module: 'settings', title: 'Settings', subtitle: 'Values the business may change', short: 'Settings', screen: 'admin.settings', view: { file: 'admin-settings.js', mount: 'mountAdminSettings' } },
+  {
+    // "Coming in a Later Release" (drawn by the shell; shown to full-access roles only)
+    pattern: 'soon/:key',
+    module: (p) => p.key,
+    title: (p) => (findModule(p.key) || { label: 'Module' }).label,
+    screen: 'soon',
+  },
+];
+
+// the phone's bottom bar; an item shows when its page may be opened (More always shows)
+// (Projects, Tasks and the Vault join it as their packages arrive; D1 sets the final five)
+export const BOTTOM = [
+  { key: 'dashboard', label: 'Home', icon: 'house', href: 'dashboard' },
+  { key: 'projects', label: 'Projects', icon: 'folder-kanban', href: 'soon/projects' },
+  { key: 'tasks', label: 'Tasks', icon: 'list-checks', href: 'soon/tasks' },
+  { key: 'vault', label: 'Vault', icon: 'key-round', href: 'soon/vault' },
+  { key: 'more', label: 'More', icon: 'layout-grid' },
+];
+
+/** Splits "#a/b?x=1" into its clean path, segments and query. */
+export function parseHash(hash) {
+  const clean = String(hash || '').replace(/^#\/?/, '').trim() || 'dashboard';
+  const [path, queryPart] = clean.split('?');
+  return { path, segments: path.split('/').filter(Boolean), query: Object.fromEntries(new URLSearchParams(queryPart || '')) };
+}
+
+/** Matches one pattern ("projects/:id") against a path: its params, or null. */
+export function matchPattern(pattern, path) {
+  const segments = String(path || '').split('/').filter(Boolean);
+  const parts = pattern.split('/').filter(Boolean);
+  if (parts.length !== segments.length) return null;
+  const params = {};
+  for (let i = 0; i < parts.length; i += 1) {
+    if (parts[i].startsWith(':')) params[parts[i].slice(1)] = decodeURIComponent(segments[i]);
+    else if (parts[i] !== segments[i]) return null;
+  }
+  return params;
+}
+
+/** Matches a route path against PAGES: { page, params } or null. */
+export function matchPage(path) {
+  for (const page of PAGES) {
+    const params = matchPattern(page.pattern, path);
+    if (params) return { page, params };
+  }
+  return null;
+}
+
+const resolve = (v, params) => (typeof v === 'function' ? v(params) : v);
+
+/**
+ * Everything the shell needs to draw a page: its module, tabs, titles and back link.
+ * `path` is the hash path ("projects/12").
+ */
+export function describe(path) {
+  const hit = matchPage(path);
+  if (!hit) return null;
+  const { page, params } = hit;
+  const moduleKey = resolve(page.module, params);
+  const mod = findModule(moduleKey);
+  const title = resolve(page.title, params);
+  return {
+    path,
+    page,
+    params,
+    module: mod,
+    tabs: mod ? mod.tabs : [],
+    tab: page.tab || null,
+    title,
+    subtitle: resolve(page.subtitle, params) || '',
+    short: resolve(page.short, params) || (mod ? mod.short : title),
+    back: page.back || null,
+    screen: page.screen,
+  };
+}
+
+/** Which bottom bar item a page belongs to on a phone. */
+export function bottomKeyFor(info) {
+  if (!info) return 'more';
+  if (info.path === 'dashboard') return 'dashboard';
+  const key = info.module && info.module.key;
+  if (['projects', 'tasks', 'vault'].includes(key)) return key;
+  return 'more';
+}

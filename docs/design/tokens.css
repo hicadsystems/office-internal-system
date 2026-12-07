@@ -1,0 +1,161 @@
+/*
+ * The Office Internal System's palette (D1): "HICAD Teal", drawn from the company logo's teal (#176b88).
+ *
+ * These are CIRERMS's token names with the company's values. `npm run demo:build` lays this file over the
+ * placeholder values in public/css/input.css; once the owner approves the demo, the package that adopts the look
+ * copies these two blocks into input.css in place of S0's neutral greys (docs/design/README.md, "Adopting the look").
+ *
+ * No white anywhere: the lightest surface is #f8fafa. Every text pair carries its WCAG 2 contrast ratio, computed
+ * (not estimated): AA is 4.5:1 for body text and 3:1 for large or bold text. Every pair here is AA or better.
+ * Solid colours are "R G B" channels so Tailwind's opacity modifiers work (bg-primary/10).
+ */
+:root {
+  /* ---- Surfaces and text: a cool off-white, ink with a teal cast ---- */
+  --background: 248 250 250;            /* #f8fafa: cards, bars, fields */
+  --foreground: 20 42 51;               /* #142a33: text. 14.23:1 on background, 12.43:1 on muted */
+  --card: 248 250 250;                  /* #f8fafa */
+  --paper: 248 250 250;                 /* the page of a printout */
+  --card-foreground: 20 42 51;          /* 14.23:1 */
+  --popover: 248 250 250;               /* menus, dropdown lists, dialogs */
+  --popover-foreground: 20 42 51;       /* 14.23:1 */
+  --canvas-from: 243 247 248;           /* #f3f7f8: page gradient, top left */
+  --canvas-via: 237 243 245;            /* #edf3f5 */
+  --canvas-to: 221 233 238;             /* #dde9ee: bottom right */
+  --muted: 227 236 239;                 /* #e3ecef: tracks, chips, table heads */
+  --muted-foreground: 77 98 106;        /* #4d626a: secondary text. 6.13:1 on background, 5.35:1 on muted, 5.73:1 on subtle, 5.19:1 on canvas-to */
+  --subtle: 237 243 245;                /* #edf3f5: hover rows, quiet bands */
+  --border: 210 223 228;                /* #d2dfe4 */
+  --input: 188 205 212;                 /* #bccdd4: field borders */
+  --ring: 23 107 136;                   /* #176b88: focus ring, the brand teal */
+  --on-fill: 248 250 250;               /* #f8fafa: text and icons on a coloured fill, in place of white */
+
+  /* ---- Actions ---- */
+  --primary: 23 107 136;                /* #176b88: the logo teal. Save, Add, Sign In */
+  --primary-hover: 18 90 115;           /* #125a73 */
+  --primary-foreground: var(--on-fill); /* 5.74:1 on primary, 7.33:1 on primary-hover */
+  --secondary: 58 85 96;                /* #3a5560: a second action (Print, Export), links. 7.57:1 as text on background */
+  --secondary-hover: 44 67 76;          /* #2c434c */
+  --secondary-foreground: var(--on-fill); /* 7.57:1 on secondary */
+  --destructive: 185 56 56;             /* #b93838: delete, wipe. 5.44:1 as text on background */
+  --destructive-hover: 156 44 44;       /* #9c2c2c */
+  --destructive-foreground: var(--on-fill); /* 5.44:1 on destructive */
+
+  /* ---- Status: text on its soft fill ---- */
+  --success: 43 100 54;                 /* #2b6436: 5.91:1 on success-soft */
+  --success-soft: 224 239 226;          /* #e0efe2 */
+  --warning: 115 84 15;                 /* #73540f: 6.09:1 on warning-soft */
+  --warning-soft: 248 239 212;          /* #f8efd4 */
+  --info: 26 90 116;                    /* #1a5a74: 6.28:1 on info-soft */
+  --info-soft: 220 236 242;             /* #dcecf2 */
+  --error: 154 47 47;                   /* #9a2f2f: 5.89:1 on error-soft */
+  --error-soft: 245 224 224;            /* #f5e0e0 */
+
+  /* ---- Sidebar: deep teal ---- */
+  --sidebar: 15 74 95;                  /* #0f4a5f: on-fill 9.26:1 */
+  --sidebar-deep: 10 52 67;             /* #0a3443: where its gradient ends. on-fill 12.65:1 */
+  --sidebar-foreground: var(--on-fill); /* 9.26:1 on sidebar, 12.65:1 on sidebar-deep */
+  --sidebar-muted: 166 202 215;         /* #a6cad7: group labels. 5.57:1 on sidebar, 7.60:1 on sidebar-deep */
+  --sidebar-accent: var(--background);  /* the open module */
+  --sidebar-accent-foreground: 20 42 51; /* 14.23:1 */
+  --sidebar-primary: 27 117 147;        /* #1b7593: the current screen's pill. on-fill 5.00:1 */
+  --sidebar-primary-foreground: var(--on-fill);
+  --sidebar-hover: rgb(var(--on-fill) / 0.10);
+  --sidebar-border: rgb(var(--on-fill) / 0.15);
+
+  /* ---- Brand accent: selected tab, chip and bottom-bar item, links, avatars and icon badges ---- */
+  --brand: 23 107 136;                  /* #176b88: 5.74:1 on background, 5.01:1 on muted */
+  --brand-foreground: var(--on-fill);   /* 5.74:1 on brand */
+  --brand-fill: 27 122 155;             /* #1b7a9b: avatar and badge gradients, light end. on-fill 4.66:1 (bold initials) */
+  --brand-deep: 18 90 115;              /* #125a73: their dark end. on-fill 7.33:1 */
+
+  /* ---- Sign-in page ---- */
+  --login-from: 243 247 248;            /* #f3f7f8: top */
+  --login-via: 233 241 244;             /* #e9f1f4 */
+  --login-to: 216 232 238;              /* #d8e8ee: bottom. ink 11.85:1 here */
+  --login-ink: 20 42 51;                /* #142a33: text. 13.82:1 at the top, 11.85:1 at the bottom */
+  --login-glass: 248 250 250 / 0.82;    /* the sign-in card: frosted glass */
+  --login-link: 23 107 136;             /* #176b88: links. 4.78:1 on the bottom of the page */
+  --login-dot: 27 122 155;              /* #1b7a9b: the icon badge, focus rings */
+  --login-accent: 23 107 136;           /* #176b88: the Sign In button. on-fill 5.74:1 */
+  --login-accent-deep: 15 74 95;        /* #0f4a5f: its dark end. on-fill 9.26:1 */
+
+  /* ---- Overlays and scrollbars ---- */
+  --scrim: rgb(6 20 26 / 0.55);
+  --scrollbar: rgb(var(--brand) / 0.55);
+  --scrollbar-hover: rgb(var(--brand));
+  --scrollbar-on-sidebar: rgb(var(--on-fill) / 0.35);
+}
+
+/*
+ * Dark mode, "Deep Water": dark teal surfaces (never black), pale ink (never white), and dark text on the bright
+ * buttons and pills. Every text pair is AA against the surface it sits on.
+ */
+:root[data-theme="dark"] {
+  --background: 16 34 42;               /* #10222a: cards, bars, fields */
+  --foreground: 230 238 240;            /* #e6eef0: 13.90:1 on background, 12.35:1 on popover, 10.95:1 on muted */
+  --card: 16 34 42;
+  --paper: 248 250 250;                 /* a printout stays paper-coloured */
+  --card-foreground: 230 238 240;
+  --popover: 22 44 53;                  /* #162c35: one step up */
+  --popover-foreground: 230 238 240;
+  --canvas-from: 5 14 18;               /* #050e12 */
+  --canvas-via: 9 24 31;                /* #09181f */
+  --canvas-to: 13 42 53;                /* #0d2a35 */
+  --muted: 27 53 64;                    /* #1b3540 */
+  --muted-foreground: 155 180 189;      /* #9bb4bd: 7.52:1 on background, 5.93:1 on muted, 6.68:1 on popover */
+  --subtle: 20 42 51;                   /* #142a33: hover rows */
+  --border: 36 66 78;                   /* #24424e */
+  --input: 46 81 96;                    /* #2e5160 */
+  --ring: 79 179 214;                   /* #4fb3d6 */
+  --on-fill: 230 238 240;               /* #e6eef0 */
+
+  --primary: 79 179 214;                /* #4fb3d6: the teal, lifted. dark text 7.80:1 */
+  --primary-hover: 108 195 225;         /* #6cc3e1: 9.38:1 */
+  --primary-foreground: 7 20 24;        /* #071418 */
+  --secondary: 143 179 192;             /* #8fb3c0: dark text 8.36:1; 7.30:1 as text on background */
+  --secondary-hover: 169 198 209;       /* #a9c6d1 */
+  --secondary-foreground: 7 20 24;
+  --destructive: 228 109 109;           /* #e46d6d: dark text 5.98:1; 5.22:1 as text on background */
+  --destructive-hover: 236 136 136;     /* #ec8888 */
+  --destructive-foreground: 7 20 24;
+
+  --success: 127 212 154;               /* #7fd49a: 7.69:1 on success-soft */
+  --success-soft: 18 51 42;             /* #12332a */
+  --warning: 240 198 106;               /* #f0c66a: 8.45:1 on warning-soft */
+  --warning-soft: 56 44 18;             /* #382c12 */
+  --info: 124 199 230;                  /* #7cc7e6: 7.01:1 on info-soft */
+  --info-soft: 15 52 67;                /* #0f3443 */
+  --error: 240 144 144;                 /* #f09090: 6.57:1 on error-soft */
+  --error-soft: 61 28 32;               /* #3d1c20 */
+
+  --sidebar: 10 29 36;                  /* #0a1d24: foreground 14.70:1 */
+  --sidebar-deep: 6 20 26;              /* #06141a */
+  --sidebar-foreground: 230 238 240;
+  --sidebar-muted: 143 180 193;         /* #8fb4c1: 7.80:1 */
+  --sidebar-accent: 21 57 74;           /* #15394a: the open module. foreground 10.40:1 */
+  --sidebar-accent-foreground: 230 238 240;
+  --sidebar-primary: 79 179 214;        /* #4fb3d6: dark text 7.80:1 */
+  --sidebar-primary-foreground: 7 20 24;
+  --sidebar-hover: rgb(230 238 240 / 0.07);
+  --sidebar-border: rgb(230 238 240 / 0.10);
+
+  --brand: 108 195 225;                 /* #6cc3e1: 8.20:1 on background, 6.46:1 on muted */
+  --brand-foreground: 7 20 24;          /* 9.38:1 on brand */
+  --brand-fill: 23 107 136;             /* #176b88: pale initials 5.11:1 */
+  --brand-deep: 18 90 115;              /* #125a73: 6.53:1 */
+
+  --login-from: 5 14 18;                /* #050e12 */
+  --login-via: 10 29 36;                /* #0a1d24 */
+  --login-to: 15 52 67;                 /* #0f3443 */
+  --login-ink: 230 238 240;             /* 13.90:1 on the card */
+  --login-glass: 16 34 42 / 0.72;       /* smoked glass */
+  --login-link: 108 195 225;            /* #6cc3e1: 9.77:1 at the top, 6.61:1 at the bottom */
+  --login-dot: 79 179 214;
+  --login-accent: 23 107 136;           /* #176b88: the Sign In button. pale text 5.11:1 */
+  --login-accent-deep: 18 90 115;       /* #125a73: 6.53:1 */
+
+  --scrim: rgb(0 0 0 / 0.6);
+  --scrollbar: rgb(var(--brand) / 0.5);
+  --scrollbar-hover: rgb(var(--brand));
+  --scrollbar-on-sidebar: rgb(var(--on-fill) / 0.25);
+}

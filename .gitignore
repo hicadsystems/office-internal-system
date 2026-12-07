@@ -1,0 +1,20 @@
+node_modules/
+.env
+.env.local
+.env.*.local
+.chromium/
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Never committed: the vault key, backups, development mail, imports (CONVENTIONS.md, Hosting)
+storage/keys/
+storage/backups/
+storage/mail/
+storage/imports/
+*.key.json
+*.sql.gz
+*.sql.gz.enc
+
+# Walkthrough screenshots
+tests/e2e/shots/

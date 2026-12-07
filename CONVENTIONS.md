@@ -10,7 +10,7 @@ file wins; the differences are listed under *Changes from the plan*.
 
 | Topic | Decision |
 |---|---|
-| Stack | HTML / Tailwind CSS v3 / vanilla JS ES modules (SPA) + Node.js 20 (CommonJS) / Express 4, as CIRERMS |
+| Stack | HTML / Tailwind CSS v3 / vanilla JS ES modules (SPA) + Node.js 20 (CommonJS) / Express 5 (CIRERMS is on Express 4: port what is copied, see *Express 5*) |
 | Libraries | CIRERMS's: `mysql2` (parameterised SQL, no ORM), `bcryptjs` + `jsonwebtoken` (auth), `helmet`, `exceljs` (exports and imports), `nodemailer`, `handlebars` + `puppeteer-core` + `@sparticuz/chromium` (printouts), `pdfjs-dist` (the PDF preview on phones), `dotenv`; for development `tailwindcss`, `lucide-static`, `marked` and `docx` (the guide and handbook books). Added here: `otplib` (2FA codes), `qrcode` (the 2FA enrolment picture) and `express-rate-limit` (sign-in and reveal limits). No native modules (they rarely build on shared hosting): AES-256-GCM is Node's own `crypto`, and Chromium is a prebuilt browser, which S0 checks runs on the host |
 | Starting point | The non-domain core of CIRERMS, copied in package S0: config, database layer and migrator, middleware, shared helpers, the module loader, auth, access, audit, users, Static Tables, lookups, settings, the shell, the component kit and the test harness. Later packages copy CIRERMS's printouts (P1), Forgot Password (WP1), installable app (X1), user guide (G1) and handbook (K1). Nothing navy-specific comes across |
 | Frontend | `public/`, with the pre-compiled `public/css/output.css` so no build step is needed to run |
@@ -145,6 +145,29 @@ Every module has three files, each with one job, exactly as CIRERMS:
   carries a secret, a password or a code, not even in its message.
 - A module's printouts are made in `<module>.printouts.js`, from the same service data as its screens.
 
+### Express 5
+
+This project runs Express 5 (`"express": "^5.3.0"`; it needs Node 18 or later, so Node 20 stands). CIRERMS is on
+Express 4, so everything copied from it is ported on the way in:
+
+- **Async handlers go straight in.** Express 5 sends a rejected promise to the error handler itself, so routes are
+  written `router.get('/', requirePrivilege(...), async (req, res) => { ... })`. CIRERMS's `asyncHandler` is not
+  copied into `shared/errors.js`, and copied routes drop the wrapper.
+- **Route paths use the new syntax** (`path-to-regexp` 8): no bare `*`, `?`, `+` or regular-expression characters in
+  a path string. A wildcard is named: `'/*splat'`, or `'/{*splat}'` to match the root too (the SPA fallback); an
+  optional part goes in braces: `'/:file{.:ext}'`.
+- **`req.body` is `undefined`** when no body parser ran (a `GET`, or a request with no matching content type): read it
+  as `req.body || {}`, as CIRERMS's routes already do.
+- **`req.query` is read-only** and parsed the simple way: no nested `a[b]=1` objects, and a repeated key gives an
+  array. Never assign to `req.query`; check each value's type before use and keep cleaned values in a local.
+- **Removed calls are not used**: `req.param()`, `res.sendfile()`, `res.send(status)`, `res.json(body, status)`,
+  `res.redirect('back')`, `app.del()`. Use `req.params` / `req.body` / `req.query`, `res.sendFile()`,
+  `res.status(n).json(...)` and `res.redirect(req.get('Referrer') || '/')`. `res.status()` takes only a whole number
+  from 100 to 999.
+- **`app.listen`'s callback receives a listen error** (a port in use) instead of the process throwing: `src/server.js`
+  checks it.
+- `helmet` (8.x) and `express-rate-limit` (8.x) work with Express 5 unchanged.
+
 ## API
 
 - Routes: `/api/<module>/<resource>`, for example `GET /api/projects`, `POST /api/projects/:id/members`.
@@ -229,7 +252,7 @@ The CIRERMS migrator, unchanged: `-- UP` / `-- DOWN` sections, a `migrations` ta
 
 | Command | Does |
 |---|---|
-| `npm run migrate:make <name>` | Create a timestamped file with UP and DOWN sections |
+| `npm run migrate:make <block> <name>` | Create the next `20261210_<block>####_<name>.sql` with UP and DOWN sections |
 | `npm run migrate:up` | Run pending migrations as one batch |
 | `npm run migrate:down [steps]` | Roll back the last batch (or N batches) |
 | `npm run migrate:status` | Show applied, pending, changed and missing files |

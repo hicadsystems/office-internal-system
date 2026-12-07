@@ -1,0 +1,216 @@
+{
+  "title": "Sprint Report: Fleet Tracker, Sprint 11",
+  "ref": "FLT",
+  "generatedBy": "Adaeze Okonkwo",
+  "generatedAt": "2026-12-10T10:42:00",
+  "orientation": "portrait",
+  "subtitle": "16/11/2026 to 27/11/2026, closed 27/11/2026 | Printed 10/12/2026",
+  "summary": [
+    {
+      "label": "Committed",
+      "value": "26 pts, 8 tasks"
+    },
+    {
+      "label": "Done",
+      "value": "19 pts, 6 tasks"
+    },
+    {
+      "label": "Carried Over",
+      "value": "7 pts, 2 tasks",
+      "tone": "warn"
+    },
+    {
+      "label": "Completed",
+      "value": "73%"
+    }
+  ],
+  "facts": [
+    {
+      "label": "Project",
+      "value": "Fleet Tracker"
+    },
+    {
+      "label": "Client",
+      "value": "Lagoon Logistics Ltd"
+    },
+    {
+      "label": "Goal",
+      "value": "Trip totals and the driver receipts"
+    },
+    {
+      "label": "Lead",
+      "value": "Ifeoma Nwachukwu"
+    },
+    {
+      "label": "Time Logged",
+      "value": "61:20"
+    },
+    {
+      "label": "Next Sprint",
+      "value": "Sprint 12"
+    }
+  ],
+  "burn": [
+    26,
+    26,
+    24,
+    21,
+    21,
+    18,
+    15,
+    12,
+    10,
+    7
+  ],
+  "burnLabels": [
+    "16/11",
+    "17/11",
+    "18/11",
+    "19/11",
+    "20/11",
+    "23/11",
+    "24/11",
+    "25/11",
+    "26/11",
+    "27/11"
+  ],
+  "done": {
+    "heading": "Done",
+    "no": 1,
+    "columns": [
+      {
+        "label": "Key",
+        "key": "key",
+        "kind": "code",
+        "w": "11%"
+      },
+      {
+        "label": "Title",
+        "key": "title",
+        "kind": "name",
+        "w": "45%"
+      },
+      {
+        "label": "Assignee",
+        "key": "who",
+        "w": "20%"
+      },
+      {
+        "label": "Points",
+        "key": "pts",
+        "kind": "num",
+        "w": "10%"
+      },
+      {
+        "label": "Time",
+        "key": "time",
+        "kind": "hours",
+        "w": "14%"
+      }
+    ],
+    "rows": [
+      {
+        "key": "FLT-31",
+        "title": "Trip totals by driver",
+        "who": "Ifeoma Nwachukwu",
+        "pts": 5,
+        "time": 640
+      },
+      {
+        "key": "FLT-33",
+        "title": "Receipt photo upload",
+        "who": "Kemi Adeyemi",
+        "pts": 3,
+        "time": 470
+      },
+      {
+        "key": "FLT-34",
+        "title": "Receipts list for the fleet manager",
+        "who": "Kemi Adeyemi",
+        "pts": 3,
+        "time": 525
+      },
+      {
+        "key": "FLT-35",
+        "title": "Trip export to Excel",
+        "who": "Musa Abdullahi",
+        "pts": 3,
+        "time": 390
+      },
+      {
+        "key": "FLT-36",
+        "title": "Driver app: offline queue for receipts",
+        "who": "Musa Abdullahi",
+        "pts": 3,
+        "time": 860
+      },
+      {
+        "key": "FLT-37",
+        "title": "Fix: trip start time in the wrong time zone",
+        "who": "Ifeoma Nwachukwu",
+        "pts": 2,
+        "time": 155
+      }
+    ],
+    "totals": {
+      "title": "Total",
+      "pts": 19,
+      "time": 3040
+    }
+  },
+  "carried": {
+    "heading": "Carried Over",
+    "no": 2,
+    "note": "Points are counted at Start and at Complete; time is every entry on the sprint's tasks between its dates.",
+    "columns": [
+      {
+        "label": "Key",
+        "key": "key",
+        "kind": "code",
+        "w": "11%"
+      },
+      {
+        "label": "Title",
+        "key": "title",
+        "kind": "name",
+        "w": "45%"
+      },
+      {
+        "label": "Status",
+        "key": "status",
+        "w": "16%"
+      },
+      {
+        "label": "Points",
+        "key": "pts",
+        "kind": "num",
+        "w": "10%"
+      },
+      {
+        "label": "Moved To",
+        "key": "to",
+        "w": "18%"
+      }
+    ],
+    "rows": [
+      {
+        "key": "FLT-43",
+        "title": "Drivers cannot upload receipts over 5 MB",
+        "status": "In Progress",
+        "pts": 5,
+        "to": "Sprint 12"
+      },
+      {
+        "key": "FLT-38",
+        "title": "Receipt OCR spike",
+        "status": "To Do",
+        "pts": 2,
+        "to": "Backlog"
+      }
+    ],
+    "totals": {
+      "title": "Total",
+      "pts": 7
+    }
+  }
+}

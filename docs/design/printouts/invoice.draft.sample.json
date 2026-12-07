@@ -1,0 +1,110 @@
+{
+  "title": "Invoice (Draft)",
+  "ref": "DRAFT",
+  "stamp": "DRAFT",
+  "marking": "DRAFT: not an invoice",
+  "generatedBy": "Adaeze Okonkwo",
+  "generatedAt": "2026-12-10T10:42:00",
+  "orientation": "portrait",
+  "currency": "NGN",
+  "taxLabel": "VAT (0%)",
+  "subtitle": "Fleet Tracker | Period 01/12/2026 to 31/12/2026 | A preview: the number is given when it is issued",
+  "billTo": "Lagoon Logistics Ltd\nAttn: Accounts Payable\n14 Wharf Road, Apapa, Lagos",
+  "facts": [
+    {
+      "label": "Invoice No",
+      "value": ""
+    },
+    {
+      "label": "Issued",
+      "value": ""
+    },
+    {
+      "label": "Due",
+      "value": ""
+    },
+    {
+      "label": "Status",
+      "value": "Draft"
+    }
+  ],
+  "lines": {
+    "columns": [
+      {
+        "label": "No",
+        "kind": "index",
+        "w": "6%"
+      },
+      {
+        "label": "Description",
+        "key": "desc",
+        "kind": "name",
+        "w": "46%"
+      },
+      {
+        "label": "Quantity",
+        "key": "qty",
+        "kind": "num",
+        "w": "12%"
+      },
+      {
+        "label": "Rate or Price (NGN)",
+        "key": "rate",
+        "kind": "money",
+        "w": "17%"
+      },
+      {
+        "label": "Amount (NGN)",
+        "key": "amount",
+        "kind": "money",
+        "w": "19%"
+      }
+    ],
+    "rows": [
+      {
+        "desc": "Fleet Tracker: Ifeoma Nwachukwu, 12h 30m",
+        "qty": "12:30 h",
+        "rate": 3200000,
+        "amount": 40000000
+      },
+      {
+        "desc": "Fleet Tracker: Musa Abdullahi, 7h 00m",
+        "qty": "7:00 h",
+        "rate": 2800000,
+        "amount": 19600000
+      },
+      {
+        "desc": "Hosting, December 2026 (vps-lagos-01)",
+        "qty": 1,
+        "rate": 4500000,
+        "amount": 4500000
+      }
+    ]
+  },
+  "totals": {
+    "subtotal": 64100000,
+    "tax": 0,
+    "total": 64100000,
+    "paid": 0,
+    "balance": 64100000
+  },
+  "payTo": [
+    {
+      "label": "Bank",
+      "value": "Example Bank Plc"
+    },
+    {
+      "label": "Account Name",
+      "value": "HICAD Systems Limited"
+    },
+    {
+      "label": "Account Number",
+      "value": "0000000000",
+      "kind": "code"
+    },
+    {
+      "label": "Reference",
+      "value": ""
+    }
+  ]
+}

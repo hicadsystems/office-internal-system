@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>OIS Design Demo</title>
+<link rel="icon" type="image/svg+xml" href="__LOGO__" />
+<script>
+/* Light or dark before the page draws: the person's choice, else the device's (as js/core/theme-boot.js) */
+(function () {
+  var stored = null;
+  try { stored = window.localStorage.getItem('ois-theme'); } catch (e) { /* opened from disk with storage off: follow the device */ }
+  var dark = stored === 'dark' || stored === 'light' ? stored === 'dark' : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+})();
+</script>
+<style>
+/*__CSS__*/
+</style>
+</head>
+<!--
+  The Office Internal System's design demo (D1): the look, the shell, accounts, Static Tables, projects and hosting.
+  Built by `npm run demo:build` from this file and docs/design/demo/*.js. docs/design/README.md explains every page;
+  docs/design/components.md names the kit parts each one uses. Everything here is invented demo data and nothing is
+  saved: Save, Delete and the like close the dialog and show a toast.
+-->
+<body class="app-canvas h-full overflow-hidden text-foreground">
+<!--__SPRITE__-->
+
+<!-- the update banner (X1): a new deployment is ready; the app never reloads itself -->
+<div id="update-banner" class="fixed inset-x-0 top-0 z-[65] hidden items-center justify-center gap-3 bg-gradient-to-r from-brand-fill to-brand-deep px-4 py-2 text-sm text-on-fill shadow-md phone:flex-wrap phone:gap-2" role="status">
+  <svg class="icon" aria-hidden="true"><use href="#i-sparkles"></use></svg>
+  <span>A new version of the Office Internal System is ready.</span>
+  <button type="button" data-act="reload" class="inline-flex h-8 items-center gap-1.5 rounded-full bg-on-fill/15 px-3 font-semibold ring-1 ring-on-fill/30 hover:bg-on-fill/25 phone:h-tap"><svg class="icon" aria-hidden="true"><use href="#i-refresh-cw"></use></svg>Reload</button>
+  <button type="button" data-act="dismiss-update" class="inline-flex h-8 w-8 items-center justify-center rounded-full hover:bg-on-fill/15 phone:h-tap phone:w-tap" aria-label="Later"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button>
+</div>
+
+<div id="shell" class="flex h-dvh min-h-0">
+  <aside id="rail" class="flex flex-none flex-col bg-gradient-to-b from-sidebar to-sidebar-deep text-sidebar-foreground phone:hidden" aria-label="Main"></aside>
+
+  <div class="flex min-h-0 min-w-0 flex-1 flex-col">
+    <!-- the offline banner (X1): the network dropped while the app was open -->
+    <div id="offline-banner" class="hidden flex-none items-center gap-2 border-b border-warning/30 bg-warning-soft px-4 py-2 text-sm font-medium text-warning" role="status">
+      <svg class="icon flex-none" aria-hidden="true"><use href="#i-wifi-off"></use></svg>
+      <span class="min-w-0 flex-1">You are offline. Changes cannot be saved until the connection returns.</span>
+      <button type="button" data-act="retry" class="inline-flex h-8 flex-none items-center gap-1.5 rounded-ctl px-2 font-semibold hover:bg-warning/10 phone:h-tap">Retry</button>
+    </div>
+
+    <!-- desktop top bar -->
+    <header class="relative z-20 flex h-14 flex-none items-center gap-3 border-b border-border/60 bg-background/70 px-4 backdrop-blur-xl phone:hidden">
+      <button type="button" data-act="toggle-rail" class="inline-flex h-9 w-9 flex-none items-center justify-center rounded-ctl text-muted-foreground hover:bg-muted hover:text-foreground" aria-label="Fold Menu">
+        <svg class="icon h-5 w-5" aria-hidden="true"><use href="#i-panel-left"></use></svg>
+      </button>
+      <button type="button" data-act="palette" class="flex h-9 w-full max-w-md items-center gap-2 rounded-full border border-border bg-muted px-3.5 text-sm text-muted-foreground transition-all hover:border-input hover:bg-background hover:shadow-card">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+        <span class="truncate">Search projects, clients, domains, servers</span>
+        <span class="ml-auto flex gap-1 text-2xs font-semibold"><kbd class="rounded border border-border bg-background px-1.5 py-0.5">Ctrl</kbd><kbd class="rounded border border-border bg-background px-1.5 py-0.5">K</kbd></span>
+      </button>
+      <!-- the running timer (D4) -->
+      <span id="timer-chip" class="ml-auto flex-none"></span>
+      <!-- demo only: the role, a page's state, the banners, and the phone layout from a desktop browser -->
+      <div id="demo-bar" class="flex flex-none items-center gap-2 text-xs"></div>
+      <button type="button" data-theme-toggle aria-label="Switch to Dark Mode" class="inline-flex h-9 w-9 flex-none items-center justify-center rounded-ctl text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/15">
+        <svg class="icon h-5 w-5" aria-hidden="true"><use href="#i-moon"></use></svg>
+      </button>
+    </header>
+
+    <!-- phone header -->
+    <header id="phone-header" class="relative z-10 flex h-14 flex-none items-center gap-2 bg-gradient-to-r from-sidebar to-sidebar-deep px-2 text-sidebar-foreground shadow-md desk:hidden"></header>
+
+    <!-- the module's pages: a tab strip on desktop, chips on a phone -->
+    <nav id="tabs" aria-label="Pages" class="flex-none"></nav>
+
+    <main id="page" class="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-4 pb-10 pt-5 phone:px-3.5 phone:pb-24 phone:pt-3.5">
+      <div id="view" class="mx-auto w-full max-w-page"></div>
+    </main>
+
+    <!-- phone bottom bar -->
+    <nav id="bottom-bar" aria-label="Main" class="grid flex-none grid-cols-5 border-t border-border/60 bg-background/80 px-1 pb-[env(safe-area-inset-bottom)] shadow-pop backdrop-blur-xl desk:hidden"></nav>
+  </div>
+
+  <!-- the User Guide beside the page (G1): Ctrl+H on a desktop -->
+  <aside id="guide-panel" class="hidden w-[26rem] flex-none flex-col border-l border-border/60 bg-background/90 backdrop-blur-xl phone:hidden" aria-label="User Guide"></aside>
+</div>
+
+<!-- Back to Guide (G1): shown on a page opened from the guide -->
+<a id="guide-back" href="#guide" class="fixed bottom-6 left-1/2 z-30 hidden -translate-x-1/2 items-center gap-2 rounded-full bg-gradient-to-r from-brand-fill to-brand-deep px-4 py-2 text-sm font-semibold text-on-fill shadow-lg ring-1 ring-on-fill/20 phone:bottom-24">
+  <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg>Back to Guide
+</a>
+
+<!-- New Project on a phone, on the projects list -->
+<button id="fab" type="button" data-act="new-project" class="fixed bottom-24 right-4 z-30 hidden h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary-hover text-primary-foreground shadow-lg shadow-primary/30 ring-1 ring-primary-foreground/20 desk:hidden" aria-label="New Project">
+  <svg class="icon h-6 w-6" aria-hidden="true"><use href="#i-plus"></use></svg>
+</button>
+
+<!-- one overlay: a centred dialog on desktop, a bottom sheet on a phone -->
+<div id="overlay" class="fixed inset-0 z-50 hidden">
+  <div class="absolute inset-0 bg-scrim backdrop-blur-sm" data-act="close"></div>
+  <div class="pointer-events-none absolute inset-0 flex justify-center desk:items-center desk:p-6 phone:items-end phone:pt-10">
+    <div id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" class="pointer-events-auto flex max-h-full w-full flex-col overflow-hidden bg-background shadow-pop desk:rounded-dialog phone:rounded-t-3xl">
+      <div class="mx-auto mt-2 h-1.5 w-10 flex-none rounded-full bg-border desk:hidden"></div>
+      <div class="flex flex-none items-center gap-3 border-b border-border px-5 py-3.5">
+        <h2 id="dialog-title" class="min-w-0 flex-1 truncate text-base font-semibold"></h2>
+        <button type="button" data-act="close" class="inline-flex h-9 w-9 items-center justify-center rounded-ctl text-muted-foreground hover:bg-muted phone:h-tap phone:w-tap" aria-label="Close">
+          <svg class="icon h-5 w-5" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </div>
+      <div id="dialog-body" class="min-h-0 flex-1 overflow-y-auto px-5 py-4"></div>
+      <div id="dialog-foot" class="flex flex-none flex-wrap justify-end gap-2 border-t border-border px-5 py-3 phone:flex-col-reverse"></div>
+    </div>
+  </div>
+</div>
+
+<!-- a confirmation, over a dialog if one is open -->
+<div id="confirm" class="fixed inset-0 z-[60] hidden">
+  <div class="absolute inset-0 bg-scrim" data-act="confirm-no"></div>
+  <div class="pointer-events-none absolute inset-0 flex items-center justify-center p-4">
+    <div role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-text" class="pointer-events-auto w-full max-w-md rounded-dialog bg-popover p-6 text-popover-foreground shadow-pop">
+      <div class="flex gap-4">
+        <span id="confirm-icon" class="flex h-11 w-11 flex-none items-center justify-center rounded-full"></span>
+        <div class="min-w-0">
+          <h2 id="confirm-title" class="text-base font-semibold"></h2>
+          <p id="confirm-text" class="mt-1 text-sm text-muted-foreground"></p>
+        </div>
+      </div>
+      <div id="confirm-foot" class="mt-6 flex justify-end gap-2 phone:flex-col-reverse"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Ctrl K -->
+<div id="palette" class="fixed inset-0 z-[60] hidden">
+  <div class="absolute inset-0 bg-scrim backdrop-blur-sm" data-act="close-palette"></div>
+  <div class="pointer-events-none absolute inset-0 flex justify-center desk:items-start desk:p-6 desk:pt-24">
+    <div role="dialog" aria-modal="true" aria-label="Search" class="pointer-events-auto flex max-h-full w-full flex-col overflow-hidden bg-popover text-popover-foreground shadow-pop desk:max-w-xl desk:rounded-dialog phone:h-full">
+      <div class="flex flex-none items-center gap-2 border-b border-border px-4">
+        <svg class="icon h-5 w-5 text-muted-foreground" aria-hidden="true"><use href="#i-search"></use></svg>
+        <input id="palette-input" type="text" autocomplete="off" spellcheck="false" placeholder="Search projects, clients, repos, URLs, domains, server IPs" aria-label="Search" class="h-14 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground" />
+        <button type="button" data-act="close-palette" class="inline-flex h-tap w-tap items-center justify-center text-muted-foreground desk:hidden" aria-label="Close"><svg class="icon h-5 w-5" aria-hidden="true"><use href="#i-x"></use></svg></button>
+        <kbd class="rounded border border-border px-1.5 py-0.5 text-2xs font-semibold text-muted-foreground phone:hidden">Esc</kbd>
+      </div>
+      <div id="palette-results" class="min-h-0 flex-1 overflow-y-auto p-2"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toasts" class="pointer-events-none fixed bottom-4 right-4 z-[80] flex w-80 flex-col gap-2 phone:bottom-20 phone:left-3 phone:right-3 phone:w-auto" aria-live="polite"></div>
+
+<!-- demo only: the phone layout in a 390 px frame -->
+<div id="phone-frame" class="fixed inset-0 z-[90] hidden items-center justify-center bg-scrim p-4">
+  <div class="flex max-h-full flex-col items-center gap-3">
+    <div class="overflow-hidden rounded-[2.5rem] border-[10px] border-foreground bg-foreground shadow-2xl">
+      <iframe id="phone-iframe" title="Phone preview" width="390" height="760" class="block bg-background"></iframe>
+    </div>
+    <button type="button" data-act="close-phone" class="inline-flex h-9 items-center gap-1.5 rounded-full bg-background px-4 text-sm font-medium shadow">
+      <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>Close Preview
+    </button>
+  </div>
+</div>
+
+<!-- the sign-in side: sign in, the 2FA step, first sign-in, Forgot Password (drawn by demo/10-auth.js) -->
+<div id="login" class="fixed inset-0 z-[70] hidden overflow-y-auto overflow-x-hidden bg-gradient-to-b from-login-from via-login-via to-login-to text-login-ink">
+  <button type="button" data-theme-toggle aria-label="Switch to Dark Mode" class="fixed right-4 top-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-login-ink/15 bg-login-glass text-login-ink/80 shadow-card backdrop-blur-md transition-colors hover:border-login-dot/60 hover:text-login-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-login-dot/30 desk:right-6 desk:top-6 phone:h-tap phone:w-tap">
+    <svg class="icon h-5 w-5" aria-hidden="true"><use href="#i-moon"></use></svg>
+  </button>
+  <div class="relative flex min-h-dvh">
+    <div class="hidden w-1/2 flex-col items-center justify-center gap-6 p-12 desk:flex">
+      <img src="__LOGO__" alt="" class="h-44 w-44 animate-rise drop-shadow-2xl" />
+      <div class="animate-rise text-center">
+        <p class="text-3xl font-bold tracking-tight">Office Internal System</p>
+        <p class="mt-2 text-sm text-login-ink/70">Projects, hosting, the vault, tasks, time and billing</p>
+      </div>
+    </div>
+    <main class="flex flex-1 items-center justify-center px-4 pb-24 pt-10 desk:p-8">
+      <div id="login-card" class="w-full max-w-md animate-rise"></div>
+    </main>
+  </div>
+  <footer class="absolute bottom-0 left-0 w-full px-4 py-4 text-center text-sm text-login-ink/70 desk:bottom-8 desk:left-8 desk:w-auto desk:p-0 desk:text-left">
+    &copy; 2026 <a href="https://hicadsystemsltd.com/" target="_blank" rel="noopener" class="font-bold text-login-link hover:underline">Hicad Systems Limited.</a> All rights reserved.
+  </footer>
+</div>
+
+<!-- the session lock: password only -->
+<div id="lock" role="dialog" aria-modal="true" aria-labelledby="lock-title" class="fixed inset-0 z-[75] hidden items-center justify-center overflow-y-auto bg-sidebar-deep/90 p-4 backdrop-blur-xl">
+  <div aria-hidden="true" class="pointer-events-none absolute -left-40 -top-40 h-[34rem] w-[34rem] rounded-full bg-sidebar-primary/25 blur-3xl"></div>
+  <div aria-hidden="true" class="pointer-events-none absolute -bottom-40 -right-32 h-[28rem] w-[28rem] rounded-full bg-primary/20 blur-3xl"></div>
+  <form id="lock-form" novalidate class="relative w-full max-w-sm">
+    <div id="lock-card" class="animate-rise rounded-dialog border border-border/60 bg-card p-6 text-card-foreground shadow-pop">
+      <div class="flex flex-col items-center text-center">
+        <span class="relative">
+          <span id="lock-initials" class="flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-brand-fill to-brand-deep text-2xl font-bold text-on-fill shadow-md ring-4 ring-background">AO</span>
+          <span class="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary-hover text-primary-foreground shadow-md ring-4 ring-card"><svg class="icon" aria-hidden="true"><use href="#i-lock-keyhole"></use></svg></span>
+        </span>
+        <h2 id="lock-title" class="mt-4 text-2xl font-bold tracking-tight">Session Locked</h2>
+        <p class="mt-1 text-sm text-muted-foreground">Locked after 15 minutes without use</p>
+        <p id="lock-name" class="mt-4 font-semibold">Adaeze Okonkwo</p>
+        <p id="lock-sub" class="text-sm text-muted-foreground">adaeze · Administrator</p>
+      </div>
+      <label class="mt-5 block"><span class="mb-1 block text-xs font-semibold text-muted-foreground">Password</span>
+        <input id="lock-pass" type="password" autocomplete="current-password" class="w-full rounded-ctl border border-input bg-background px-3 py-2 text-sm shadow-sm transition focus:border-ring focus:outline-none focus:ring-4 focus:ring-ring/15 phone:h-tap" />
+        <span id="lock-err" role="alert" class="mt-1 hidden text-xs font-medium text-error">Wrong password</span>
+      </label>
+      <p class="mt-2 text-xs text-muted-foreground">Demo: any password unlocks; "wrong" shows the error.</p>
+      <div class="mt-6 flex flex-col gap-2">
+        <button type="submit" class="inline-flex h-control w-full items-center justify-center gap-1.5 rounded-ctl bg-gradient-to-b from-primary to-primary-hover px-3.5 text-sm font-medium text-primary-foreground shadow-btn transition-all hover:brightness-105 active:translate-y-px phone:h-tap"><svg class="icon" aria-hidden="true"><use href="#i-lock-keyhole-open"></use></svg>Unlock</button>
+        <div class="my-2 h-px bg-border"></div>
+        <button type="button" data-act="lock-signout" class="inline-flex h-control w-full items-center justify-center gap-1.5 rounded-ctl px-3.5 text-sm font-medium text-destructive transition-colors hover:bg-error-soft phone:h-tap"><svg class="icon" aria-hidden="true"><use href="#i-log-out"></use></svg>Sign Out</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+/*__CHOICES__*/
+</script>
+<script>
+/*__SCRIPT__*/
+</script>
+</body>
+</html>

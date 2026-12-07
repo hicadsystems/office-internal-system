@@ -1,0 +1,136 @@
+/* The Office Internal System's printouts: the one shared stylesheet (D3).
+   CIRERMS's layout (header, facts, tables, signatures) in the company's look: the HICAD teal for rules and headings,
+   teal-cast ink, a light paper page. Everything is a local file: nothing is fetched when a PDF is made.
+   Printouts are paper, so these are print colours, not the app's tokens; the teal is the same #176b88. */
+
+@font-face { font-family: 'Inter'; font-weight: 400; src: url('fonts/inter-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 500; src: url('fonts/inter-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 600; src: url('fonts/inter-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 700; src: url('fonts/inter-latin-700-normal.woff2') format('woff2'); }
+
+:root {
+  --brand: #176b88;        /* the logo teal: rules, headings, the table band */
+  --deep: #0f4a5f;         /* the title */
+  --ink: #142a33;          /* text: 14.2:1 on the page */
+  --muted: #4d626a;        /* labels: 6.1:1 */
+  --border: #d2dfe4;
+  --stripe: #f1f6f8;
+  --tint: #e4eff3;         /* group and total rows */
+  --warn: #8a5a00;         /* "not rotated", "due soon" */
+  --bad: #9a2f2f;          /* "expired", "overdue" */
+  --good: #2b6436;
+  --font-text: 'Inter', Helvetica, Arial, sans-serif;
+  --font-mono: 'Courier New', Courier, monospace;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font-family: var(--font-text); font-size: 8.5pt; line-height: 1.4; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* the watermark: the mark, centred and faint, behind every page */
+body::before {
+  content: ""; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background-image: url('assets/logo.svg'); background-size: 55% auto; background-repeat: no-repeat; background-position: center center;
+  opacity: 0.025; z-index: -1; pointer-events: none;
+}
+
+/* ---- header (first page): the mark, the company, the system, the title, filters; a teal rule ---- */
+.doc-header { position: relative; display: grid; grid-template-columns: 13mm 1fr auto; column-gap: 3.5mm; align-items: center; padding-bottom: 2.5mm; border-bottom: 1.4pt solid var(--brand); margin-bottom: 4mm; }
+.doc-header img { width: 13mm; height: 13mm; display: block; grid-row: 1; }
+.doc-header .who { grid-column: 2; }
+.doc-header .org { font-size: 12pt; font-weight: 700; color: var(--ink); letter-spacing: 0.06em; line-height: 1.2; }
+.doc-header .sys { font-size: 8.5pt; color: var(--muted); margin-top: 0.3mm; }
+.doc-header .ref { grid-column: 3; grid-row: 1; text-align: right; font-family: var(--font-mono); font-size: 10pt; font-weight: 700; color: var(--ink); }
+.doc-header .title { grid-column: 1 / -1; font-size: 14pt; font-weight: 700; color: var(--deep); margin-top: 3mm; line-height: 1.25; letter-spacing: -0.01em; }
+.doc-header .subtitle { grid-column: 1 / -1; font-size: 8.5pt; color: var(--muted); margin-top: 0.5mm; }
+.doc-header .filters { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 1mm 5mm; margin-top: 1.5mm; font-size: 8pt; color: var(--muted); }
+.doc-header .filters b { color: var(--ink); font-weight: 600; }
+
+/* ---- facts: label and value on one row, a hairline under each; "N/A" when empty ---- */
+dl.facts { display: grid; grid-template-columns: repeat(var(--cols, 2), 1fr); column-gap: 8mm; margin: 0 0 4mm; break-inside: avoid; }
+dl.facts .fact { display: grid; grid-template-columns: 32mm 1fr; column-gap: 2mm; padding: 1.1mm 0; border-bottom: 0.5pt solid var(--border); break-inside: avoid; }
+dl.facts.cols-1 { --cols: 1; } dl.facts.cols-2 { --cols: 2; } dl.facts.cols-3 { --cols: 3; }
+dl.facts.cols-3 .fact { grid-template-columns: 24mm 1fr; }
+dl.facts dt { margin: 0; color: var(--muted); font-size: 8pt; }
+dl.facts dd { margin: 0; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+dl.facts dd.empty { font-weight: 400; color: var(--muted); }
+
+/* ---- a strip of totals under the header ---- */
+.summary { display: flex; border-top: 1pt solid var(--brand); border-bottom: 1pt solid var(--brand); margin: 0 0 4mm; padding: 2mm 0; break-inside: avoid; }
+.summary .item { flex: 1; text-align: center; border-right: 0.5pt solid var(--border); padding: 0 3mm; }
+.summary .item:last-child { border-right: 0; }
+.summary .label { white-space: nowrap; font-size: 7pt; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.summary .value { font-size: 13pt; font-weight: 700; color: var(--brand); }
+.summary .item.bad .value { color: var(--bad); } .summary .item.warn .value { color: var(--warn); }
+
+/* ---- section headings ---- */
+h2.sec { font-size: 10pt; font-weight: 700; color: var(--deep); margin: 5mm 0 2mm; padding-bottom: 1mm; border-bottom: 0.5pt solid var(--border); position: relative; break-after: avoid; }
+h2.sec::after { content: ""; position: absolute; left: 0; bottom: -0.5pt; width: 12mm; height: 1.6pt; background: var(--brand); }
+h2.sec .n { color: var(--brand); margin-right: 1.5mm; }
+.sec-note { color: var(--muted); font-size: 8pt; margin: -1mm 0 2mm; }
+
+/* ---- tables: the header band repeats on every page; a row never splits ---- */
+table.data { width: 100%; border-collapse: collapse; font-size: 8pt; margin-bottom: 3mm; }
+table.data.dense { font-size: 7.4pt; }
+table.data thead { display: table-header-group; }
+table.data thead th { color: var(--brand); border-bottom: 1.3pt solid var(--brand); text-align: left; font-weight: 600; padding: 1.7mm 1.6mm; font-size: 7.6pt; letter-spacing: 0.02em; vertical-align: bottom; }
+table.data tbody td { padding: 1.5mm 1.6mm; border-bottom: 0.5pt solid var(--border); vertical-align: top; overflow-wrap: anywhere; }
+table.data.dense tbody td { padding: 1.2mm 1.2mm; }
+table.data tr { break-inside: avoid; page-break-inside: avoid; }
+table.data tbody tr:nth-child(even) td { background: var(--stripe); }
+table.data .num, table.data th.num { text-align: right; }
+table.data .ctr, table.data th.ctr { text-align: center; }
+table.data td.code, table.data td.date { font-family: var(--font-mono); }
+table.data td.code { font-weight: 700; }
+table.data td.name { font-weight: 600; }
+table.data td.date, table.data td.nowrap { white-space: nowrap; }
+table.data td.empty { color: var(--muted); }
+table.data td.flag { font-weight: 700; }
+table.data tr.total td { background: var(--tint); border-top: 1.2pt solid var(--brand); border-bottom: 1.2pt solid var(--brand); font-weight: 700; }
+table.data tr.group td { background: var(--tint); color: var(--deep); font-weight: 700; font-size: 8.2pt; border-bottom: 0.5pt solid var(--brand); }
+table.data tr.struck td { color: var(--muted); text-decoration: line-through; }
+table.data tr.none td { text-align: center; color: var(--muted); font-style: italic; padding: 4mm; }
+.bad { color: var(--bad); font-weight: 700; } .warn { color: var(--warn); font-weight: 700; } .good { color: var(--good); font-weight: 600; }
+
+p.note { margin: 2mm 0 3mm; padding: 2mm 3mm; border-left: 2pt solid var(--brand); background: var(--stripe); font-size: 8.5pt; break-inside: avoid; }
+p.note.warn { border-left-color: var(--warn); }
+
+/* ---- signatures ---- */
+.signatures { display: grid; grid-template-columns: repeat(var(--n, 2), 1fr); column-gap: 10mm; margin-top: 10mm; break-inside: avoid; page-break-inside: avoid; }
+.signatures .sig { padding-top: 10mm; }
+.signatures .line { border-top: 0.8pt solid var(--ink); padding-top: 1.2mm; }
+.signatures .role { font-weight: 700; font-size: 8.5pt; }
+.signatures .who { color: var(--muted); font-size: 7.8pt; margin-top: 0.5mm; }
+.signatures .fill { display: grid; grid-template-columns: auto 1fr; column-gap: 2mm; color: var(--muted); font-size: 7.8pt; margin-top: 3.5mm; }
+.signatures .fill i { border-bottom: 0.5pt solid var(--muted); display: block; height: 3.5mm; }
+
+.checkbox { display: inline-block; width: 3.4mm; height: 3.4mm; border: 0.8pt solid var(--ink); border-radius: 0.6mm; vertical-align: -0.7mm; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8mm; }
+.keep { break-inside: avoid; }
+.chips { display: flex; flex-wrap: wrap; gap: 1.2mm; }
+.chip { display: inline-block; padding: 0.4mm 2mm; border: 0.5pt solid var(--border); border-radius: 2mm; font-size: 7.8pt; background: var(--stripe); }
+
+/* ---- D4: money, the burndown, the invoice ---- */
+table.data td.num { white-space: nowrap; }
+svg.chart { display: block; width: 100%; height: auto; margin: 0 0 1mm; }
+.legend { display: flex; gap: 6mm; font-size: 7.6pt; color: var(--muted); margin-bottom: 3mm; }
+.legend i { display: inline-block; width: 6mm; height: 0; border-top: 1.6pt solid var(--brand); vertical-align: middle; margin-right: 1.5mm; }
+.legend i.dash { border-top: 1pt dashed var(--muted); }
+
+/* DRAFT and VOID: a large word across every page, behind the content */
+.stamp { position: fixed; top: 42%; left: 0; width: 100%; text-align: center; transform: rotate(-24deg); font-size: 92pt; font-weight: 700; letter-spacing: 0.12em; color: var(--bad); opacity: 0.13; z-index: -1; pointer-events: none; }
+.stamp.draft { color: var(--muted); }
+
+.inv-top { display: grid; grid-template-columns: 1.15fr 1fr; column-gap: 10mm; margin-bottom: 5mm; break-inside: avoid; }
+.inv-top .box { border: 0.6pt solid var(--border); border-top: 1.6pt solid var(--brand); padding: 2.5mm 3mm; }
+.inv-top .box h3 { margin: 0 0 1.2mm; font-size: 7pt; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.inv-top .billto { white-space: pre-line; font-size: 9pt; line-height: 1.45; font-weight: 500; }
+.inv-top dl.facts { margin: 0; }
+.inv-top dl.facts .fact { grid-template-columns: 26mm 1fr; }
+.totals { margin: 1mm 0 5mm auto; width: 82mm; border-collapse: collapse; break-inside: avoid; }
+.totals td { padding: 1.3mm 1.6mm; border-bottom: 0.5pt solid var(--border); }
+.totals td:last-child { text-align: right; font-weight: 600; white-space: nowrap; }
+.totals tr.grand td { border-top: 1.3pt solid var(--brand); border-bottom: 1.3pt solid var(--brand); background: var(--tint); font-size: 10.5pt; font-weight: 700; color: var(--deep); }
+.totals tr.due td { font-weight: 700; color: var(--bad); }
+.pay { break-inside: avoid; }
+.page-break { break-before: page; }

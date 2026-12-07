@@ -1,0 +1,251 @@
+{
+  "title": "Project Sheet: Fleet Tracker",
+  "ref": "FLT",
+  "generatedBy": "Adaeze Okonkwo",
+  "generatedAt": "2026-12-10T10:42:00",
+  "orientation": "portrait",
+  "subtitle": "Lagoon Logistics Ltd | Printed 10/12/2026",
+  "facts": [
+    {
+      "label": "Client",
+      "value": "Lagoon Logistics Ltd"
+    },
+    {
+      "label": "Status",
+      "value": "In Progress (Active)"
+    },
+    {
+      "label": "Project Type",
+      "value": "Web Application"
+    },
+    {
+      "label": "Engagement",
+      "value": "Retainer"
+    },
+    {
+      "label": "Lead",
+      "value": "Ifeoma Nwachukwu"
+    },
+    {
+      "label": "Task Key Prefix",
+      "value": "FLT",
+      "kind": "code"
+    },
+    {
+      "label": "Start Date",
+      "value": "2026-03-02",
+      "kind": "date"
+    },
+    {
+      "label": "End Date",
+      "value": ""
+    },
+    {
+      "label": "Completed On",
+      "value": ""
+    },
+    {
+      "label": "Tasks Open",
+      "value": "5"
+    }
+  ],
+  "description": "Live positions, trips and fuel for 140 trucks, with a driver app.",
+  "members": {
+    "columns": [
+      {
+        "label": "Name",
+        "key": "name",
+        "kind": "name",
+        "w": "40%"
+      },
+      {
+        "label": "Username",
+        "key": "username",
+        "w": "30%"
+      },
+      {
+        "label": "Project Role",
+        "key": "role",
+        "w": "30%"
+      }
+    ],
+    "rows": [
+      {
+        "name": "Ifeoma Nwachukwu",
+        "username": "ifeoma",
+        "role": "Lead"
+      },
+      {
+        "name": "Musa Abdullahi",
+        "username": "musa",
+        "role": "Member"
+      },
+      {
+        "name": "Kemi Adeyemi",
+        "username": "kemi",
+        "role": "Member"
+      }
+    ]
+  },
+  "repos": {
+    "columns": [
+      {
+        "label": "Label",
+        "key": "label",
+        "kind": "name",
+        "w": "20%"
+      },
+      {
+        "label": "URL",
+        "key": "url",
+        "w": "46%"
+      },
+      {
+        "label": "Provider",
+        "key": "provider",
+        "w": "12%"
+      },
+      {
+        "label": "Branch",
+        "key": "branch",
+        "kind": "code",
+        "w": "12%"
+      },
+      {
+        "label": "Primary",
+        "key": "primary",
+        "kind": "yesno",
+        "w": "10%"
+      }
+    ],
+    "rows": [
+      {
+        "label": "Web app",
+        "url": "github.com/hicad-demo/fleet-tracker",
+        "provider": "GitHub",
+        "branch": "main",
+        "primary": "Yes"
+      },
+      {
+        "label": "Infrastructure",
+        "url": "github.com/hicad-demo/fleet-infra",
+        "provider": "GitHub",
+        "branch": "main",
+        "primary": "No"
+      }
+    ]
+  },
+  "stack": [
+    {
+      "category": "Frontend",
+      "items": [
+        "Tailwind CSS",
+        "Vanilla JS"
+      ]
+    },
+    {
+      "category": "Backend",
+      "items": [
+        "Node.js"
+      ]
+    },
+    {
+      "category": "Database",
+      "items": [
+        "MySQL"
+      ]
+    },
+    {
+      "category": "Hosting",
+      "items": [
+        "VPS"
+      ]
+    }
+  ],
+  "environments": {
+    "columns": [
+      {
+        "label": "Environment",
+        "key": "type",
+        "kind": "name",
+        "w": "14%"
+      },
+      {
+        "label": "URL",
+        "key": "url",
+        "w": "28%"
+      },
+      {
+        "label": "Server",
+        "key": "server",
+        "w": "14%"
+      },
+      {
+        "label": "Lifecycle",
+        "key": "lifecycle",
+        "w": "12%"
+      },
+      {
+        "label": "Last Deployment",
+        "key": "version",
+        "w": "18%"
+      },
+      {
+        "label": "Deployed",
+        "key": "at",
+        "kind": "datetime",
+        "w": "14%"
+      }
+    ],
+    "rows": [
+      {
+        "type": "Production",
+        "url": "fleet.lagoon.example",
+        "server": "vps-lagos-01",
+        "lifecycle": "Active",
+        "version": "v2.14.0 (a1c9e3f), Succeeded",
+        "at": "2026-12-09T17:40:00"
+      },
+      {
+        "type": "Staging",
+        "url": "staging-fleet.hicad.example",
+        "server": "vps-lagos-02",
+        "lifecycle": "Active",
+        "version": "v2.15.0-rc1 (c03be71), Succeeded",
+        "at": "2026-12-10T09:12:00"
+      }
+    ]
+  },
+  "links": {
+    "columns": [
+      {
+        "label": "Relation",
+        "key": "rel",
+        "w": "20%"
+      },
+      {
+        "label": "Project",
+        "key": "project",
+        "kind": "name",
+        "w": "30%"
+      },
+      {
+        "label": "Notes",
+        "key": "notes",
+        "w": "50%"
+      }
+    ],
+    "rows": [
+      {
+        "rel": "Extended by",
+        "project": "Fleet Tracker Driver App",
+        "notes": "The driver app talks to the tracker's API."
+      },
+      {
+        "rel": "Extended by",
+        "project": "Warehouse Portal",
+        "notes": ""
+      }
+    ]
+  }
+}

@@ -1,0 +1,231 @@
+#!/usr/bin/env node
+'use strict';
+
+/*
+ * Walkthrough of the deployed skeleton (S0): sign in, the forced password change, sign out, a 403 for a screen
+ * without the grant, the session lock, audit rows for sign in and sign out, the CSRF refusal, and no demo account
+ * after seeding with NODE_ENV=production. The sign-in page and the shell at 1440 and 390 px, light and dark.
+ *
+ *   npm run migrate:fresh                       # a fresh demo database
+ *   npm start                                   # the app on :3000
+ *   NODE_PATH=$(npm root -g) node tests/e2e/skeleton-walkthrough.js
+ *
+ * BASE changes the address; SHOTS=<dir> saves screenshots there; CHROME=<path> picks the browser. It reads .env
+ * for the database, makes one throw-away Developer account (username wt-dev-<n>) through the API, and removes it
+ * again when it ends. It prints its time and fails over 5 minutes, or on any browser error.
+ */
+const path = require('path');
+const { execFileSync } = require('child_process');
+const mysql = require('mysql2/promise');
+const t = require('./helpers');
+
+const { check, section, BASE, DESKTOP, PHONE } = t;
+const ROOT = path.join(__dirname, '..', '..');
+const ADMIN = { username: 'admin', password: 'Admin123' };
+const TAG = String(Date.now()).slice(-6);
+const DEV_NEW_PASSWORD = `Chosen${TAG}x`;
+// every password this run sets or is given; none may ever reach the audit trail
+const secrets = new Set([ADMIN.password, DEV_NEW_PASSWORD]);
+
+async function dbConnect() {
+  return mysql.createConnection({
+    host: process.env.DB_HOST || '127.0.0.1',
+    port: Number(process.env.DB_PORT || 3306),
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
+  });
+}
+
+// ---- 1. API: the CSRF refusal, the account, the 403 ----
+async function apiChecks(browser) {
+  section('API: CSRF, accounts and privileges');
+  const s = await t.open(browser, { viewport: DESKTOP, theme: 'light' });
+  const { page } = s;
+  await page.goto(`${BASE}/index.html`);
+
+  const noHeader = await t.api(page, 'POST', '/api/auth/login', ADMIN, { csrf: false });
+  check(noHeader.status === 403 && noHeader.body?.error?.code === 'CSRF', 'a sign-in without X-Requested-With is refused (403 CSRF)', JSON.stringify(noHeader.body));
+  const badPass = await t.api(page, 'POST', '/api/auth/login', { username: ADMIN.username, password: 'wrong-pass-1' });
+  check(badPass.status === 401, 'a wrong password is refused (401)');
+
+  const signedIn = await t.api(page, 'POST', '/api/auth/login', ADMIN);
+  check(signedIn.status === 200 && !('token' in (signedIn.body?.data || {})), 'the admin signs in; no token in the response body');
+  const cookies = await s.context.cookies();
+  const session = cookies.find((c) => c.name === 'ois_session');
+  check(session && session.httpOnly && session.sameSite === 'Strict', 'the session cookie is HttpOnly and SameSite=Strict');
+
+  const changeNoHeader = await t.api(page, 'POST', '/api/users', { username: `wt-x-${TAG}`, fullName: 'X', roleId: 1 }, { csrf: false });
+  check(changeNoHeader.status === 403 && changeNoHeader.body?.error?.code === 'CSRF', 'a change without the header is refused even when signed in (403 CSRF)');
+
+  const meta = await t.api(page, 'GET', '/api/users/meta');
+  const developer = (meta.body?.data?.roles || []).find((r) => r.name === 'Developer');
+  check(!!developer, 'the Developer role is seeded');
+  const made = await t.api(page, 'POST', '/api/users', { username: `wt-dev-${TAG}`, fullName: 'Walkthrough Developer', email: `wt-dev-${TAG}@ois.example`, roleId: developer && developer.id });
+  const oneTime = made.body?.data?.oneTimePassword;
+  check(made.status === 201 && typeof oneTime === 'string' && oneTime.length >= 8, 'a Developer account is made with a one-time password');
+  if (oneTime) secrets.add(oneTime);
+  const dup = await t.api(page, 'POST', '/api/users', { username: `wt-dev-${TAG}`, fullName: 'Again', roleId: developer && developer.id });
+  check(dup.status === 409, 'a duplicate username is refused (409)');
+  const bad = await t.api(page, 'POST', '/api/users', { username: 'x', fullName: '', roleId: '' });
+  check(bad.status === 422 && bad.body?.error?.fields?.username && bad.body?.error?.fields?.fullName, 'a bad username and a missing full name are refused (422, with fields)');
+  await s.context.close();
+  return { username: `wt-dev-${TAG}`, password: oneTime, id: made.body?.data?.user?.id };
+}
+
+// ---- 2. Screens: the forced change, the 403, the lock, sign out ----
+async function developerJourney(browser, dev) {
+  section('Screens: first sign-in, privileges, the lock, sign out (desktop, light)');
+  const s = await t.open(browser, { viewport: DESKTOP, theme: 'light' });
+  await t.useTheme(s.context, 'light');
+  const { page } = s;
+
+  await t.signIn(page, dev);
+  const dlg = t.dialogOf(page);
+  await dlg.waitFor({ timeout: 10000 });
+  check((await dlg.innerText()).includes('Choose a New Password'), 'a new account must choose its own password first');
+  const blocked = await t.api(page, 'GET', '/api/dashboard/summary');
+  check(blocked.status === 403 && blocked.body?.error?.code === 'PASSWORD_CHANGE_REQUIRED', 'nothing else opens until it has (403 PASSWORD_CHANGE_REQUIRED)');
+  await t.shot(page, 'forced-change-desktop-light');
+  await dlg.locator('input[name="currentPassword"]').fill(dev.password);
+  await dlg.locator('input[name="newPassword"]').fill(DEV_NEW_PASSWORD);
+  await dlg.locator('input[name="confirmPassword"]').fill(DEV_NEW_PASSWORD);
+  await t.footBtn(dlg, 'Set Password').click();
+  await page.waitForSelector('#app-main h1', { timeout: 10000 });
+  check((await page.textContent('#app-main h1')).includes('Dashboard'), 'after the change the dashboard opens');
+
+  // a screen without the grant: the not-allowed state, and a 403 from the API
+  await page.goto(`${BASE}/app.html#admin/users`);
+  await page.waitForSelector('#app-main h1');
+  check((await page.textContent('#app-main')).includes('You Do Not Have Access to This Page'), 'Manage Users shows the not-allowed state to a Developer');
+  const forbidden = await t.api(page, 'GET', '/api/users');
+  check(forbidden.status === 403 && forbidden.body?.error?.code === 'FORBIDDEN', 'GET /api/users answers 403 for a Developer');
+  check(!(await page.locator('#rail a[href="#admin/users"]').count()), 'the rail does not offer Users to a Developer');
+
+  // the lock: the session is locked on the server; the next request shows the lock screen
+  await t.api(page, 'POST', '/api/auth/lock', { reason: 'manual' });
+  const locked = await t.api(page, 'GET', '/api/dashboard/summary');
+  check(locked.status === 423 && locked.body?.error?.code === 'SESSION_LOCKED', 'a locked session is refused (423 SESSION_LOCKED)');
+  await page.goto(`${BASE}/app.html#dashboard`);
+  await page.locator('#lock').waitFor({ state: 'visible', timeout: 10000 });
+  check(true, 'the lock screen covers the app');
+  await t.shot(page, 'lock-desktop-light');
+  await page.fill('#lock-pass', 'not-my-password-1');
+  await page.locator('#lock-form button[type="submit"]').click();
+  await page.locator('#lock-err').waitFor({ state: 'visible' });
+  check((await page.textContent('#lock-err')).includes('Wrong password'), 'a wrong password does not unlock');
+  await page.fill('#lock-pass', DEV_NEW_PASSWORD);
+  await page.locator('#lock-form button[type="submit"]').click();
+  await page.locator('#lock').waitFor({ state: 'hidden', timeout: 10000 });
+  const open = await t.api(page, 'GET', '/api/dashboard/summary');
+  check(open.status === 200, 'the right password unlocks it');
+
+  // sign out from the account menu
+  await page.locator('#rail button[aria-haspopup]').last().click();
+  await page.getByRole('menuitem', { name: 'Sign Out' }).click();
+  await page.waitForURL(/index\.html/, { timeout: 10000 });
+  const after = await t.api(page, 'GET', '/api/auth/status');
+  check(after.body?.data?.signedIn === false, 'Sign Out ends the session');
+  check(s.errors.length === 0, 'no browser errors (desktop, light)', s.errors.join(' | '));
+  await s.context.close();
+}
+
+// ---- 3. The sign-in page and the shell at 1440 and 390 px, light and dark ----
+async function looks(browser) {
+  section('The sign-in page and the shell: 1440 and 390 px, light and dark');
+  for (const [viewport, theme] of [[DESKTOP, 'light'], [DESKTOP, 'dark'], [PHONE, 'light'], [PHONE, 'dark']]) {
+    const s = await t.open(browser, { viewport, theme });
+    await t.useTheme(s.context, theme);
+    const { page } = s;
+    const name = `${viewport.width}-${theme}`;
+    await page.goto(`${BASE}/index.html`);
+    check((await page.getAttribute('html', 'data-theme')) === theme && await t.noSideScroll(page), `sign-in page ${name}: right theme, no sideways scroll`);
+    await t.shot(page, `sign-in-${name}`);
+    await t.signIn(page, ADMIN);
+    await page.waitForSelector('#app-main h1');
+    for (const route of ['dashboard', 'admin/users', 'admin/roles', 'admin/audit', 'admin/settings']) {
+      await page.goto(`${BASE}/app.html#${route}`);
+      await page.waitForSelector('#app-main h1');
+      await page.waitForLoadState('networkidle');
+      if (!(await t.noSideScroll(page))) check(false, `${route} ${name}: no sideways scroll`);
+    }
+    check(true, `the shell's pages at ${name} draw without scrolling sideways`);
+    const chrome = viewport.width < 700 ? '#phone-header' : '#rail';
+    check(await page.locator(chrome).isVisible(), `the ${viewport.width < 700 ? 'phone header' : 'rail'} shows at ${name}`);
+    await page.goto(`${BASE}/app.html#admin/users`);
+    await page.waitForSelector('#app-main h1');
+    await t.shot(page, `users-${name}`);
+    if (viewport.width < 700) {
+      await page.locator('#bottom-bar button').last().click();
+      const more = t.dialogOf(page);
+      await more.waitFor();
+      check(/administration/i.test(await more.innerText()), `the More sheet lists the modules at ${name}`);
+      await t.shot(page, `more-${name}`);
+    }
+    check(s.errors.length === 0, `no browser errors at ${name}`, s.errors.join(' | '));
+    await s.context.close();
+  }
+}
+
+// ---- 4. The audit trail: sign in and sign out rows, and no password anywhere ----
+async function auditChecks(db, dev) {
+  section('The audit trail');
+  const [rows] = await db.query('SELECT action, username, record_id, changes FROM audit_trail WHERE username = ? OR record_id = ? ORDER BY id', [dev.username, dev.username]);
+  const actions = rows.map((r) => r.action);
+  check(actions.includes('INSERT'), 'the new account is in the trail (INSERT)');
+  check(actions.includes('SIGN IN'), 'its sign-in is in the trail (SIGN IN)');
+  check(actions.includes('SIGN OUT'), 'its sign-out is in the trail (SIGN OUT)');
+  check(actions.includes('LOCK') && actions.includes('UNLOCK'), 'the lock and unlock are in the trail');
+  check(rows.some((r) => r.action === 'UPDATE' && JSON.stringify(r.changes).includes('Chose own password')), 'the forced change is in the trail, without the password');
+  const [all] = await db.query('SELECT changes FROM audit_trail');
+  const text = all.map((r) => JSON.stringify(r.changes || '')).join('\n');
+  const leaked = [...secrets].filter((p) => p && text.includes(p));
+  check(leaked.length === 0, 'no password this run used is anywhere in the audit trail');
+  check(!/\$2[aby]\$/.test(text), 'no password hash is in the audit trail');
+}
+
+// ---- 5. No demo account in production ----
+async function productionSeeds(db) {
+  section('Seeding with NODE_ENV=production');
+  // remove the demo account, seed as production, and look: the demo seeds must not bring it back
+  await db.query("DELETE FROM users WHERE username = 'admin'");
+  const env = { ...process.env, NODE_ENV: 'production', JWT_SECRET: `walkthrough-production-check-${TAG}-0123456789` };
+  const out = execFileSync(process.execPath, ['migrate.js', 'seed'], { cwd: ROOT, env, encoding: 'utf8' });
+  const [[demo]] = await db.query("SELECT COUNT(*) AS n FROM users WHERE username = 'admin'");
+  check(Number(demo.n) === 0 && !out.includes('demo/'), 'no demo account after seeding with NODE_ENV=production');
+  const [[roles]] = await db.query("SELECT COUNT(*) AS n FROM roles WHERE name IN ('Administrator', 'Developer')");
+  check(Number(roles.n) === 2, 'the roles are seeded in production');
+  // put the demo administrator back for the next walkthrough
+  execFileSync(process.execPath, ['migrate.js', 'seed'], { cwd: ROOT, env: { ...process.env, NODE_ENV: 'development' }, encoding: 'utf8' });
+  const [[back]] = await db.query("SELECT COUNT(*) AS n FROM users WHERE username = 'admin'");
+  check(Number(back.n) === 1, 'development seeding brings the demo administrator back');
+}
+
+async function cleanup(db, dev) {
+  if (!dev || !dev.username) return;
+  await db.query('DELETE FROM users WHERE username = ?', [dev.username]);
+}
+
+async function main() {
+  const started = Date.now();
+  const db = await dbConnect();
+  const browser = await t.launch();
+  let dev = null;
+  try {
+    dev = await apiChecks(browser);
+    if (dev.password) await developerJourney(browser, dev);
+    await looks(browser);
+    await auditChecks(db, dev);
+    await productionSeeds(db);
+  } finally {
+    await browser.close();
+    await cleanup(db, dev).catch(() => {});
+    await db.end();
+  }
+  t.finish(started);
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

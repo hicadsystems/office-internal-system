@@ -1,0 +1,47 @@
+# Local development only. The demo seeds run (NODE_ENV=development); never use these values anywhere else.
+services:
+  db:
+    image: mirror.gcr.io/library/mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ois
+      MYSQL_USER: ois
+      MYSQL_PASSWORD: ois_password
+      MYSQL_ROOT_PASSWORD: rootpw
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "3306:3306"
+    volumes:
+      - ois_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uois", "-pois_password"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: development
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: ois
+      DB_PASSWORD: ois_password
+      DB_NAME: ois
+      JWT_SECRET: development-only-secret-change-me
+      VAULT_KEY_FILE: ./storage/keys/vault.key.json
+    ports:
+      - "3000:3000"
+    volumes:
+      - ois_keys:/app/storage/keys
+    command: sh -c "(test -f storage/keys/vault.key.json || node scripts/vault/keygen.js) && node migrate.js up && node migrate.js seed && node src/server.js"
+
+volumes:
+  ois_mysql_data:
+  ois_keys:

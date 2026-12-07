@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+{{> head orientation=orientation}}
+</head>
+<body>
+{{> header}}
+{{> facts items=facts cols=2}}
+<h2 class="sec"><span class="n">1</span>What runs here</h2>
+<div class="sec-note">{{runsNote}}</div>
+{{> datatable runs}}
+<h2 class="sec"><span class="n">2</span>Domains pointing here</h2>
+{{> datatable domains}}
+<p class="note">This server's credentials are kept once, in the vault, and are never printed.</p>
+</body>
+</html>
