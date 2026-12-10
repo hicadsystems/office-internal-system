@@ -12,7 +12,9 @@
  * opens read-only. A system row (one the code depends on) shows a note, its code and category are locked and it has
  * no Delete; the server refuses those anyway (409 SYSTEM_ROW). A row in use is refused on Delete with where it is
  * used; making it Inactive takes it out of the dropdowns instead, and the records that hold it still show it.
- * Print List (the list as a PDF in the app's own preview) arrives with P1.
+ * Print (P1) is the table's Print List: the whole list the search matches, as D3's static-table-list PDF from
+ * GET /api/tables/<slug>/print, opened in the app's own preview (ui/pdf-preview.js), never a new tab. It needs only
+ * the table's view grant, so everyone who sees the page has it.
  */
 import { api } from '../core/api.js';
 import { can } from '../core/access.js';
@@ -28,6 +30,7 @@ import { field, textInput, selectInput, toggleInput, setFieldErrors, clearFieldE
 import { openDialog } from '../ui/dialog.js';
 import { confirmDialog } from '../ui/confirm.js';
 import { toast } from '../ui/toast.js';
+import { openPdfPreview } from '../ui/pdf-preview.js';
 
 const optionOf = (o) => (o && typeof o === 'object' ? o : { value: o, label: o });
 const titleCase = (s) => String(s).charAt(0).toUpperCase() + String(s).slice(1);
@@ -91,7 +94,18 @@ export async function mountStaticTable(outlet, { slug, info } = {}) {
   const statusPill = (row) => (row.is_active ? pill('Active', 'success') : pill('Inactive', 'muted'));
 
   const addButton = allow.add ? button({ label: `Add ${meta.item}`, icon: 'plus', variant: 'primary', onClick: () => openForm(null) }) : null;
-  const header = pageHeader({ title: info ? info.title : meta.title, subtitle: info ? info.subtitle : '', actions: addButton ? [addButton] : [] });
+  // Print List: the demo's blue Print beside Add; the PDF follows the search on screen
+  const printButton = button({
+    label: 'Print',
+    icon: 'printer',
+    variant: 'blue',
+    onClick: () => openPdfPreview({
+      url: `${base}/print?q=${encodeURIComponent(tb.values().q || '')}`,
+      title: `${meta.title}: List`,
+      filename: `OIS_${slug}_list.pdf`,
+    }),
+  });
+  const header = pageHeader({ title: info ? info.title : meta.title, subtitle: info ? info.subtitle : '', actions: addButton ? [printButton, addButton] : [printButton] });
 
   const tb = toolbar({
     search: { placeholder: `Search ${lower}`, name: 'q' },

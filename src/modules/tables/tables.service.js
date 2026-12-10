@@ -9,10 +9,11 @@ const db = require('../../db');
 const audit = require('../../shared/audit');
 const { bySlug, stem } = require('./tables.config');
 const repo = require('./tables.repo');
+const printouts = require('../../shared/printouts');
 const { conflict, notFound, validationError } = require('../../shared/errors');
 
-// 10 rows a page (owner, 10/12/2026); Print List (P1) is not paged
-const PAGE_SIZE = 10;
+// 10 rows a page, the shared constant (owner, 10/12/2026); Print List (P1) is not paged
+const { PAGE_SIZE } = require('../../shared/paging');
 
 function tableOf(slug) {
   const cfg = bySlug(slug);
@@ -247,6 +248,19 @@ async function remove(slug, rawId, actor) {
   return { id };
 }
 
-// Print List (the list as a PDF) arrives with P1, with renderPdf.
+/**
+ * Print List's rows (P1): the whole list the screen's search and status filter match, not paged, in the screen's
+ * order, with the table's meta. Refused (422 TOO_MANY_LINES) above the printouts' line limit, counted before the rows
+ * are read. tables.printouts.js shapes it for the static-table-list template.
+ */
+async function printRows(slug, query = {}) {
+  const cfg = tableOf(slug);
+  const search = String(query.q || '').trim().slice(0, 100);
+  const status = ['active', 'inactive'].includes(query.status) ? query.status : '';
+  const total = await repo.count(cfg, { search, status });
+  printouts.checkLines(total);
+  const rows = total ? await repo.list(cfg, { search, status, limit: total, offset: 0 }) : [];
+  return { meta: await getMeta(slug), search, status, rows: rows.map((r) => decorate(cfg, r)) };
+}
 
-module.exports = { getMeta, list, get, create, update, remove, PAGE_SIZE };
+module.exports = { getMeta, list, get, create, update, remove, printRows, PAGE_SIZE };
