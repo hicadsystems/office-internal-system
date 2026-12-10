@@ -2,7 +2,7 @@
 
 - Package: demo-freeze (the owner's decisions of 10/12/2026, written into the documents)
 - Branch: demo-freeze (from design-touches 9e0ee9d)
-- Last commit: this note is the last commit; the work before it ends at 63044d2 "Docs: a project's logo is the project's avatar everywhere (WP3), shared avatar for people and projects"
+- Last commit: this note is the last commit; the work before it ends at a718707 "Docs: merge dates and S0 marked done in the status tables"
 - Done by: swizfcodes
 - Date: 10/12/2026
 
