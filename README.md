@@ -46,6 +46,15 @@ with a colour from the design's tokens. Only administrators change them. The row
 rows** (a lock in the list): they cannot be deleted and their code and category cannot change, but they can be renamed
 and recoloured. A row in use is never deleted: it is made inactive.
 
+**Printouts** (P1) are PDFs made on the server from D3's approved templates (`src/templates/printouts/`, Handlebars)
+by Chromium (`src/shared/printouts/`, `renderPdf`), and opened in the app's own preview (`js/ui/pdf-preview.js`):
+Close, Download PDF and Print, never a new tab. On a desktop the browser's own viewer shows the PDF with its toolbar
+hidden; on a phone PDF.js (served from the app at `/vendor/pdfjs`) draws the pages. The footer names who printed it and
+when, in the company's time zone (the `system.time_zone` setting). A printout holds the whole filtered list (it is not
+paged) up to **3,000 lines**; above that it is refused with a message asking for narrower filters. Each Static Table's
+**Print** is its Print List (`GET /api/tables/<slug>/print?q=&status=`, the table's view privilege); the other modules
+add theirs as `CONVENTIONS.md`, *Printouts*, says. `npm run check:host` makes one through the same renderer.
+
 ## 2. Tech stack
 
 | Layer | Choice |
@@ -115,7 +124,14 @@ and recoloured. A row in use is never deleted: it is made inactive.
 | `BACKUP_KEY`, `BACKUP_DIR`, `BACKUP_KEEP_DAYS` | The key that encrypts the nightly backup (64 hex characters; never the vault key, which the backup refuses), where backups are kept and for how many days (14) |
 | `MYSQLDUMP_PATH`, `MYSQL_PATH` | `mysqldump` and `mysql` for the backup and the restore, when they are not on the `PATH` (`mariadb-dump` and `mariadb` are found too) |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` | The mailbox (Forgot Password codes, reminders, notifications). With no `SMTP_HOST`, development writes each message to `MAIL_DIR` (`storage/mail/`) instead |
-| `PDF_CHROMIUM_PATH`, `PDF_TEMP_DIR`, `PDF_TAB_POOL_SIZE`, `PDF_BROWSER_IDLE_MS`, `PDF_BROWSER_MAX_PAGES`, `PDF_TIMEOUT_MS`, `PDF_FONT_WAIT_MS`, `PDF_MAX_HTML_MB` | Printouts, as CIRERMS. On the shared host leave `PDF_CHROMIUM_PATH` empty and set `PDF_TEMP_DIR` to a folder inside the app |
+| `PDF_CHROMIUM_PATH` | Printouts: a Chromium or Chrome to use. Empty on the shared host (the bundled `@sparticuz/chromium` is used, Linux only). On Windows an installed Chrome or Edge is found by itself |
+| `PDF_TEMP_DIR` | Where the bundled Chromium unpacks and keeps its profile. On the shared host a folder inside the app (for example `/home/<user>/ois/.chromium`; `.chromium/` is ignored by git), because `/tmp` may not run programs. Empty: the system temp folder |
+| `PDF_TAB_POOL_SIZE` | How many PDFs are made at once (2); the rest wait their turn |
+| `PDF_BROWSER_IDLE_MS` | The browser closes after this long without a PDF (60000) |
+| `PDF_BROWSER_MAX_PAGES` | The browser restarts after this many PDFs (300) |
+| `PDF_TIMEOUT_MS` | The longest one PDF may take (60000) |
+| `PDF_FONT_WAIT_MS` | How long a PDF waits for its fonts (5000) |
+| `PDF_MAX_HTML_MB` | The largest page a printout may be before it is refused (10 MB) |
 
 Business values that may change (lockout, reveal limits, re-authentication time, reminder days, the time zone printed
 on PDFs, the time edit window, and billing's currency, VAT, payment terms, invoice prefix and the details printed on
