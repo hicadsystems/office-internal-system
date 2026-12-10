@@ -3,9 +3,14 @@
 Two packages in a row: WP6 builds the vault, WP7 the operations around it (bringing the current passwords in, the
 restore drill, the move to a VPS). WP6 can run at the same time as WP5.
 
-Read `docs/waves/README.md` first: its rules, checks and report note are binding.
+Read `docs/waves/README.md` first: its rules, checks and report note are binding. The demo is frozen and the rules are
+strict (owner, 10/12/2026): a rule change or a feature the demo does not show goes in the commit (`Rule change:`) and in
+the report's "Rule changes" and "Not in the demo" sections.
 
 Common to both:
+- **Lists are 10 rows a page** (owner, 10/12/2026), from the shared constant; exports are not paged. **People are drawn
+  with the shared avatar component** (WP1), photo when there is one, initials otherwise (grants, the offboarding
+  person, who rotated or revealed). A project's logo is its avatar wherever the vault shows a project.
 - **This is the highest-risk module.** `CONVENTIONS.md`, *The vault*, binds every line: one key provider, one access
   function, reveal only by its own route, nothing in logs, lists, URLs, browser storage or the audit trail.
 - **No real secret** is used anywhere in this wave: not in tests, demo data, screenshots or the report. Demo secrets are
@@ -39,7 +44,8 @@ Common to both:
    it. Unit-test every row of the table.
 4. **Screens** (`vault.secrets`, view, add, edit, delete; `vault.company`, administrators; `vault.offboarding`,
    administrators): the Secrets tab on a project, an environment and a server; Company Secrets; Add and Edit by
-   template; the masked list (label, type, scope, last rotated: never a value).
+   template; the masked list (label, type, scope, last rotated: never a value), **10 a page**; the grants list and the
+   offboarding report's secrets list are 10 a page too.
 5. **Reveal**: `POST /api/vault/secrets/:id/reveal` needs `canReveal`, a re-authentication younger than
    `vault.reauth_minutes`, and is limited to `vault.reveals_per_hour` per person (`express-rate-limit` keyed by
    user). It is audited as `REVEAL` (who, which secret, when; never the value) and answered with `Cache-Control:
@@ -90,14 +96,16 @@ and dark.
   Drill, the warning at `vault.drill_days`, the key custodians as names and dates). Never a secret value on them.
 
 ### Build
-1. **One-time password import** (`imports.secrets`, administrators): an Excel template per secret type (scope by
+1. **One-time password import** (`imports.secrets`, administrators; the review's problem rows and the drill history are
+   **10 a page**): an Excel template per secret type (scope by
    project, environment, server name or Company), Review (problem rows listed by row and field, never showing a
    value), Import (one transaction; each secret audited). The file is read in memory or deleted the moment it is
    read; it is never kept in `storage/`. The screen ends with a reminder: change these passwords, then delete the old
    spreadsheet and chat messages.
 2. **Restore drill** (`docs/runbooks/restore-drill.md` and `scripts/vault/restore-drill.js`): restore an encrypted
    backup and the key onto a clean environment, then reveal a canary secret made for the drill and confirm it reads
-   correctly. Run it once before the vault holds real data, and write the date in the runbook; it is repeated every
+   correctly, **and confirm that a restored profile photo and a restored project logo display** (the backup holds
+   `storage/photos/` and `storage/logos/`; owner, 10/12/2026). The key and `.env` are never in the backup, as before. Run it once before the vault holds real data, and write the date in the runbook; it is repeated every
    quarter (the daily job reminds the administrators).
 3. **Key custody** (`docs/runbooks/key-custody.md`): where the offline copies of the key are kept, by two
    administrators (named by the owner), how a copy is checked, what to do if one is lost.
@@ -109,7 +117,7 @@ and dark.
 ### Check
 `tests/e2e/vault-import-walkthrough.js` (within 5 minutes): an import with good and bad rows, nothing left in
 `storage/`, audit rows without values; the restore drill script run on the test machine against a backup made by
-WP2's script.
+WP2's script, checking the canary secret, a photo and a logo.
 
 ### Report
 `docs/reports/WP7.md`, then tell the owner, with the date of the first restore drill.

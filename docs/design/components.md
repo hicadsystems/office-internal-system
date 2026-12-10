@@ -1,5 +1,9 @@
 # OIS components
 
+> **Frozen (owner, 10/12/2026):** the demo (`demo/01-kit.js`) is the approved standard and nobody changes it unless the
+> owner asks. Two decisions the demo does not show are described below: the avatar's photo (*Avatar*) and the page size
+> of 10 (*List view*, *Pager*).
+
 The shared pieces the screens are built from: CIRERMS's kit, copied by S0. They are ES modules in `public/js/ui/`,
 one per file, drawn only with the theme tokens. The demo (`demo/01-kit.js`) draws the same parts as HTML strings;
 the last section says which part each D1 page uses. Every file starts with a
@@ -94,11 +98,28 @@ pillClass('neutral');          // the class string
 `ui/avatar.js`
 
 ```js
-avatar({ name, initials, src, size })
-// size: 'xs' 32 px | 'sm' 36 | 'md' 40 | 'base' 44 (default) | 'lg' 48 | 'xl' 64 (56 on a phone)
+avatar({ person, project, name, initials, src, size })
+// project: { name, logoUrl } as the API returns a project (CONVENTIONS.md, API); shows the logo, else the project's current avatar
+// person: { fullName, photoUrl } as the API returns a person (CONVENTIONS.md, API); name, initials and src still work
+// size: 'xs' 32 px | 'sm' 36 | 'md' 40 | 'base' 44 (default) | 'lg' 48 | 'xl' 64 (56 on a phone) | '2xl' 80
 
-avatar({ name: 'Okonkwo Chukwuemeka', size: 'xl' });   // shows "OC"
+avatar({ person: { fullName: 'Okonkwo Chukwuemeka', photoUrl: null }, size: 'xl' });   // shows "OC"
+avatar({ person: { fullName: 'Okonkwo Chukwuemeka', photoUrl: '/api/profile/photo/7?v=1733830000' } });   // shows the photo
 ```
+
+**One component for people and projects.** **A project's logo is the project's avatar everywhere** (owner, 10/12/2026; not
+in the demo): `avatar({ project })` shows the uploaded logo when there is one and the current project avatar (initials or
+icon) otherwise, same size and shape, falling back if the image cannot be loaded. Served by `GET /api/projects/:id/logo`
+(`CONVENTIONS.md`, *Project logos*); WP3 builds it on WP1's component.
+
+**Photos replace avatars everywhere** (owner, 10/12/2026; not in the demo, which draws initials). The component shows the
+person's **photo when they have one** and their **initials when not**, at **the same size and in the same round shape**
+(the photo fills the circle, `object-cover`); if the photo cannot be loaded it falls back to the initials. Every screen
+that shows a person uses it, and none draws initials or an `<img>` by hand: the side menu's account button and the
+account menu, Manage Users and the user dialogs, task assignees, mentions, comments and activity, project members and
+leads, sprint boards, Team Time, the audit trail, search results, and any other place an avatar appears. `list-view.js`'s
+card `avatar` option takes a person too. The photo is served only to signed-in users by `GET /api/profile/photo/:userId`
+(`CONVENTIONS.md`, *Profile photos*); WP1 builds the component's change.
 
 ## Facts
 
@@ -251,8 +272,9 @@ On a phone the filters fold into a **Filter** button that opens a sheet. Changes
 
 ## List view
 
-`ui/list-view.js`: server paging, fixed at 25 per page, read from the API's `meta`. There is no
-page-size picker. It shows a table on desktop and cards on a phone.
+`ui/list-view.js`: server paging, **10 rows a page** (owner, 10/12/2026), read from the API's `meta`. There is no
+page-size picker. (The S0 code and the demo still say 25: WP1 changes `ui/pager.js`'s `PAGE_SIZE` and the server modules'
+constants to 10, and the demo stays as drawn. Exports are not paged.) It shows a table on desktop and cards on a phone.
 
 ```js
 const list = listView({
@@ -427,7 +449,7 @@ Not a screen part: the printouts are Handlebars templates in `docs/design/printo
 | Sign In, 2FA step, first sign-in, Forgot Password | The sign-in page's own classes (`login-*` tokens); `toast` |
 | Invoices | `pageHeader`, `summaryStrip`, `toolbar`, `listView` in table-only mode (seven columns on desktop; Invoice, Status and Total on a phone), `pill`; a row opens the invoice's dialog: `facts`, a lines table, a payments table, a History table |
 | Rates and Billing Details | `pageHeader`, `listView` in table-only mode (a table of every client); a row opens a dialog with `facts` and the rates table (applies to, rate per hour, from, to, Current or Ended) |
-| Every list (Projects, Clients, Works Done, Servers, Domains, Users, Roles, Audit Trail, each Static Table) | `pageHeader`, `toolbar` (search, filters, the Filter sheet on a phone), `listView` (four columns, cards on a phone, 25 a page), `pill`, `emptyState` (empty, loading, error), `rowTip` |
+| Every list (Projects, Clients, Works Done, Servers, Domains, Users, Roles, Audit Trail, each Static Table) | `pageHeader`, `toolbar` (search, filters, the Filter sheet on a phone), `listView` (four columns, cards on a phone, 10 a page), `pill`, `emptyState` (empty, loading, error), `rowTip` |
 | A record (project, server) | `pageHeader`-like head row, `tabs` (chips on a phone), `card`, `facts`, `pill`, `avatar` |
 | Every add and edit | `openDialog` (a bottom sheet on a phone), `field`, `textInput`, `selectInput` (searchable through `choices.js`), `setFieldErrors`, `toast` |
 | Reopen, Reset 2FA, Reset Password, Deactivate, Remove, Delete | `confirmDialog` |

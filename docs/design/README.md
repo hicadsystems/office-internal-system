@@ -6,9 +6,50 @@ is the design standard** (owner, 09/12/2026): a build package makes its screens 
 demo differ the code is wrong. A design change goes into this folder first, the owner approves it, and then it is built; anything the demo lacks is raised in the package's report, not invented
 (`docs/waves/README.md`, *Design first*). `components.md` names the kit part each page uses.
 
+> **The demo is finished and frozen (owner, 10/12/2026).** The design phase is closed: this demo, the printout designs
+> (`printouts/`) and `tokens.css` are the approved standard (D1 to D5, the design standard and the design touches are
+> all done). Nobody changes them unless the owner asks, and any change is stated: a `Rule change:` line in the commit and
+> a "Rule changes" section in the report (`docs/waves/README.md`, section 4). A build package matches the demo and never
+> edits it. Two owner decisions of the same day are **not drawn in the demo** and are built anyway, each reported under
+> "Not in the demo": *Profile photos* (with project logos) and *Page size*, below.
+
 Everything in the demo is invented, and nothing is saved: Save, Delete and the like close the dialog and show a
 toast. The exceptions are the two journeys in *The gaps closed (D5)*, which keep what they make in memory until the
 page is reloaded.
+
+## Owner decisions after the freeze (10/12/2026): not in the demo
+
+These are agreed and binding (`CONVENTIONS.md`). The demo stays as drawn; where it differs, the build follows the
+decision, and the package that builds it says so under "Not in the demo".
+
+### Profile photos replace avatars
+
+A user can upload a real profile photo (JPEG, PNG or WebP, at most 2 MB, cropped to a square and resized on the server,
+EXIF stripped; built in WP1). Once a user has one, it replaces their initials avatar **everywhere a person is shown**: the
+side menu's account button and the account menu; Manage Users and the user dialogs; task assignees, mentions, comments
+and activity; project members and leads; sprint boards, Team Time and the audit trail; search results; and any other
+place the demo draws an initials avatar (the demo's pages for projects, users, vault, tasks and sprints call the kit's
+`avatar()`). Without a photo the initials avatar stays, **same size and same round shape**. The demo draws initials
+only, and has no screen to choose, replace or remove a photo (the build adds a **My Photo** row in the account menu and
+a **Photo** row in Manage Users' dialogs, in the kit's existing style). `components.md`, *Avatar*, describes the
+component.
+
+### Project logos are the projects' avatars
+
+A project can have an uploaded logo (JPEG, PNG or WebP, at most 2 MB, square, 256 px, transparency kept, metadata stripped;
+no SVG; only the lead and administrators change it; built in WP3). Once it has one, it replaces the project's initials or icon avatar **everywhere a project is shown**: the list and
+the project's header, Ctrl K, task cards and the board, sprints, the backlog, time entries and Team Time, invoices and their
+lines on screen, the dashboard, Works Done, environments and deployments, the audit trail and any other place. Without a
+logo the demo's avatar stays. The demo has no logo upload on New Project or Edit Project and draws no logos; the build adds
+an optional **Logo** field to those dialogs. The printouts do not carry the logo for now (frozen; it may be added later only as a stated change the owner asks for).
+
+### Page size
+
+Every paged list is **10 rows a page** by default, on the server and in the browser (owner, 10/12/2026); exports are not
+paged and hold the whole filtered list, and a task board's columns are not paged (a board is seen whole). The demo draws **25**: its list kit (`demo/01-kit.js`, the pager's "Page n of
+⌈rows ÷ 25⌉" and its disabled Next at 25 rows) and the words "25 a page" on the Tasks list, the Team Time description
+and the Export dialog ("not only the 25 on screen"), and so does this file below. They stay as drawn; the live code
+follows the decision.
 
 ## Using the demo
 

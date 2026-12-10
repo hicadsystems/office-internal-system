@@ -4,9 +4,16 @@ Four packages, once every module is merged; the fourth, D6, is the last package 
 From then on, every package keeps the guide and the handbook true (`CONVENTIONS.md`, *The user guide and the
 handbook*).
 
-Read `docs/waves/README.md` first: its rules, checks and report note are binding.
+Read `docs/waves/README.md` first: its rules, checks and report note are binding. The demo is frozen and the rules are
+strict (owner, 10/12/2026): a rule change or a feature the demo does not show goes in the commit (`Rule change:`) and in
+the report's "Rule changes" and "Not in the demo" sections.
 
 Common to all three:
+- **A project's logo is its avatar everywhere** (WP3), shown by the shared avatar component; pictures use generated demo
+  logos or the fallback, and the chapters say how to add one on New Project and Edit Project.
+- **Photos replace avatars everywhere and lists are 10 a page** (owner, 10/12/2026). The guide's pictures show demo
+  accounts without a real person's photo (a generated picture or the initials), and show 10-row pages; a chapter says
+  how a person changes their photo (Getting Started and Administration) and the pages' size where it matters.
 - **CIRERMS did this already** (its waves U and V): copy its machinery, its writers' page and its book builders, and
   write this system's content.
 - **Pictures and examples use demo data only.** A vault picture shows masked values only; no real name, address,
@@ -29,7 +36,7 @@ Common to all three:
 ### Build (copied from CIRERMS, adapted)
 1. **The guide module** (`src/modules/guide/`): reads the chapters in `docs/manual/`, cuts each to the signed-in
    person's privileges (a step they may not take is left out, a link to a screen they may not open made plain, an
-   empty chapter left out), searches them (2 characters, 25 results), and makes the PDF book
+   empty chapter left out), searches them (2 characters, **at most 10 results**: owner, 10/12/2026), and makes the PDF book
    (`renderPdf('user-guide-book')`) from the same cut. Public to the loader, every route behind `requireAuth`.
 2. **The pages**: `#guide` and `#guide/:section`; the Ctrl+H panel beside any page on a desktop; the Back to Guide
    chip; a picture that follows the reader's device and theme.
@@ -67,7 +74,7 @@ run guide:check` passes. Every existing walkthrough still passes.
    Tasks (board, list, My Tasks, comments and mentions), Sprints (the backlog, planning, starting and completing, the
    sprint report), Time (My Time, the timer, Team Time, timesheets), Billing (rates and billing details, drafting,
    issuing, voiding, payments, e-mailing an invoice, the billing report), the Dashboard and exports, Administration
-   (users and 2FA resets, roles, the audit trail, Static Tables, Settings).
+   (users, profile photos and 2FA resets, roles, the audit trail, Static Tables, Settings).
 2. **Every picture** from the picture script, on demo data, in both layouts and both themes.
 3. The PDF book rebuilt.
 
@@ -95,7 +102,8 @@ run guide:check` passes. Every existing walkthrough still passes.
 1. **`docs/development/`**, as CIRERMS's, for this system: the overview, local setup, architecture (how a request
    travels; where the key provider, the vault's access function and the daily jobs sit), creating and maintaining a
    module step by step (backend to frontend, with its walkthrough and its printout), the database and migrations,
-   testing, the frontend (tokens, kit, CSS and icon builds).
+   testing, the frontend (tokens, kit, CSS and icon builds, the shared avatar, the page-size constant), the profile
+   photos (where they are stored, how they are processed, what a backup does not hold).
 2. **`docs/runbooks/incident-troubleshooting.md`**: by symptom (cannot sign in, 2FA lost, the cron e-mail missing, a
    PDF fails, the backup failed, a reveal refused, the app restarted, an invoice that will not issue, an invoice
    e-mail not sent), cause and fix.
@@ -131,7 +139,8 @@ will be the final thing to do." WP12 builds the dashboard as the demo shows it (
   - **Everyone** gets My Open Tasks, Active Sprints and My Hours This Week.
   - **Administrators** also get Secrets Not Rotated, Last Restore Drill, Unbilled Hours, Outstanding Amount and Overdue
     Invoices. A Developer sees no administrators' card and no billing figure, as now.
-- Each card still opens its filtered list, and every figure is still counted from its own tables.
+- Each card still opens its filtered list (10 a page), and every figure is still counted from its own tables. A person
+  shown on the dashboard uses the shared avatar component (the photo when there is one), and a project its logo.
 
 ### Open question for the owner
 Whether **Recent Deployments** and **Renewals** stay side by side under the row, capped at 5 entries each with
