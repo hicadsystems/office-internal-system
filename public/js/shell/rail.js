@@ -23,7 +23,7 @@ import { moduleVisible, moduleHref, homeHref } from '../core/access.js';
 import { icon } from '../core/icons.js';
 import { cx, h } from '../ui/html.js';
 import { attachMenu } from '../ui/menu.js';
-import { photoAvatar } from '../ui/avatar.js';
+import { avatar } from '../ui/avatar.js';
 import { accountItems, getUser, roleLabel } from './session.js';
 
 const KEY = 'ois.rail.folded';
@@ -161,7 +161,7 @@ export function renderRail(info) {
     'aria-label': c ? `Account: ${user.username || ''}` : 'Account',
     dataset: { tip: user.fullName || user.username || 'Account' },
   }, [
-    photoAvatar(user.fullName || user.username || '', null, 'sm', user.initials || undefined, 'bg-sidebar-accent text-sidebar-accent-foreground shadow-none ring-0'),
+    avatar({ person: user, size: 'sm', className: 'bg-sidebar-accent text-sidebar-accent-foreground shadow-none ring-0' }),
     c ? null : h('span', { className: 'min-w-0 flex-1 leading-tight' }, [
       h('b', { className: 'block truncate text-sm font-semibold', text: user.username || '' }),
       h('span', { className: 'block truncate text-2xs text-sidebar-muted', text: roleLabel(user) }),

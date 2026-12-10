@@ -1,6 +1,6 @@
 /*
  * admin-audit (admin.audit): the Audit Trail. Filters (dates, who did it, action, table, record),
- * a list of 25 a page from the server, newest first; a row opens the entry in a dialog (a
+ * a list of 10 a page from the server, newest first; a row opens the entry in a dialog (a
  * bottom sheet on a phone) with what changed, before and after. Read only: nothing here edits or
  * deletes an audit row, and no password or one-time password is ever in one.
  *
@@ -19,12 +19,21 @@ import { field, textInput, selectInput, setFieldError, clearFieldErrors } from '
 import { openDialog } from '../ui/dialog.js';
 import { emptyState } from '../ui/empty-state.js';
 import { toast } from '../ui/toast.js';
+import { avatar } from '../ui/avatar.js';
 import { rowTooltip, stamp } from './admin-common.js';
 
 const TONE = {
   INSERT: 'success', UPDATE: 'info', DELETE: 'error', 'SIGN IN': 'neutral', 'SIGN OUT': 'neutral', LOCK: 'warning', UNLOCK: 'warning',
   REVEAL: 'warning', GRANT: 'info', REVOKE: 'info', WIPE: 'error', ROTATE: 'success',
+  // WP1: a refused sign-in, an account locked by them, a profile photo set or removed
+  'SIGN IN FAILED': 'error', LOCKOUT: 'warning', PHOTO_SET: 'info', PHOTO_REMOVE: 'neutral',
 };
+
+/** Who did it: their avatar (photo or initials) and username; a refused sign-in with an unknown name has no person. */
+const byNode = (e) => h('span', { className: 'flex items-center gap-2' }, [
+  avatar(e.performedBy ? { person: e.performedBy, size: 'xs' } : { name: e.username, size: 'xs' }),
+  h('span', { className: 'min-w-0 truncate', text: e.username }),
+]);
 const actionPill = (a) => pill(a, TONE[a] || 'neutral');
 
 export async function mountAdminAudit(outlet, { info } = {}) {
@@ -54,11 +63,19 @@ export async function mountAdminAudit(outlet, { info } = {}) {
 
   const lv = listView({
     columns: [
-      { key: 'time', label: 'Time', render: (e) => stamp(e.time), className: 'text-muted-foreground' },
-      { key: 'action', label: 'Action', render: (e) => actionPill(e.action) },
-      { key: 'table', label: 'Table', render: (e) => (e.table ? h('span', { className: 'font-mono text-xs', text: e.table }) : '-') },
-      { key: 'recordId', label: 'Record', render: (e) => e.recordId || '-', className: 'font-semibold text-foreground' },
-      { key: 'username', label: 'By' },
+      { key: 'time', label: 'Time', headClassName: 'w-[20%]', render: (e) => stamp(e.time), className: 'text-muted-foreground' },
+      { key: 'action', label: 'Action', headClassName: 'w-[16%]', className: 'font-normal', render: (e) => actionPill(e.action) },
+      {
+        key: 'recordId',
+        label: 'Record',
+        headClassName: 'w-[38%]',
+        className: 'text-foreground',
+        render: (e) => h('span', { className: 'block min-w-0' }, [
+          h('b', { className: 'block truncate font-semibold', text: e.recordId || '-' }),
+          e.table ? h('span', { className: 'block truncate font-mono text-xs text-muted-foreground', text: e.table }) : null,
+        ]),
+      },
+      { key: 'username', label: 'By', headClassName: 'w-[20%]', render: byNode },
     ],
     load: ({ page }) => {
       const qs = new URLSearchParams({ page: String(page), ...applied });
@@ -66,6 +83,7 @@ export async function mountAdminAudit(outlet, { info } = {}) {
     },
     onPick: (e) => openEntry(e),
     card: {
+      avatar: (e) => e.performedBy || e.username,
       title: (e) => `${e.recordId || e.table || e.action}${e.table ? ` · ${e.table}` : ''}`,
       subtitle: (e) => `${stamp(e.time)} · ${e.username}`,
       aside: (e) => actionPill(e.action),
@@ -131,7 +149,10 @@ export async function mountAdminAudit(outlet, { info } = {}) {
     const body = h('div', { className: 'space-y-4' }, [
       h('div', { className: 'flex flex-wrap items-center gap-2' }, [actionPill(entry.action), h('span', { className: 'text-sm text-muted-foreground', text: stamp(entry.time) })]),
       facts([
-        ['Performed By', entry.fullName ? `${entry.username} · ${entry.fullName}` : entry.username],
+        ['Performed By', h('span', { className: 'flex items-center gap-2' }, [
+          avatar(entry.performedBy ? { person: entry.performedBy, size: 'xs' } : { name: entry.username, size: 'xs' }),
+          h('span', { className: 'min-w-0', text: entry.fullName ? `${entry.username} · ${entry.fullName}` : entry.username }),
+        ])],
         ['Table', entry.table],
         ['Record', entry.recordId],
         ['IP Address', entry.ip],

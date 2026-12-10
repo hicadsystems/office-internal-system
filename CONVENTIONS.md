@@ -259,13 +259,16 @@ key (with an action: `view`, `add`, `edit`, `delete`, `approve`).
 
 ## Migrations
 
-The CIRERMS migrator, unchanged: `-- UP` / `-- DOWN` sections, a `migrations` table with SHA-256 checksums, a
+The CIRERMS migrator, unchanged but for the demo JS seeds below (WP1): `-- UP` / `-- DOWN` sections, a `migrations` table with SHA-256 checksums, a
 `GET_LOCK` run lock, a stop at the first failing statement.
 
 - Each package numbers its migrations in its own block: `src/db/migrations/20261210_WW####_name.sql`, where `WW` is
   the package number (S0 is `00`, WP3 is `03`). Blocks follow the dependency order. Never edit a merged migration.
 - Seeds live in `src/db/seeds/` and insert only missing rows (`INSERT IGNORE` / `WHERE NOT EXISTS`). **Demo data goes
-  in `src/db/seeds/demo/`, which the migrator skips when `NODE_ENV=production`.** This system will hold real
+  in `src/db/seeds/demo/`, which the migrator skips when `NODE_ENV=production`.** Demo data that SQL cannot write goes
+  in a `src/db/seeds/demo/*.js` file exporting `run(conn)`, which the migrator runs after every SQL seed and never in
+  production (WP1, owner approved 10/12/2026: the demo accounts' 2FA secrets are encrypted with the machine's own vault
+  key). It inserts or changes only what is missing, like any seed. This system will hold real
   credentials, so no demo account with a known password or 2FA secret may ever exist in production. The first
   production administrator is made with `npm run admin:create`.
 - `npm run migrate:fresh` refuses to run when `NODE_ENV=production`, as in CIRERMS.
@@ -381,7 +384,8 @@ module.exports = {
   restriction follows the move to a VPS.)
 - **The trail never holds a secret.** `audit.record` drops every field named like a password, code, token or
   secret, and the vault's payload columns (`ciphertext`, `iv`, `auth_tag`, `totp_secret`, recovery code and reset
-  code hashes). Vault events are their own actions: `REVEAL`, `GRANT`, `REVOKE`, `WIPE`, `ROTATE`. Sign-in,
+  code hashes), and a profile photo's file name. Vault events are their own actions: `REVEAL`, `GRANT`, `REVOKE`,
+  `WIPE`, `ROTATE`; WP1 added `SIGN IN FAILED`, `LOCKOUT`, `PHOTO_SET` and `PHOTO_REMOVE`. Sign-in,
   sign-out, failed sign-ins, lockouts, password resets, 2FA resets and role changes are recorded by the auth and
   users services.
 - **The screens hide what a person may not do**: `can(screen, action)` decides every button, tab and menu item.
@@ -411,6 +415,35 @@ module.exports = {
 - **Re-authentication**: `POST /api/auth/confirm` (password or 2FA code) stamps the session; the vault's reveal
   needs a stamp younger than `vault.reauth_minutes` (15).
 
+**As built (WP1):**
+
+- **Two steps, one session.** `POST /api/auth/login` checks the password. With 2FA on, it answers `{ step: '2fa' }` and
+  sets only a sign-in ticket: a 5-minute HttpOnly `ois_signin` cookie, sent only to `/api/auth`, that opens nothing.
+  `POST /api/auth/login/verify` (`{ code }` or `{ recoveryCode }`) makes the session row. An account with no 2FA yet (a
+  new one, or after Reset 2FA) gets a session after the password that opens only its setup steps:
+  `requireAuth.allowSetup` lets through Change Password, `POST /api/auth/enrol/start` (the key and its QR picture) and
+  `POST /api/auth/enrol` (the first code turns 2FA on and returns the ten recovery codes once); every other route answers
+  403 `PASSWORD_CHANGE_REQUIRED` or `TWO_FACTOR_SETUP_REQUIRED`. The sign-in page (`js/sections/auth.js`) draws every
+  step as the demo does and resumes the right one on a reload; the app shell sends an unfinished session back to it.
+- **Codes**: `otplib` 13, SHA-1, 6 digits, 30 seconds, one step either side; the last step used is kept
+  (`users.totp_last_step`) and a code is never accepted twice. The secret is 20 random bytes in Base32, encrypted with
+  `aes-gcm.js` in `users.totp_*`. Recovery codes are `XXXX-XXXX` from a 32-character set, kept as bcrypt hashes in
+  `user_recovery_codes`, each used once inside the transaction that checks it.
+- **The lockout**: a wrong password, a wrong code or a wrong recovery code counts against the account
+  (`users.failed_attempts`); at `auth.lockout_attempts` in a row it locks for `auth.lockout_minutes`
+  (`users.locked_until`). A locked account's password is not checked at all; the answer is 423 `ACCOUNT_LOCKED` with
+  the seconds left, and the sign-in page shows the time on the person's clock. A right password does not clear the count
+  until the code is right too. Manage Users shows Locked and offers Unlock (`POST /api/users/:id/unlock`, `admin.users`
+  edit). On top: CIRERMS's throttle of failures per address, and `express-rate-limit` (300 requests a 15 minutes per
+  address) on the public sign-in routes.
+- **Audit actions** added: `SIGN IN FAILED` (why, never what was typed), `LOCKOUT`, `PHOTO_SET`, `PHOTO_REMOVE`. A sign-in
+  records how it passed the 2FA step (`Two-step check`), and a recovery code how many are left.
+- **Re-authentication for WP6**: on the server, `requireConfirmed(minutes)` from `src/middleware/auth.js` after
+  `requireAuth` (`minutes` a number or an async function of `req`, e.g. reading `vault.reauth_minutes`); without a fresh
+  stamp it answers 403 `REAUTH_REQUIRED`. In the browser, `confirmIdentity({ reason, confirmLabel, note })` from
+  `js/shell/confirm-identity.js` is the demo's "Confirm It Is You" dialog (`docs/design/demo/50-vault.js`): it asks for
+  the password or a code and resolves true once stamped; on `REAUTH_REQUIRED`, call it and try again.
+
 ### Profile photos
 
 Built in WP1 (accounts), which owns users (owner, 10/12/2026). A photo is personal data and is kept as carefully as
@@ -435,6 +468,27 @@ an account.
 - **The route is a Rule change**: the `profile` module is `public: true` and guards its own routes with `requireAuth` (as
   `auth` does), because reading a photo needs no screen privilege; WP1 states it with a `Rule change:` commit line and in
   its report (owner approved, 10/12/2026). The other choices are in `docs/waves/wave-1-foundation.md`.
+
+**As built (WP1):**
+
+- **One image helper**, `src/shared/image.js`: `processSquare(buffer, { size, format, flatten, codePrefix, noun })` checks
+  the size, the type from the bytes and the pixel size from the header before decoding (at most 10,000 pixels a side and
+  25 million in all), turns the picture upright by its EXIF orientation, crops the centre square, resizes it and writes a
+  new image with no EXIF or ICC profile. A photo is a 256 px JPEG (quality 85), transparency flattened onto grey. **WP3**
+  calls it with `{ format: 'png', flatten: false, codePrefix: 'LOGO', noun: 'logo' }` to keep a logo's transparency; its
+  errors are then `LOGO_TOO_LARGE`, `LOGO_TYPE` and `LOGO_UNREADABLE`. The WebP codec is an ES module, imported on first
+  use.
+- **Uploads** are the picture's own bytes as the body (`application/octet-stream`, at most 2 MB, `express.raw` in
+  `src/modules/profile/profile.upload.js`); the browser sends them with `api.putBytes(url, file)`. No multipart parser.
+- **The routes**: `GET /api/profile/photo/:userId`, `PUT` and `DELETE /api/profile/photo` (your own), `PUT` and `DELETE
+  /api/users/:id/photo` (`admin.users` edit). The version in the URL is `photo_updated_at` to the millisecond.
+- **A person in a response**: `personDto(row)` from `src/shared/person.js` (`{ id, fullName, photoUrl }`; `prefix` reads
+  aliased columns, `PERSON_COLUMNS` lists what to select). `/api/auth/me`, Manage Users and the audit trail's
+  `performedBy` use it.
+- **On a screen**: `avatar({ person, size })`. List cards take a person through `card.avatar(row)`. The account menu's My
+  Photo row (after Lock Screen, so the demo's rows keep their order) draws the person's avatar in place of an icon (`lead`
+  on a menu item); Manage Users' Add and Edit dialogs have a Photo row (`photoPicker` in `js/shell/photo.js`); nothing is
+  sent until the dialog saves.
 
 ### Project logos
 

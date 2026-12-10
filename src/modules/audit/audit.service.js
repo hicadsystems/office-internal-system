@@ -2,9 +2,10 @@
 
 const auditRepo = require('./audit.repo');
 const { ACTIONS } = require('../../shared/audit');
+const { personDto } = require('../../shared/person');
 const { validationError, notFound, badRequest } = require('../../shared/errors');
+const { pageOf } = require('../../shared/paging');
 
-const PAGE_SIZE = 25;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 function isoDate(value, field, errors) {
@@ -57,6 +58,8 @@ function toItem(r) {
     userId: r.user_id,
     username: r.username,
     fullName: r.user_full_name || null,
+    // who did it, as every response carries a person (null for a sign-in attempt with an unknown username)
+    performedBy: r.user_id ? personDto({ id: r.user_id, full_name: r.user_full_name, username: r.username, photo_file: r.user_photo_file, photo_updated_at: r.user_photo_updated_at }) : null,
     action: r.action,
     table: r.table_name,
     recordId: r.record_id,
@@ -66,8 +69,8 @@ function toItem(r) {
 
 async function listEntries(query = {}) {
   const filters = parseFilters(query);
-  const page = Math.max(1, Number.parseInt(query.page, 10) || 1);
-  const pageSize = Math.min(100, Math.max(1, Number.parseInt(query.pageSize, 10) || PAGE_SIZE));
+  // 10 rows a page (owner, 10/12/2026): the one shared constant
+  const { page, pageSize } = pageOf(query);
   const { items, total } = await auditRepo.listEntries(filters, { page, pageSize });
   return {
     items: items.map((r) => ({ ...toItem(r), changeCount: Number(r.change_count) || 0 })),

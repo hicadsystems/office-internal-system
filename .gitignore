@@ -12,6 +12,8 @@ storage/keys/
 storage/backups/
 storage/mail/
 storage/imports/
+# profile photos (WP1): personal data, backed up with the database, never committed
+storage/photos/
 *.key.json
 *.sql.gz
 *.sql.gz.enc

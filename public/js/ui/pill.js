@@ -1,12 +1,14 @@
 /*
  * pill: a small rounded status label ("Current", "Soon", a count).
  *
- *   pill(text, tone)        tone: 'success' | 'warning' | 'info' | 'error' | 'neutral'
+ *   pill(text, tone, icon)  tone: 'success' | 'warning' | 'info' | 'error' | 'neutral'; icon: an optional Lucide name
+ *                           drawn before the text (the 2FA column's shield), as the demo's kit does
  *   pillClass(tone)         the class string, for HTML templates
  *
  * Same on a phone.
  */
 import { h } from './html.js';
+import { icon as iconOf } from '../core/icons.js';
 
 const BASE = 'inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-2xs font-semibold';
 
@@ -20,6 +22,7 @@ export const PILL = {
 
 export const pillClass = (tone = 'neutral') => PILL[tone] || PILL.neutral;
 
-export function pill(text, tone = 'neutral') {
-  return h('span', { className: pillClass(tone), text });
+export function pill(text, tone = 'neutral', icon = null) {
+  if (!icon) return h('span', { className: pillClass(tone), text });
+  return h('span', { className: pillClass(tone) }, [iconOf(icon, 'icon h-3 w-3'), String(text)]);
 }

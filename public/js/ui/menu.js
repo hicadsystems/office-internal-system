@@ -2,7 +2,8 @@
  * menu: a short list of actions that pops over its button (Export, the account menu).
  *
  *   attachMenu(trigger, items, { align, placement, title })
- *     items      [{ label, icon, onSelect, href, tone: 'danger' }, { divider: true }, ...]
+ *     items      [{ label, icon, lead, onSelect, href, tone: 'danger' }, { divider: true }, ...]
+ *                (lead: a node drawn in the icon's place, e.g. the person's avatar on My Photo)
  *                or a function returning them (built each time it opens)
  *     align      'start' | 'end' (default): which edge lines up with the button
  *     placement  'bottom' (default) | 'top' (the rail's account menu); flips when there is no room
@@ -38,7 +39,8 @@ function itemNode(item, onDone, sheet, account) {
     : sheet
     ? cx(buttonClass('outline').replace('justify-center', 'justify-start'), 'w-full', item.tone === 'danger' && 'text-destructive')
     : cx('flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm outline-none transition-colors focus-visible:bg-subtle', item.tone === 'danger' ? 'text-destructive hover:bg-error-soft' : 'hover:bg-subtle');
-  const children = [item.icon ? icon(item.icon, account ? 'icon flex-none text-muted-foreground' : undefined) : null, item.label];
+  const lead = item.lead || (item.icon ? icon(item.icon, account ? 'icon flex-none text-muted-foreground' : undefined) : null);
+  const children = [lead, item.label];
   const run = (e) => {
     onDone();
     if (typeof item.onSelect === 'function') item.onSelect(e);

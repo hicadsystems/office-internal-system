@@ -20,7 +20,7 @@ import { confirmDialog } from '../ui/confirm.js';
 import { toast } from '../ui/toast.js';
 import { emptyState } from '../ui/empty-state.js';
 
-const UNIT = { minutes: ['minute', 'minutes'], hours: ['hour', 'hours'], days: ['day', 'days'], count: ['', ''] };
+const UNIT = { minutes: ['minute', 'minutes'], hours: ['hour', 'hours'], days: ['day', 'days'], count: ['', ''], tries: ['try', 'tries'] };
 const withUnit = (value, unit) => `${value} ${(UNIT[unit] || ['', ''])[Number(value) === 1 ? 0 : 1]}`.trim();
 
 export async function mountAdminSettings(outlet, { info } = {}) {

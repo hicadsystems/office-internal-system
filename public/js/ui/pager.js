@@ -1,6 +1,6 @@
 /*
  * pager: "26-50 of 112", Previous and Next, "Page 2 of 5". No page-size picker:
- * every list pages at 25 on the server.
+ * every list pages at 10 on the server (owner, 10/12/2026).
  *
  *   pager({ meta, onPage })
  *     meta    the API's list meta: { page, pageSize, total, totalPages }
@@ -12,7 +12,7 @@
 import { h } from './html.js';
 import { icon } from '../core/icons.js';
 
-export const PAGE_SIZE = 25;
+export const PAGE_SIZE = 10;
 
 const NAV = 'inline-flex h-8 w-8 items-center justify-center rounded-ctl border border-input bg-background text-foreground transition-colors hover:bg-subtle disabled:pointer-events-none disabled:opacity-40 phone:h-tap phone:w-tap';
 

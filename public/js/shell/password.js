@@ -1,7 +1,7 @@
 /*
- * password: Change Password. Reached from the account menu (desktop and phone), and shown on its own,
- * before anything else opens, when the account must choose a password: a new account after its first
- * sign-in, or an account whose password an administrator reset.
+ * password: Change Password, from the account menu (desktop and phone). A new account, or one whose password an
+ * administrator reset, chooses its own password on the sign-in page instead, before anything else opens (WP1,
+ * js/sections/auth.js); `forced` stays for a screen that needs the change in a dialog.
  *
  *   openChangePassword({ forced })   a dialog (a bottom sheet on a phone): current, new and confirm
  *                                    password; resolves true once the password is changed.

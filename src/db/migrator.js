@@ -393,6 +393,19 @@ async function runSeedsOnConn(conn) {
     results.push({ name: file.name, statements: statements.length });
   }
 
+  // Demo data that SQL cannot write (WP1, owner approved 10/12/2026): a src/db/seeds/demo/*.js file runs after
+  // every SQL seed, never in production, and exports { run(conn) }. The demo accounts' 2FA secrets need it: they
+  // are stored encrypted with this machine's own vault key.
+  if (!config.isProduction && fs.existsSync(DEMO_SEEDS_DIR)) {
+    const scripts = fs.readdirSync(DEMO_SEEDS_DIR).filter((f) => f.endsWith('.js')).sort((a, b) => a.localeCompare(b));
+    for (const name of scripts) {
+      // eslint-disable-next-line global-require, import/no-dynamic-require
+      const seedScript = require(path.join(DEMO_SEEDS_DIR, name));
+      const done = await seedScript.run(conn);
+      results.push({ name: `demo/${name}`, statements: Number(done) || 0 });
+    }
+  }
+
   // again, so a role a seed file just made with full_access holds every privilege at once
   await syncPrivilegeCatalogue();
   return results;

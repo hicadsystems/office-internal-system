@@ -4,10 +4,12 @@ const db = require('../../db');
 
 const escapeLike = (s) => String(s).replace(/[\\%_]/g, (c) => `\\${c}`);
 
-// never the hash
+// never the hash, the TOTP secret or the photo's bytes
 const COLUMNS = `u.id, u.username, u.full_name, u.email, u.role_id, r.name AS role_name, r.full_access,
        u.is_active, u.must_change_password, u.last_login_at, u.password_changed_at,
-       u.created_at, u.updated_at`;
+       u.totp_enabled_at, u.locked_until > NOW() AS is_locked_out,
+       TIMESTAMPDIFF(SECOND, NOW(), u.locked_until) AS locked_seconds,
+       u.photo_file, u.photo_updated_at, u.created_at, u.updated_at`;
 const FROM = `FROM users u
        JOIN roles r ON r.id = u.role_id`;
 
@@ -86,6 +88,35 @@ async function setOneTimePassword(id, passwordHash, by, conn) {
   );
 }
 
+/** Reset 2FA: no secret and no recovery codes; the person enrols again at their next sign-in. */
+async function clearTwoFactor(id, by, conn) {
+  await db.query(
+    `UPDATE users
+        SET totp_key_version = NULL, totp_iv = NULL, totp_tag = NULL, totp_ciphertext = NULL,
+            totp_enabled_at = NULL, totp_last_step = NULL, updated_by = ?
+      WHERE id = ?`,
+    [by, id],
+    conn
+  );
+  await db.query('DELETE FROM user_recovery_codes WHERE user_id = ?', [id], conn);
+}
+
+/** The account's sign-in lock ends now: no failures counted. */
+async function unlock(id, by, conn) {
+  await db.query('UPDATE users SET failed_attempts = 0, locked_until = NULL, updated_by = ? WHERE id = ?', [by, id], conn);
+}
+
+/** Active administrators (full-access roles) with two-step sign-in on. */
+async function countAdministratorsWithTwoFactor(conn = null) {
+  const rows = await db.query(
+    `SELECT COUNT(*) AS n FROM users u JOIN roles r ON r.id = u.role_id
+      WHERE r.full_access = 1 AND u.is_active = 1 AND u.totp_enabled_at IS NOT NULL`,
+    [],
+    conn
+  );
+  return Number(rows[0].n) || 0;
+}
+
 /** Ends every open or locked session of the account (all of them, or all but `exceptSessionId`). */
 async function endSessions(userId, conn, exceptSessionId = null) {
   const res = await db.query(
@@ -118,6 +149,9 @@ module.exports = {
   update,
   setActive,
   setOneTimePassword,
+  unlock,
+  clearTwoFactor,
+  countAdministratorsWithTwoFactor,
   endSessions,
   countOtherActiveAdministrators,
 };
