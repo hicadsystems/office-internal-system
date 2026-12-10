@@ -11,8 +11,8 @@ the report's "Rule changes" and "Not in the demo" sections.
 
 Common to all four:
 - **Lists are 10 rows a page** (owner, 10/12/2026), from the shared constant; the demo draws 25 and stays as drawn.
-  Exports are not paged. Boards (the task board's columns) are not paged lists and stay as the demo shows them; say in
-  the report if a column needs paging.
+  Exports are not paged. **The one stated exception: the task board's columns are not paged** (owner, 10/12/2026): a board is seen
+  whole, so each column shows all its tasks. The task lists, the backlog and every other list stay paged at 10.
 - **Every person shown is drawn with the shared avatar component** (WP1): the photo when there is one, the initials
   otherwise; responses carry a person as `personDto` (`{ id, fullName, photoUrl }`). **A project's logo is its avatar
   everywhere** (owner, 10/12/2026): task cards and the board, sprints, the backlog, time entries, Team Time, invoices and
@@ -38,7 +38,8 @@ Common to all four:
    parent task, `deleted_at`; a unique project and number) and `task_comments` (task, author, body, edited at).
 2. **Keys**: a new task takes the project's next number inside its transaction (`SELECT ... FOR UPDATE` on the
    project), shown as `ACME-42`. Numbers are never reused, not even after a delete.
-3. **Board** (`tasks.board`): columns by status in `sort_order`, grouped by category; a card shows key, title,
+3. **Board** (`tasks.board`): columns by status in `sort_order`, grouped by category, **each column showing all its
+   tasks, not paged** (owner, 10/12/2026: a board is seen whole); a card shows key, title,
    assignee, priority and due date; on desktop a card can be dragged to another column, and on a phone (and from the
    keyboard) it moves through a Move menu. Filters: project, assignee, type, priority.
 4. **List** (`tasks.list`): **10 a page** from the server, the same filters plus status, the key columns only, a row
@@ -104,7 +105,7 @@ at 1440 and 390 px, light and dark.
    no sprint and not done), each with its task count and points (each section's task list **10 a page**; assignees with
    the shared avatar); tasks move through a Move to Sprint menu (and by
    dragging on a desktop, if the demo shows it); New Sprint, Edit, Start, Complete.
-6. **The board** (WP8's) gains a Sprint filter, set to the project's active sprint when one project is chosen; a card
+6. **The board** (WP8's, not paged: each column shows all its tasks) gains a Sprint filter, set to the project's active sprint when one project is chosen; a card
    shows its points. The task's dialog gains Sprint and Points.
 7. **The sprint's dialog**: goal, dates, days left, committed, done and carried over (tasks and points), and the
    burndown as D4 drew it.

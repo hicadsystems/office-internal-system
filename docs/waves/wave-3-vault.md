@@ -104,7 +104,8 @@ and dark.
    spreadsheet and chat messages.
 2. **Restore drill** (`docs/runbooks/restore-drill.md` and `scripts/vault/restore-drill.js`): restore an encrypted
    backup and the key onto a clean environment, then reveal a canary secret made for the drill and confirm it reads
-   correctly. Run it once before the vault holds real data, and write the date in the runbook; it is repeated every
+   correctly, **and confirm that a restored profile photo and a restored project logo display** (the backup holds
+   `storage/photos/` and `storage/logos/`; owner, 10/12/2026). The key and `.env` are never in the backup, as before. Run it once before the vault holds real data, and write the date in the runbook; it is repeated every
    quarter (the daily job reminds the administrators).
 3. **Key custody** (`docs/runbooks/key-custody.md`): where the offline copies of the key are kept, by two
    administrators (named by the owner), how a copy is checked, what to do if one is lost.
@@ -116,7 +117,7 @@ and dark.
 ### Check
 `tests/e2e/vault-import-walkthrough.js` (within 5 minutes): an import with good and bad rows, nothing left in
 `storage/`, audit rows without values; the restore drill script run on the test machine against a backup made by
-WP2's script.
+WP2's script, checking the canary secret, a photo and a logo.
 
 ### Report
 `docs/reports/WP7.md`, then tell the owner, with the date of the first restore drill.

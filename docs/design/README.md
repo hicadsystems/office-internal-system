@@ -36,17 +36,17 @@ component.
 
 ### Project logos are the projects' avatars
 
-A project can have an uploaded logo (JPEG, PNG or WebP, at most 2 MB, square, resized, metadata stripped; no SVG; built in
-WP3). Once it has one, it replaces the project's initials or icon avatar **everywhere a project is shown**: the list and
+A project can have an uploaded logo (JPEG, PNG or WebP, at most 2 MB, square, 256 px, transparency kept, metadata stripped;
+no SVG; only the lead and administrators change it; built in WP3). Once it has one, it replaces the project's initials or icon avatar **everywhere a project is shown**: the list and
 the project's header, Ctrl K, task cards and the board, sprints, the backlog, time entries and Team Time, invoices and their
 lines on screen, the dashboard, Works Done, environments and deployments, the audit trail and any other place. Without a
 logo the demo's avatar stays. The demo has no logo upload on New Project or Edit Project and draws no logos; the build adds
-an optional **Logo** field to those dialogs. The printouts do not carry the logo (frozen; an open question for the owner).
+an optional **Logo** field to those dialogs. The printouts do not carry the logo for now (frozen; it may be added later only as a stated change the owner asks for).
 
 ### Page size
 
 Every paged list is **10 rows a page** by default, on the server and in the browser (owner, 10/12/2026); exports are not
-paged and hold the whole filtered list. The demo draws **25**: its list kit (`demo/01-kit.js`, the pager's "Page n of
+paged and hold the whole filtered list, and a task board's columns are not paged (a board is seen whole). The demo draws **25**: its list kit (`demo/01-kit.js`, the pager's "Page n of
 ⌈rows ÷ 25⌉" and its disabled Next at 25 rows) and the words "25 a page" on the Tasks list, the Team Time description
 and the Export dialog ("not only the 25 on screen"), and so does this file below. They stay as drawn; the live code
 follows the decision.

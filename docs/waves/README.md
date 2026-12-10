@@ -101,11 +101,13 @@ rule or brief it comes from). A report with none says "Not in the demo: none".
 - **Photos replace avatars everywhere.** A user may upload a real photo (built in WP1, which owns accounts); once they
   have one it replaces their initials wherever a person is shown. Every package that shows a person uses the shared
   avatar component (`public/js/ui/avatar.js`), which shows the photo when there is one and the initials otherwise.
-- **A project's logo is its avatar everywhere.** A project may have an uploaded logo (built in WP3, which owns projects);
+- **A project's logo is its avatar everywhere.** A project may have an uploaded logo (built in WP3, which owns projects;
+  only the lead and administrators change it);
   once it has one, the same shared avatar component draws it wherever a project is shown, and the current project avatar
   otherwise. Every package that shows a project uses the component.
 - **10 rows a page everywhere.** Every paged list is 10 a page by default, on the server and in the browser. Exports
-  are not paged: they hold the whole filtered list. The S0 skeleton's code and the demo still use 25: the next package
+  are not paged: they hold the whole filtered list. The one stated exception is a task board's columns (a board is seen
+  whole). The S0 skeleton's code and the demo still use 25: the next package
   that touches each place changes the code to 10 (the demo stays as drawn); each brief that does so says it.
 
 The project's rules (`CONVENTIONS.md` holds them in full):

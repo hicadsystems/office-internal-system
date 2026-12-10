@@ -69,7 +69,8 @@ brief it comes from). A report with none says **"Not in the demo: none"**.
   one. Seeds insert only missing rows; demo data goes in `src/db/seeds/demo/` (never run in production).
 - **Screens** are ES modules in `public/js/sections/` drawn with the kit in `public/js/ui/`; pages are registered in
   `public/js/core/nav.js`; buttons check `can(screen, action)`. Every add and edit in a dialog (a sheet on a phone);
-  **10 rows a page** from the server (owner, 10/12/2026; exports are not paged: they hold the whole filtered list);
+  **10 rows a page** from the server (owner, 10/12/2026; exports are not paged: they hold the whole filtered list; the one
+  exception is a task board's columns, which show every task);
   wide tables never scroll sideways; details as label and value rows.
 - **Look**: colour tokens only (no hex, no `rgb()`, no Tailwind palette colours, nothing white), light and dark, desktop
   and phone, Lucide icons from the sprite, dates `dd/mm/yyyy`. Run `npm run css:build` after adding classes.

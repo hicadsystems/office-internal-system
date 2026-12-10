@@ -72,8 +72,8 @@ Common to all four:
       (`413 PHOTO_TOO_LARGE`) and one that will not decode (`422 PHOTO_UNREADABLE`). The pixel size is capped before
       decoding.
     - **Processed on the server**: cropped to the centre square, resized, and written as a **new image** (so EXIF and every
-      other metadata are stripped, and the original is never stored). Use a library with **no native module**
-      (`CONVENTIONS.md`, *Libraries*): see the open questions below.
+      other metadata are stripped, and the original is never stored). Use `jimp`, which has **no native module**
+      (`CONVENTIONS.md`, *Libraries*): see the owner decisions below.
     - **Stored outside the web root**: `storage/photos/` (add it to `.gitignore`), a random file name; the `users` row
       holds `photo_file` and `photo_updated_at` (migration block `01`). Writing the file and the row, and deleting the
       old file, are one safe sequence (the old file goes only after the commit).
@@ -104,21 +104,24 @@ Common to all four:
     the Audit Trail are 10 a page. The demo draws 25 and stays as drawn (frozen): report it under "Not in the demo".
 12. `README.md` (the demo accounts, marked development-only) and `CONVENTIONS.md`: what was built.
 
-### Open questions for WP1 (profile photos): choose conservatively, list each in the report for the owner to confirm
-1. **The image library.** `sharp` is a native module and is excluded by the rule. Use a pure JavaScript or WebAssembly
-   one (for example `jimp`, or `@jsquash/*`). If none decodes WebP without a native module, accept JPEG and PNG only and
-   say so, or ask the owner; **never add a native module without a "Rule change:" line and the owner's approval**.
-2. **Stored size and format**: 256 × 256 px, JPEG (quality about 85), transparency flattened onto a neutral grey. The
-   avatar is drawn at 32 to 80 px, so one stored size covers every place.
-3. **Storage path and name**: `storage/photos/<32 hex>.jpg`, one file a user. A database backup does not hold it (the
-   runbook says to copy `storage/photos/` with the backup; a lost photo falls back to the initials).
+### Owner decisions for WP1 (profile photos), 10/12/2026: settled, nothing open
+1. **The image library is `jimp`** (pure JavaScript, with its WebAssembly WebP codec): no native module (`sharp` is native
+   and excluded). Add it to `package.json`, and **before relying on it prove on the host (`npm run check:host`) that it
+   decodes JPEG, PNG and WebP and encodes JPEG**; if it cannot, stop and tell the owner. A native module is never added
+   without a `Rule change:` line and the owner's approval.
+2. **Stored as a 256 × 256 px JPEG** (quality about 85) in `storage/photos/<32 hex>.jpg`, one file a user. Transparency
+   in an uploaded PNG or WebP is flattened onto a neutral grey for a photo (a project logo keeps it: WP3).
+3. **`storage/photos/` is backed up with the database and restored with it** (WP2's backup and WP7's restore drill). A
+   photo that is missing falls back to the initials.
 4. **Migration block `01`**: `users.photo_file VARCHAR(64) NULL` and `users.photo_updated_at DATETIME NULL`.
-5. **Privilege and route**: the owner said "served only to signed-in users", so reading a photo (and changing your own)
-   needs no screen privilege, which means the `profile` module is `public: true` (self-guarded) like `auth`. This
-   departs from "every route has `requirePrivilege`" and **must be stated** as a `Rule change:` commit line and in the
-   report's "Rule changes" (owner approved: the decision of 10/12/2026, item 4).
-6. **No crop tool in the browser.** The server crops to the centre square; a crop tool is not asked for. **No upload
-   rate limit** is set. Both are the owner's to add.
+5. **The public, self-guarded `profile` module** serves photos to signed-in users (and takes a person's own changes);
+   an administrator changes another's through `admin.users` `edit`. **This is a Rule change and the report must state
+   it** (the rule: every route has `requirePrivilege`; what was done instead: a `public: true` module guarding its
+   routes with `requireAuth`, as `auth` does; why: the owner's decision that photos are "served only to signed-in users"
+   and a Developer holds no screen privilege for them; owner approved: yes, 10/12/2026), and the commit carries a
+   `Rule change:` line.
+6. **No crop tool in the browser** (the server crops to the centre square) and **no upload rate limit**: not asked for;
+   the owner may add them later as a stated change.
 7. **Display sizes**: the existing `avatar` sizes stay (`xs` 32 px to `2xl` 80 px).
 
 ### Check
@@ -138,7 +141,7 @@ existing walkthrough still passes. Look at every page at 1440 and 390 px, light 
 `docs/reports/WP1.md`, then tell the owner. Say how WP6 calls re-authentication, and how a later package puts a person
 in a response (`personDto`) and on a screen (`avatar`). Include "Rule changes" (the `profile` module's self-guarded
 routes, and anything else) and "Not in the demo" (My Photo, the Photo row in Manage Users, the 10-row pages, the
-avatar with a photo), and the open questions above.
+avatar with a photo); the `profile` module's self-guarded routes (item 5 below) are the Rule change to report.
 
 ---
 
@@ -167,8 +170,12 @@ avatar with a photo), and the open questions above.
 4. **Settings**: the Settings page (from CIRERMS) shows every group; WP1's and later packages' settings appear there
    from their seeds, `system.time_zone` included (the printouts' footer reads it).
 5. **Nightly backup**: `scripts/cron/backup.js` runs `mysqldump`, compresses the dump and encrypts it with
-   `BACKUP_KEY` (AES-256-GCM, not the vault key) into `storage/backups/`, keeping 14 days; it e-mails the
-   administrators if it fails. `docs/runbooks/database-recovery.md`: how to restore a backup. Where the copy off the
+   `BACKUP_KEY` (AES-256-GCM, not the vault key) into `storage/backups/`, keeping 14 days. **The backup also holds
+   `storage/photos/` (profile photos, WP1) and `storage/logos/` (project logos, WP3)** (owner, 10/12/2026): the same
+   encrypted archive carries the dump and those two folders, and a restore puts them back with the database. **Never in
+   it: the vault key, `.env` and any key file** (and not `storage/backups/` itself, `mail/` or `imports/`). The script
+   skips a folder that does not exist yet; it e-mails the
+   administrators if it fails. `docs/runbooks/database-recovery.md`: how to restore a backup, photos and logos included. Where the copy off the
    server goes is an open question: the runbook says how to copy it by hand until the owner decides.
 6. **Page size 10** (owner, 10/12/2026): **change the page size to 10** in `src/modules/tables/tables.service.js`
    (`PAGE_SIZE = 25` in the S0 skeleton) and the comments that say 25 (`tables.routes.js`, `static-table.js`). Each Static
@@ -179,7 +186,7 @@ avatar with a photo), and the open questions above.
 ### Check
 `tests/e2e/static-tables-walkthrough.js` (within 5 minutes): a table pages at 10 rows; add, edit, deactivate, the in-use refusal, the
 `is_system` refusals, a colour picked from tokens; and a backup made and restored into an empty database on the test
-machine. Every existing walkthrough still passes. Look at every page at 1440 and 390 px, light and dark.
+machine, with a test photo and logo file restored beside it (and no `.env` or key in the archive). Every existing walkthrough still passes. Look at every page at 1440 and 390 px, light and dark.
 
 ### Report
 `docs/reports/WP2.md`, then tell the owner.

@@ -101,9 +101,8 @@ reads the size from the API's `meta` (falling back to `pager.js`'s constant).
   module still has its own constant until the packages named above change them (I did not create a shared server file:
   WP1 and WP2 run at the same time and would collide on it).
 
-- **Project logos:** no SVG (no sanitiser stated; open question); who may change a logo = whoever may edit the project;
-  stored as WP1's photos (256 px JPEG); not on printouts (frozen). Reading a logo needs the `projects.list` view privilege,
-  so no rule is bent.
+- **Project logos:** reading a logo needs the `projects.list` view privilege, so no rule is bent there (the owner's
+  decisions on SVG, who may change one, the format and the printouts are in the table below).
 
 ## Checks
 
@@ -145,12 +144,21 @@ packages that build them: profile photos (WP1), project logos (WP3) and 10 rows 
 - WP1: build the photos and the avatar component first; every later package depends on `personDto` and `avatar`.
 - WP1 and WP2: change the page size to 10 (owner, 10/12/2026) in the places in the table above.
 
-## Open questions for the owner
+## Owner decisions of 10/12/2026 on the earlier open questions ("apply your suggestions")
 
-1. **Photos (WP1):** confirm the image library approach (no native module; WebP may need WebAssembly), the stored size and
-   format (256 px, JPEG), `storage/photos/` (not in a database backup), and the public self-guarded `profile` module.
-2. **Guide search:** keep its cap at 25 results, or 10?
-3. **Boards:** should a board's columns page at 10 too, or stay as the demo shows?
-4. **Project logos (WP3):** SVG (no safe sanitiser stated, so refused), who may change a logo, and whether the logo should
-   appear on the printouts (frozen, so not added).
+Each is written into `CONVENTIONS.md` (*Decisions*, and the matching section) and into the brief that builds it.
 
+| Decision | Where |
+|---|---|
+| **Photos:** `jimp` (pure JavaScript with a WebAssembly WebP codec, no native module; proven on the host before use); stored as a 256 px JPEG in `storage/photos/`; the public, self-guarded `profile` module, **stated as a Rule change** in WP1's commit and report | `CONVENTIONS.md` (*Libraries*, *Profile photos*); `wave-1-foundation.md` WP1, "Owner decisions for WP1" |
+| **Guide search:** at most 10 results | `CONVENTIONS.md` (page-size row); `wave-6-guide-and-handbook.md` G1 |
+| **Task board columns are not paged** (each column shows all its tasks): the one stated exception to 10 a page; task lists and the backlog stay at 10 | `CONVENTIONS.md` (*Decisions*, *Changes from the plan*, *Frontend*), `CLAUDE.md`, `docs/waves/README.md`, `docs/design/README.md`; `wave-4-...md` header, WP8 item 3, WP9 item 6 |
+| **Project logos:** no SVG; only the lead and administrators change one (`projects.list` edit plus the service rule, a member gets 403); stored as a 256 px PNG or WebP keeping transparency; no logo on the printouts for now (frozen; added later only as a stated change the owner asks for) | `CONVENTIONS.md` (*Decisions*, *Project logos*); `wave-2-projects-and-hosting.md` WP3, "Owner decisions for WP3" and item 10; `docs/design/README.md` |
+| **Backups:** `storage/photos/` and `storage/logos/` are in the backups and restored with the database; the vault key and `.env` stay out | `CONVENTIONS.md` (*Hosting*, *Profile photos*, *Project logos*); `wave-1-foundation.md` WP2 (build and check); `wave-3-vault.md` WP7 (the restore drill checks that a restored photo and logo display) |
+
+The report's own "Decisions" above that proposed these (the open image library, grey flattening for logos, member editing,
+the guide cap, boards) are now settled by the owner.
+
+## Open questions
+
+**Open questions: none.**

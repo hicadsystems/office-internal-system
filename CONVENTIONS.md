@@ -11,7 +11,7 @@ file wins; the differences are listed under *Changes from the plan*.
 | Topic | Decision |
 |---|---|
 | Stack | HTML / Tailwind CSS v3 / vanilla JS ES modules (SPA) + Node.js 20 (CommonJS) / Express 5 (CIRERMS is on Express 4: port what is copied, see *Express 5*) |
-| Libraries | CIRERMS's: `mysql2` (parameterised SQL, no ORM), `bcryptjs` + `jsonwebtoken` (auth), `helmet`, `exceljs` (exports and imports), `nodemailer`, `handlebars` + `puppeteer-core` + `@sparticuz/chromium` (printouts), `pdfjs-dist` (the PDF preview on phones), `dotenv`; for development `tailwindcss`, `lucide-static`, `marked` and `docx` (the guide and handbook books). Added here: `otplib` (2FA codes), `qrcode` (the 2FA enrolment picture) and `express-rate-limit` (sign-in and reveal limits). No native modules (they rarely build on shared hosting): AES-256-GCM is Node's own `crypto`, and Chromium is a prebuilt browser, which S0 checks runs on the host |
+| Libraries | CIRERMS's: `mysql2` (parameterised SQL, no ORM), `bcryptjs` + `jsonwebtoken` (auth), `helmet`, `exceljs` (exports and imports), `nodemailer`, `handlebars` + `puppeteer-core` + `@sparticuz/chromium` (printouts), `pdfjs-dist` (the PDF preview on phones), `dotenv`; for development `tailwindcss`, `lucide-static`, `marked` and `docx` (the guide and handbook books). Added here: `otplib` (2FA codes), `qrcode` (the 2FA enrolment picture) and `express-rate-limit` (sign-in and reveal limits) and `jimp` (profile photos and project logos: pure JavaScript with a WebAssembly WebP codec, owner, 10/12/2026). No native modules (they rarely build on shared hosting): AES-256-GCM is Node's own `crypto`, and Chromium is a prebuilt browser, which S0 checks runs on the host |
 | Starting point | The non-domain core of CIRERMS, copied in package S0: config, database layer and migrator, middleware, shared helpers, the module loader, auth, access, audit, users, Static Tables, lookups, settings, the shell, the component kit and the test harness. Later packages copy CIRERMS's printouts (P1), Forgot Password (WP1), installable app (X1), user guide (G1) and handbook (K1). Nothing navy-specific comes across |
 | Frontend | `public/`, with the pre-compiled `public/css/output.css` so no build step is needed to run |
 | Backend | `src/`: everything server-side lives here; nothing at the project root except entry and config files |
@@ -30,9 +30,9 @@ file wins; the differences are listed under *Changes from the plan*.
 | The demo is frozen | **The demo build is finished (owner, 10/12/2026).** The design phase is closed: `docs/design/demo.html`, the printout designs (`docs/design/printouts/`) and `docs/design/tokens.css` are the approved standard (D1 to D5, the design standard and the design touches are done). Nobody changes them unless the owner asks, and any change is stated as under *Strict rules* below |
 | Strict rules | **Every rule in `CLAUDE.md`, this file, `docs/waves/README.md` and the package briefs is binding (owner, 10/12/2026).** A package that changes a rule, bends one or departs from one **must say so**: a commit line starting `Rule change:` on the commit that does it, and a "Rule changes" section in its report (the rule, what was done instead, why, whether the owner approved it). A report with none says "Rule changes: none". No silent deviation: work that departs from a rule without saying so is not accepted for merge. The reviewer checks for it (`docs/waves/README.md`, section 5) |
 | Built but not in the demo | The demo is the standard, but some agreed features are not in it (the owner's photos replacing avatars, and 10 rows a page, for two). A package that builds something the demo does not show, or builds it differently, says so in its report's "Not in the demo" section: each item, and why it was done anyway (the decision, rule or brief it comes from). A report with none says "Not in the demo: none" |
-| Profile photos | **Photos replace avatars everywhere (owner, 10/12/2026).** A user can upload a real profile photo; once they have one it is drawn instead of their initials everywhere a person is shown (see *Frontend*). Built in WP1 (accounts), which owns users |
-| Project logos | **A project's logo is its avatar everywhere (owner, 10/12/2026).** New Project and Edit Project take an optional logo; once a project has one it replaces the project's initials or icon avatar everywhere a project is shown (see *Frontend*, *Project logos*). Built in WP3 (projects) |
-| Page size | **10 rows a page everywhere (owner, 10/12/2026)**, on the server and in the browser; exports are not paged (see *API*) |
+| Profile photos | **Photos replace avatars everywhere (owner, 10/12/2026).** A user can upload a real profile photo; once they have one it is drawn instead of their initials everywhere a person is shown (see *Frontend*). Built in WP1 (accounts), which owns users. **Settled by the owner, 10/12/2026:** image library `jimp` (no native module); stored as a 256 px JPEG in `storage/photos/`; read through the public, self-guarded `profile` module, which WP1 states as a Rule change in its report; backed up with the database |
+| Project logos | **A project's logo is its avatar everywhere (owner, 10/12/2026).** New Project and Edit Project take an optional logo; once a project has one it replaces the project's initials or icon avatar everywhere a project is shown (see *Frontend*, *Project logos*). Built in WP3 (projects). **Settled by the owner, 10/12/2026:** JPEG, PNG or WebP only (no SVG); only the project's lead and administrators may change it; stored as a 256 px PNG or WebP keeping transparency (never flattened); no logo on the printouts for now (frozen; added later only as a stated change the owner asks for); `storage/logos/` backed up with the database |
+| Page size | **10 rows a page everywhere (owner, 10/12/2026)**, on the server and in the browser; exports are not paged (see *API*). **One stated exception (owner, 10/12/2026): the task board's columns are not paged**: a board is seen whole, each column shows all its tasks. The task lists and the backlog stay paged at 10. The guide's search shows at most 10 results |
 | Current focus | The demo is frozen. Wave 0's design packages are done; the build packages (S0's merge, then wave 1) come next |
 
 ### Changes from the plan
@@ -57,7 +57,7 @@ The plan (Revision 2) was written before CIRERMS was named the standard. These p
 | The printouts were slate | The printouts follow the CIRERMS house style in teal (brand `#18756d`, dark teal `#0f333d`, accent `#5fd0c6`, ink `#0b1824`); the app stays slate | The owner's decision, 10/12/2026 |
 | The demo could still be changed by a design package | The demo, the printout designs and `tokens.css` are frozen: nobody changes them unless the owner asks | The owner's decision, 10/12/2026 |
 | A rule could be bent if the report mentioned it somewhere | A rule is changed or bent only openly: a `Rule change:` commit line and a "Rule changes" section in the report; no silent deviation | The owner's decision, 10/12/2026 |
-| Lists page at 25 (the S0 skeleton's code and the demo draw 25) | Every paged list shows **10** rows a page by default, on the server and in the browser; exports are not paged. The skeleton's code and the demo still use 25 until the next package that touches them changes the code (the demo stays as drawn: it is frozen) | The owner's decision, 10/12/2026 |
+| Lists page at 25 (the S0 skeleton's code and the demo draw 25) | Every paged list shows **10** rows a page by default, on the server and in the browser; exports are not paged, and a task board's columns are the one stated exception (a board is seen whole). The skeleton's code and the demo still use 25 until the next package that touches them changes the code (the demo stays as drawn: it is frozen) | The owner's decision, 10/12/2026 |
 | A project was drawn with its initials or icon only | A project's uploaded logo is its avatar everywhere, with the current avatar as the fallback (WP3 builds it) | The owner's decision, 10/12/2026 |
 | The avatar showed initials only | The avatar shows the person's uploaded photo when they have one and their initials when not, everywhere (WP1 builds it) | The owner's decision, 10/12/2026 |
 
@@ -305,7 +305,7 @@ CIRERMS's frontend rules apply in full (`CONVENTIONS.md` of CIRERMS, *Frontend*)
   screen, the dashboard, Works Done, environments and deployments, the audit trail, and any other place a project is
   shown. No screen draws a project's initials or `<img>` by hand. See *Project logos*.
 - **Wide tables never scroll sideways**: about four key columns, a row opens the full record in a dialog, a "View
-  Details" tooltip on desktop, cards on a phone. **10 rows a page**, paged by the server (owner, 10/12/2026). A list of short, money-like rows
+  Details" tooltip on desktop, cards on a phone. **10 rows a page**, paged by the server (owner, 10/12/2026); the one exception is a task board's columns, which show every task. A list of short, money-like rows
   (Invoices, Rates and Billing Details) is **table-only**: no `card` renderer, the table at every width, a column
   marked `phone: false` hides below 760 px, and a row still opens the record's dialog (owner, 09/12/2026). Figures that
   open a page are one **summary strip** (one surface, side by side on a desktop, label-and-value rows on a phone), never
@@ -420,9 +420,11 @@ an account.
   for any user (`admin.users`, `edit`). Without a photo the initials stay.
 - **What is accepted**: JPEG, PNG or WebP (read from the file's own bytes, never its name or its stated type), **at most
   2 MB**. Anything else is refused with a clear error; a file that will not decode is refused.
-- **What is kept**: the server crops it to a square, resizes it and writes a new image, so the **EXIF and every other
-  metadata are stripped** and the original is never stored. Pixel dimensions are capped before decoding.
-- **Where**: outside the web root, in `storage/photos/` (gitignored, never under `public/`), as a random file name; the
+- **What is kept** (owner, 10/12/2026): the server (`jimp`, no native module) crops it to the centre square, resizes it to
+  **256 px** and writes a new **JPEG**, so the **EXIF and every other metadata are stripped** and the original is never
+  stored. Pixel dimensions are capped before decoding.
+- **Where**: outside the web root, in `storage/photos/` (gitignored, never under `public/`; **included in the backups and
+  restored with the database**), as a random file name; the
   `users` row holds the file name and a version stamp. **Served only to signed-in users**, by an API route, never as a
   static file (`GET /api/profile/photo/:userId`, `Cache-Control: private`, `X-Content-Type-Options: nosniff`, the
   version in the URL so a new photo shows at once). The installable app's service worker never caches it (it caches
@@ -430,22 +432,26 @@ an account.
 - **Audited**: setting, replacing and removing a photo are `audit.record` rows (who, whose, the action; never the image).
 - **The shared avatar component** (`js/ui/avatar.js`) takes a person (`{ fullName, photoUrl }`) and draws the photo, or the
   initials without one or when the image fails to load. Every later package uses it (`docs/design/components.md`).
-- Choices the plan did not answer are WP1's open questions (`docs/waves/wave-1-foundation.md`).
+- **The route is a Rule change**: the `profile` module is `public: true` and guards its own routes with `requireAuth` (as
+  `auth` does), because reading a photo needs no screen privilege; WP1 states it with a `Rule change:` commit line and in
+  its report (owner approved, 10/12/2026). The other choices are in `docs/waves/wave-1-foundation.md`.
 
 ### Project logos
 
 Built in WP3 (projects), which owns projects (owner, 10/12/2026). The same care as a photo.
 
 - **Where it is set**: an optional logo on New Project and Edit Project (a dialog, a sheet on a phone); replace and remove
-  too. Anyone who may edit the project (an administrator, its lead or a member, decided in the service) may change it.
-- **What is accepted**: JPEG, PNG or WebP, **at most 2 MB**, type read from the bytes. **No SVG** (a safe sanitiser has not
-  been stated; it is an open question for the owner). Cropped to a square, resized and written as a new image, so
-  metadata is stripped; the original is never kept.
-- **Where**: `storage/logos/` outside the web root, random file name; `projects` holds `logo_file` and `logo_updated_at`.
-  **Served only to signed-in users** by `GET /api/projects/:id/logo` (the `projects.list` view privilege),
-  `Cache-Control: private`, `nosniff`, the version in the URL; never cached by the service worker.
+  too. **Only an administrator or the project's lead** may change it, not ordinary members (the service decides).
+- **What is accepted**: JPEG, PNG or WebP, **at most 2 MB**, type read from the bytes. **SVG is refused.** Cropped to a
+  square, resized to **256 px** and written as a new **PNG or WebP that keeps transparency** (never flattened onto a
+  background; user photos stay JPEG); metadata is stripped and the original is never kept.
+- **Where**: `storage/logos/` outside the web root (**included in the backups and restored with the database**), random
+  file name; `projects` holds `logo_file` and `logo_updated_at`. **Served only to signed-in users** by
+  `GET /api/projects/:id/logo` (the `projects.list` view privilege), `Cache-Control: private`, `nosniff`, the version in
+  the URL; never cached by the service worker.
 - **Audited**: `LOGO_SET` and `LOGO_REMOVE` (never the image); the project's Activity tab says "changed the logo".
-- **Printouts**: the logo is **not** on them (the printout designs are frozen); an open question for the owner.
+- **Printouts**: **no logo for now** (the printout designs are frozen); it may be added later only as a stated change the
+  owner asks for.
 
 ### The vault
 
@@ -566,8 +572,9 @@ CIRERMS's printouts, unchanged in how they work (CIRERMS `CONVENTIONS.md`, *Fron
   in-process timers are relied on**. Work that runs on a schedule is a cron job: `scripts/cron/daily.js` runs every
   job registered in `src/shared/jobs` (each in its own transaction, actor `SYSTEM`; a `job_runs` row per job and day,
   so a second run the same day sends nothing twice), and `scripts/cron/backup.js` runs nightly.
-- **Backups**: a nightly `mysqldump`, compressed and encrypted with `BACKUP_KEY` (not the vault key), kept in
-  `storage/backups/` for 14 days and copied off the server. The vault key is never stored with a backup; its offline
+- **Backups**: a nightly `mysqldump`, compressed and encrypted with `BACKUP_KEY` (not the vault key), **together with
+  `storage/photos/` and `storage/logos/`** (owner, 10/12/2026: restored with the database), kept in `storage/backups/` for
+  14 days and copied off the server. The vault key is never stored with a backup; its offline
   copies are held by two administrators.
 - **Access gate**: an IP allowlist (cPanel IP Blocker or `.htaccess`) or Cloudflare Access in front of the app if the
   host allows it (S0 finds out). Whatever the answer: 2FA, rate limits, lockout and a strict CSP.
@@ -597,10 +604,4 @@ CIRERMS's printouts, unchanged in how they work (CIRERMS `CONVENTIONS.md`, *Fron
 - The real billing values: the currency (placeholder `NGN`), VAT (placeholder 0 until the owner sets it), the invoice
   prefix (placeholder `INV`), the default hourly rate (empty), and the company's details and payment details printed
   on invoices.
-- Where backups are copied off the server (and `storage/photos/`, which a database backup does not hold; a lost photo
-  falls back to the initials).
-- WP3's project-logo choices (no SVG unless a safe sanitiser is stated, who may change a logo, the logo not on printouts):
-  listed in `docs/waves/wave-2-projects-and-hosting.md` for the owner to confirm.
-- WP1's profile-photo choices (image library without a native module, stored size and format, route and privilege, limits):
-  listed in `docs/waves/wave-1-foundation.md` for the owner to confirm.
-- The guide's search shows up to 25 results (G1): a cap, not a page; the owner confirms whether it becomes 10.
+- Where backups are copied off the server.

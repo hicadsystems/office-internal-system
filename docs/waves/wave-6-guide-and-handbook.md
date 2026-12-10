@@ -36,7 +36,7 @@ Common to all three:
 ### Build (copied from CIRERMS, adapted)
 1. **The guide module** (`src/modules/guide/`): reads the chapters in `docs/manual/`, cuts each to the signed-in
    person's privileges (a step they may not take is left out, a link to a screen they may not open made plain, an
-   empty chapter left out), searches them (2 characters, 25 results: a cap, not a page; the owner confirms whether it becomes 10), and makes the PDF book
+   empty chapter left out), searches them (2 characters, **at most 10 results**: owner, 10/12/2026), and makes the PDF book
    (`renderPdf('user-guide-book')`) from the same cut. Public to the loader, every route behind `requireAuth`.
 2. **The pages**: `#guide` and `#guide/:section`; the Ctrl+H panel beside any page on a desktop; the Back to Guide
    chip; a picture that follows the reader's device and theme.
