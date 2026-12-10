@@ -25,7 +25,7 @@ file wins; the differences are listed under *Changes from the plan*.
 | Vault | Built in-house with the full feature set from the start, so a move to a VPS needs no vault rework (see *The vault*) |
 | Tasks | Built in-house (owner, 03/12/2026), not adopted from Jira, Linear or Plane |
 | Sprints, time, billing | Built in-house (owner, 03/12/2026): sprints and the backlog (WP9), time tracking (WP10), and rates, invoices and payments (WP11), designed by D4 (see *Sprints, time and billing*) |
-| Beyond the plan, in scope | CI on every push, and a deploy the owner starts (C1); printouts as PDFs with the in-app preview (D3, P1); Forgot Password (WP1); the installable app (X1); the user guide in the app and as a PDF book (G1, G2); the technical handbook as one Word file and one PDF (K1); sprints, time tracking and billing (D4, WP9 to WP11). All built the CIRERMS way |
+| Beyond the plan, in scope | CI on every push (C1; deploys stay by hand, owner 10/12/2026); printouts as PDFs with the in-app preview (D3, P1); Forgot Password (WP1); the installable app (X1); the user guide in the app and as a PDF book (G1, G2); the technical handbook as one Word file and one PDF (K1); sprints, time tracking and billing (D4, WP9 to WP11). All built the CIRERMS way |
 | Name | **Office Internal System**, short name **OIS** (owner, 03/12/2026): `ois` in the package, the database and the request header. The repository is `hicadsystems/office-internal-system` |
 | The demo is frozen | **The demo build is finished (owner, 10/12/2026).** The design phase is closed: `docs/design/demo.html`, the printout designs (`docs/design/printouts/`) and `docs/design/tokens.css` are the approved standard (D1 to D5, the design standard and the design touches are done). Nobody changes them unless the owner asks, and any change is stated as under *Strict rules* below |
 | Strict rules | **Every rule in `CLAUDE.md`, this file, `docs/waves/README.md` and the package briefs is binding (owner, 10/12/2026).** A package that changes a rule, bends one or departs from one **must say so**: a commit line starting `Rule change:` on the commit that does it, and a "Rule changes" section in its report (the rule, what was done instead, why, whether the owner approved it). A report with none says "Rule changes: none". No silent deviation: work that departs from a rule without saying so is not accepted for merge. The reviewer checks for it (`docs/waves/README.md`, section 5) |
@@ -65,7 +65,7 @@ The plan (Revision 2) was written before CIRERMS was named the standard. These p
 
 ```
 office-internal-system/
-├─ .github/workflows/           # ci.yml (rule checks and walkthroughs on every push), deploy.yml (a deploy the owner starts)
+├─ .github/workflows/           # ci.yml (rule checks and walkthroughs on every push); no deploy workflow
 ├─ src/
 │  ├─ server.js                 # boot + listen
 │  ├─ app.js                    # express: helmet, CSP, the CSRF header check, /api, static public/, SPA fallback
@@ -281,8 +281,8 @@ The CIRERMS migrator, unchanged but for the demo JS seeds below (WP1): `-- UP` /
   credentials, so no demo account with a known password or 2FA secret may ever exist in production. The first
   production administrator is made with `npm run admin:create`.
 - `npm run migrate:fresh` refuses to run when `NODE_ENV=production`, as in CIRERMS.
-- On the host, migrations run from the cPanel terminal (`npm run migrate:up`) or through the deploy workflow;
-  `docs/runbooks/hosting.md` says which.
+- Migrations on the host's database run from a developer's machine (`npm run migrate:up` with a `.env` pointing at
+  it; owner, 10/12/2026: deploys are by hand), or from the cPanel terminal; `docs/runbooks/deployment.md` says how.
 
 | Command | Does |
 |---|---|
@@ -611,17 +611,24 @@ CIRERMS's printouts, unchanged in how they work (CIRERMS `CONVENTIONS.md`, *Fron
 
 ## CI and deployment
 
-- **`.github/workflows/ci.yml` runs on every push to every branch** (C1): `npm ci`; the rule checks in
-  `scripts/checks/` (no white, hex or palette colour in `public/` outside `input.css` and the manifest;
-  `choices.js` unchanged; no `.env`, key file or backup in the tree; no Co-Authored-By or session lines in the
-  branch's commit messages; no forbidden tool names, read from the repository variable `FORBIDDEN_WORDS` that the
-  owner sets, so the names are never written in the code; a secret scan of the diff); then MySQL as a service, a
-  fresh database and every walkthrough, each as its own job, each failing over 5 minutes.
+- **`.github/workflows/ci.yml` runs on every push to every branch** (C1), in three jobs:
+  1. **Rule checks** (`npm run checks`, `scripts/checks/run-all.js`; plain Node and git, no `npm ci`, seconds):
+     `colours.js` (no white, hex, literal `rgb()` or Tailwind palette colour in `public/`, outside `input.css`, the
+     built `output.css`, the manifest and `choices.js`; a colour through a token, `rgb(var(--x))`, is allowed),
+     `choices.js` (identical to `master`'s), `files.js` (no `.env`, key file, backup, dump or written personal data
+     in the tree), `commits.js` (no Co-Authored-By, session line or link, or forbidden tool name in the branch's
+     commit messages; the names come only from the repository variable `FORBIDDEN_WORDS` that the owner sets, so they
+     are never written in the code; CI fails while it is empty), `secrets.js` (a scan of the lines the branch adds;
+     it never prints a value) and `design.js`. Each runs on its own and on a laptop too.
+  2. **Walkthroughs**, once every rule check passes: every `tests/e2e/*-walkthrough.js` as its own job, all at once,
+     each on a fresh MySQL 8 (a service) with the demo seeds and a vault key made in the job, each failing over
+     5 minutes. A push that changes only Markdown files after an earlier push skips them.
+  3. **Layout check** (`demo:build`, `layout:check`), only when a push changes `docs/design/` or the layout rules.
+  `node_modules` and Playwright's Chromium are cached, and a newer push to a branch cancels its run still going. The
+  run's summary page says which check or walkthrough failed and why; a failed walkthrough keeps its logs 7 days.
 - A red run is reported by the administrator's check; CI never merges, and nobody opens pull requests for it.
-- **`.github/workflows/deploy.yml` runs only when the owner starts it**, from `master`, behind a GitHub environment
-  the owner approves: it deploys to the cPanel account by the method `docs/runbooks/hosting.md` names (SSH or
-  cPanel's Git deployment), runs `npm run migrate:up`, restarts the app and runs `npm run check:host`. Its
-  credentials are GitHub environment secrets, never in the repository.
+- **No deploy workflow** (owner, 10/12/2026): the developers deploy by hand (`docs/runbooks/deployment.md`). CI
+  holds no host credential.
 
 ## The user guide and the handbook
 

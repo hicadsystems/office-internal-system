@@ -33,7 +33,7 @@ shared cPanel for now, ready to move to a VPS.
 | Installable app | Installs on a phone or desktop; an offline page and an update banner | X1 |
 | User guide | In the app (Ctrl+H, `#guide`), cut to each person's privileges, searchable, and as a PDF book | G1, G2 |
 | Handbook | Developer documents and runbooks, built into one Word file and one PDF | K1 |
-| CI and deployment | Rule checks and every walkthrough on every push; a deploy to the host that the owner starts | C1 |
+| CI | Rule checks and every walkthrough on every push; deploys are done by hand (no deploy workflow) | C1 |
 
 Two roles are seeded: **Administrator** (everything) and **Developer** (every project and task; edits their own work
 and the projects they belong to; logs their own time; reaches secrets through project membership). A project's
@@ -58,7 +58,7 @@ and recoloured. A row in use is never deleted: it is made inactive.
 | Mail and jobs | `nodemailer` through the cPanel mailbox; daily and nightly cron scripts (`scripts/cron/`), no in-process timers |
 | Imports and exports | `exceljs` |
 | Installable app | A web app manifest and a service worker that caches only the app's own static files |
-| CI | GitHub Actions: rule checks and every Playwright walkthrough on every push; a deploy the owner starts |
+| CI | GitHub Actions: rule checks and every Playwright walkthrough on every push. No deploy workflow: deploys are by hand |
 | Hosting | A cPanel Node.js app (Passenger) now; a VPS later. Docker for local development |
 
 ## 3. Documentation
@@ -139,6 +139,7 @@ invoices) are **settings** in the database, changed on the Settings page, not va
 | `npm run icons:build` / `npm run icons:pwa` | Rebuild the icon sprite; rebuild the installable app's icons from the logo |
 | `npm run demo:build` | Rebuild the design demo (`docs/design/demo.html`) |
 | `npm run design:check` | Fail if `public/css/input.css` defines a colour or does not import `docs/design/tokens.css`, or if the mark differs from the design's |
+| `npm run checks` | The CI rule checks on this machine: colours, `choices.js`, forbidden files, commit messages, secrets, design (`FORBIDDEN_WORDS="..." npm run checks` checks the names too) |
 | `npm run layout:check` | Open every demo page and dialog at 360, 390, 820 and 1440 px; fail on a broken word, text in a sliver, anything cut off or a sideways scroll (needs Playwright and a built demo) |
 | `npm run printouts:render` | Render D3's sample printouts to `docs/design/printouts/pdf/` |
 | `npm run guide:shots [-- --stale]` / `npm run guide:check` | Retake the user guide's pictures; check the chapters against the screens |
@@ -149,9 +150,9 @@ invoices) are **settings** in the database, changed on the Settings page, not va
 The app runs as a cPanel Node.js app. In short (S0 writes the full runbook, `docs/runbooks/deployment.md`, and what
 this host allows, `docs/runbooks/hosting.md`):
 
-1. The owner starts the **Deploy** workflow from `master` (C1): it puts the code on the host, runs
-   `npm ci --omit=dev` and `npm run migrate:up`, restarts the app and runs `npm run check:host`. By hand, the runbook
-   gives the same steps from the cPanel terminal.
+1. The developers deploy by hand (owner, 10/12/2026: there is no deploy workflow): the runbook gives the steps.
+   Commands that work on the database, such as `npm run migrate:up`, run from a developer's machine against the
+   host's database; the app is restarted with the Restart button on its cPanel page.
 2. On a new install, `npm run admin:create`; the administrator signs in, changes the password and enrols in 2FA.
 3. Cron jobs: `npm run cron:daily` once a day, `npm run cron:backup` once a night. Backups are copied off the server
    by hand until the owner decides where they go (`docs/runbooks/database-recovery.md`, which also says how to restore).
@@ -185,5 +186,6 @@ that file: add one to an authenticator app by hand to sign in, or let a walkthro
 Playwright walkthroughs, one per module, in `tests/e2e/` (`<module>-walkthrough.js`). Each runs on a fresh database
 (`npm run migrate:fresh` first), checks the rules, privileges and audit rows through the API, every action through
 the screens and every printout in the preview, on desktop and phone, light and dark, and finishes in 5 minutes at
-most. CI runs every walkthrough and the rule checks on every push (`.github/workflows/ci.yml`). See
-`docs/waves/README.md`, section 3.
+most. CI runs the rule checks and then every walkthrough on every push (`.github/workflows/ci.yml`); the run's
+summary page says which check or walkthrough failed and why. Run `npm run checks` before pushing. See
+`docs/waves/README.md`, section 3, and `CONVENTIONS.md`, *CI and deployment*.

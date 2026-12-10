@@ -17,11 +17,11 @@ with the date and how it was found, and removes this note.
 | Can it sit behind Cloudflare Access? | _not yet checked_ | whether the domain's DNS can move to Cloudflare |
 | How does Passenger restart the app? | _not yet checked_ | the Node.js app page's Restart button; or `touch tmp/restart.txt` in the app folder |
 | Does Chromium run within the host's memory and process limits? | _not yet checked_ | `npm run check:host` on the host, with `PDF_CHROMIUM_PATH` empty and `PDF_TEMP_DIR` inside the app. **If it fails, stop and tell the owner: P1 depends on it** |
-| SSH or cPanel's Git deployment (for C1's deploy workflow)? | _not yet checked_ | cPanel > SSH Access; cPanel > Git Version Control |
+| SSH or cPanel's Git deployment (for a deploy workflow)? | Not needed: there is no deploy workflow; the developers deploy by hand (owner, 10/12/2026) | cPanel > SSH Access; cPanel > Git Version Control |
 
 ## What `npm run check:host` checks
 
-Run it on the host after every deployment (the deploy workflow does, from C1). It prints no secret.
+Run it on the host after every deployment (by hand: there is no deploy workflow). It prints no secret.
 
 | Check | Passes when |
 |---|---|

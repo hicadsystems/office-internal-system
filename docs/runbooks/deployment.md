@@ -1,7 +1,10 @@
 # Deploying and rolling back
 
-How the app goes onto the shared cPanel account, by hand. From C1 on, the owner's **Deploy** workflow does the same
-steps (`CONVENTIONS.md`, *CI and deployment*). `hosting.md` records what this host allows; where an answer there
+How the app goes onto the shared cPanel account, by hand. There is no deploy workflow (owner, 10/12/2026): the
+developers deploy with these steps. Commands that work on the database (`npm run migrate:up`, `migrate:down`, `seed`,
+`admin:create`) may run from a developer's machine with a `.env` pointing at the host's database (cPanel > Remote
+MySQL must allow that machine's address), and the app restarts with the Restart button on its cPanel page
+(`CONVENTIONS.md`, *CI and deployment*). `hosting.md` records what this host allows; where an answer there
 changes a step here, follow `hosting.md`.
 
 Never put a real credential in the repository, a chat or a report. The values below live only in cPanel's app
