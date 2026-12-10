@@ -80,7 +80,7 @@ mirror the tokens) are the only literal colours outside `tokens.css`.
 
   A module another package designs shows a **Soon** pill (Tasks and Vault: D2). A role sees only the modules it may
   open; a Developer has no Administration group. The account at the foot opens the account menu. The rail folds to
-  icons (the button left of search).
+  icons (the button left of search); see *The menu folds by itself* below.
 - **Top bar**: fold, then **search** (Ctrl K) across screens and records (projects, clients, repos, URLs, domains,
   server IPs; WP5 makes the record search real), then light and dark.
 - **Phone** (760 px and below): a header with the mark or a back arrow, the page title, search and the account. The
@@ -416,7 +416,9 @@ Nothing existing changed.
 
 D5 measured the demo against the plan and the wave briefs and added what was missing. It adds files (`demo/00d`,
 `25` to `27`, `35`, `55`, `86`, `88`) and edits the other demo files only where a list gains a button or a link; it does
-not touch the files the palette and billing branch changes (`tokens.css`, `demo/01-kit.js`, `demo/85-billing.js`).
+not touch the files the palette and billing branch changed (`tokens.css`, `demo/01-kit.js`, `demo/85-billing.js`); the
+follow-up of 10/12/2026 (`docs/reports/D5.md`) adds the two billing Export buttons to `85-billing.js` after that branch
+merged.
 
 ### Imports (WP5)
 
@@ -476,15 +478,35 @@ may open what it counts, so a **Developer's dashboard has no administrators' sur
 | Billable, Not Invoiced | Team Time, billable and not on an invoice |
 | Outstanding, Overdue Invoices | Invoices, outstanding or overdue |
 
+### The menu folds by itself (owner, 10/12/2026)
+
+The 240 px menu left about 580 px at 820 px, which squeezed some 60 layouts. So **below 1000 px** the menu folds on its
+own to the icon rail (66 px; the name shows as a tooltip), and the page keeps the rest. The phone layout (760 px and
+below) is unchanged: it has no rail, only the bottom bar and the More sheet.
+
+| Screen | The menu |
+|---|---|
+| 1000 px and wider | Open (240 px). The button left of search folds it to icons and unfolds it again; **the choice is remembered** in the browser |
+| 761 to 999 px | An icon rail, whatever was chosen wider. The same button **opens the full menu over the page**: the rail keeps its 66 px in the row, so the page neither moves nor squeezes. A choice of page, **Esc**, a click on the page behind or the button again closes it. This opening is **not remembered**: the next visit starts folded |
+| 760 px and below | The phone's header, bottom bar and More sheet |
+
+Why 1000 px: the open menu leaves the page 760 px there, the width at which the phone layout takes over, so no desktop
+layout is ever asked to work in less than the phone's own limit; 1024 px (an iPad on its side, a small laptop) keeps the
+open menu, and 820 px (an iPad upright) gets the folded one. Auto-fold never fights the person: it is only the starting
+state below 1000 px, and their own toggle always works. Resizing across 1000 px redraws the menu in the state that width
+calls for and closes an opened one. The demo's own bar (the tag, Phone Preview's label) shortens below 1100 px so the
+search keeps its room. `npm run layout:check` runs 820 and 1024 px and checks the fold, the opening over the page and Esc.
+
 ### Exports (WP12)
 
 An **Export** button on every list the brief names: Projects and Works Done (already there), **Clients, Servers,
 Domains**, a project's **Environments** tab, **Tasks** (the board, list and My Tasks headers), **My Time** and **Team
 Time**. It opens one small dialog (a sheet on a phone): **Excel (.xlsx)** or **CSV (.csv)**, the rows "as filtered" (every
 page, not the 25 on screen), the columns named, and the note that an export is the list's own query and never holds a
-secret. **Invoices and Payments** exports are for administrators and belong on the Invoices page; the billing file is
-another branch's, so they are listed in `docs/reports/D5.md` for the owner to add after that branch merges. The dialog
-already knows both (`demo/27-exports.js`), and a Developer is refused a billing export.
+secret. **Invoices and Payments** exports are for administrators and sit on the Invoices page, in the header beside
+Print: **Export** (the invoices: number, client, project, status, issued, due, total, paid, balance) and **Export
+Payments** (every payment of the invoices the list holds: invoice, date, amount, method, reference). The dialog is the
+same (`demo/27-exports.js`), and a Developer, who never sees Billing, is refused a billing export.
 
 ### The e-mails (Show → E-mails the System Sends, `#emails`)
 

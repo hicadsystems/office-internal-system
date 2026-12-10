@@ -175,8 +175,8 @@ pages; audit rows. Every existing walkthrough still passes. Look at every page a
   Void, Record Payment, E-mail Invoice) and `docs/reports/D4.md`; D4's `invoice` and `billing-report` templates;
   `docs/reports/WP10.md` (time entries and their lock).
 - D5's demo: the journey from Team Time (Draft an Invoice with that time) through Issue to Record Payment; the
-  invoice e-mail and the overdue-invoices note (`#emails`); the dashboard's invoice tiles. The Invoices and Payments
-  exports are not in the demo's billing page: add the Export buttons there (`docs/reports/D5.md`).
+  invoice e-mail and the overdue-invoices note (`#emails`); the dashboard's invoice tiles. The Invoices page carries
+  **Export** (invoices) and **Export Payments**, administrators only (`docs/reports/D5.md`, follow-up of 10/12/2026).
 
 ### Build (as the demo shows)
 1. **Tables**: `billing_clients` (client, bill-to text, invoice e-mail); `billing_rates` (a client, a project, or a

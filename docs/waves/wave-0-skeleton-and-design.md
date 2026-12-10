@@ -77,7 +77,9 @@ Common to all six:
 ### Check
 `tests/e2e/skeleton-walkthrough.js` (within 5 minutes): sign in, the forced password change, sign out, a 403 for a
 screen without the grant, the lock, audit rows for sign-in and sign-out, the CSRF refusal, and no demo account after
-seeding with `NODE_ENV=production`. Look at the sign-in page and the shell at 1440 and 390 px, light and dark.
+seeding with `NODE_ENV=production`. Look at the sign-in page and the shell at 1440 and 390 px, light and dark, and at
+820 and 1024 px: the menu is folded at 820 and open at 1024 (it folds by itself below 1000 px, opens over the page when
+asked and is not remembered there; `CONVENTIONS.md` *Frontend*).
 
 ### Report
 `docs/reports/S0.md`, then tell the owner. Include the host's answers (item 10) and anything the host refused.
@@ -100,7 +102,8 @@ seeding with `NODE_ENV=production`. Look at the sign-in page and the shell at 14
    contrast ratio), the logo, the sign-in page. Offer the owner two palettes if no brand colours are given.
 2. **The shell**: the rail grouped by area (Work: Dashboard, Projects, Clients, Works Done, Tasks; Hosting: Servers,
    Domains; Vault; Administration: Users, Roles, Audit Trail, Static Tables, Settings), the top bar with Ctrl K, the
-   phone header, bottom bar and More sheet.
+   phone header, bottom bar and More sheet. The menu folds to icons by itself below 1000 px and opens over the page
+   (`CONVENTIONS.md` *Frontend*).
 3. **Accounts**: sign in, the 2FA step (code or recovery code), first sign-in (change password, then enrol: the QR
    picture, the secret as text, the ten recovery codes shown once with Copy and Download), the lock, Manage Users
    (with Reset 2FA and the "fewer than two administrators with 2FA" warning), Manage Roles, Audit Trail, Settings;
