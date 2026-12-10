@@ -43,12 +43,14 @@ take before you start, so two people never take the same one.
 | 6 | `wave-6-guide-and-handbook.md` | G1 The user guide's machinery, its picture script, the PDF book, Getting Started | `user-guide` | WP12, X1 | Sonnet 5.5 · high | M | none | none |
 | 6 | `wave-6-guide-and-handbook.md` | G2 Every module's chapter and its pictures | `user-guide-content` | G1 | Sonnet 5.5 · medium | L | none | none |
 | 6 | `wave-6-guide-and-handbook.md` | K1 The developer documents and the technical handbook (one Word file, one PDF) | `docs-book` | WP12, X1 | Sonnet 5.5 · medium | M | none | none |
+| 6 | `wave-6-guide-and-handbook.md` | D6 Dashboard redesign (the project's last package: the dashboard's calmer design, revisited once everything else is done) | `dashboard-redesign` | every other package, G1, G2 and K1 included | Sonnet 5.5 · medium | M | none | none |
 
 The waves are an order, not a wall: WP1, WP2 and C1 can run at the same time; D2 and D3 run alongside wave 1, and D4
 alongside waves 1 to 3; WP5 and WP6 both need only WP4 (WP6 also D2), so they can run at the same time; WP9 and WP10
 run together after WP8, and WP11 follows WP10; WP12 and X1 run together, and so do G1 and K1. The vault comes before
 tasks on purpose (plan, section 9): passwords kept in spreadsheets and chat are the bigger risk. Tasks, sprints, time
-tracking and billing are built in-house (owner, 03/12/2026); the owner may hold WP8 until WP6 is merged.
+tracking and billing are built in-house (owner, 03/12/2026); the owner may hold WP8 until WP6 is merged. D6 is the last
+package of the project, after every other one (owner, 10/12/2026): the dashboard is built as the demo shows it until then.
 
 A seed file named in the table is for every environment (roles, grants, lookups, settings). Demo data for the same
 package goes in `src/db/seeds/demo/` under the same number, and never runs in production.

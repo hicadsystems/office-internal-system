@@ -174,6 +174,7 @@ it inactive instead. **Print** is the table's Print List (D3's `static-table-lis
 - **Back to Guide**: a chip at the bottom of a page opened from the guide.
 - **The dashboard** shows where WP12's tiles sit (active projects, renewals due, recent deployments, works done) in
   D1's look. WP12 designs the tiles themselves.
+  (Owner, 10/12/2026: the dashboard stays exactly as the demo shows it now; package D6 revisits it at the end.)
 
 ## Questions the plan did not answer (what the demo assumes)
 
@@ -455,6 +456,9 @@ Three pages in the Vault's tabs, for administrators; **never a secret value on a
   was last checked), with a check recorded from the row.
 
 ### The dashboard (WP12)
+
+> **Kept as it is (owner, 10/12/2026).** WP12 builds the dashboard as this section and the demo show it now. Package D6,
+> the project's last, revisits it (see `docs/waves/wave-6-guide-and-handbook.md`).
 
 Every tile of the WP12 brief, each opening its filtered list (a `?filter=` on the page's address; the list shows a
 strip naming the filter, with **Clear Filter**). It is two dense surfaces, not a stack of cards: **At a Glance** for
