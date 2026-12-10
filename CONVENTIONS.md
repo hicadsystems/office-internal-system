@@ -27,7 +27,12 @@ file wins; the differences are listed under *Changes from the plan*.
 | Sprints, time, billing | Built in-house (owner, 03/12/2026): sprints and the backlog (WP9), time tracking (WP10), and rates, invoices and payments (WP11), designed by D4 (see *Sprints, time and billing*) |
 | Beyond the plan, in scope | CI on every push, and a deploy the owner starts (C1); printouts as PDFs with the in-app preview (D3, P1); Forgot Password (WP1); the installable app (X1); the user guide in the app and as a PDF book (G1, G2); the technical handbook as one Word file and one PDF (K1); sprints, time tracking and billing (D4, WP9 to WP11). All built the CIRERMS way |
 | Name | **Office Internal System**, short name **OIS** (owner, 03/12/2026): `ois` in the package, the database and the request header. The repository is `hicadsystems/office-internal-system` |
-| Current focus | Wave 0: the deployed skeleton (S0) and the design (D1) |
+| The demo is frozen | **The demo build is finished (owner, 10/12/2026).** The design phase is closed: `docs/design/demo.html`, the printout designs (`docs/design/printouts/`) and `docs/design/tokens.css` are the approved standard (D1 to D5, the design standard and the design touches are done). Nobody changes them unless the owner asks, and any change is stated as under *Strict rules* below |
+| Strict rules | **Every rule in `CLAUDE.md`, this file, `docs/waves/README.md` and the package briefs is binding (owner, 10/12/2026).** A package that changes a rule, bends one or departs from one **must say so**: a commit line starting `Rule change:` on the commit that does it, and a "Rule changes" section in its report (the rule, what was done instead, why, whether the owner approved it). A report with none says "Rule changes: none". No silent deviation: work that departs from a rule without saying so is not accepted for merge. The reviewer checks for it (`docs/waves/README.md`, section 5) |
+| Built but not in the demo | The demo is the standard, but some agreed features are not in it (the owner's photos replacing avatars, and 10 rows a page, for two). A package that builds something the demo does not show, or builds it differently, says so in its report's "Not in the demo" section: each item, and why it was done anyway (the decision, rule or brief it comes from). A report with none says "Not in the demo: none" |
+| Profile photos | **Photos replace avatars everywhere (owner, 10/12/2026).** A user can upload a real profile photo; once they have one it is drawn instead of their initials everywhere a person is shown (see *Frontend*). Built in WP1 (accounts), which owns users |
+| Page size | **10 rows a page everywhere (owner, 10/12/2026)**, on the server and in the browser; exports are not paged (see *API*) |
+| Current focus | The demo is frozen. Wave 0's design packages are done; the build packages (S0's merge, then wave 1) come next |
 
 ### Changes from the plan
 
@@ -49,6 +54,10 @@ The plan (Revision 2) was written before CIRERMS was named the standard. These p
 | D1's teal palette and mark were proposed, the live code kept S0's slate grey until approval, and the demo was built from the code | The slate look and the grey OIS mark are approved, and the demo is the standard: `docs/design/tokens.css` holds the colours, `input.css` imports them, and the code follows the demo (never the other way round) | The owner's decision, 09/12/2026 |
 | The demo's account menu was a centred dialog | It is the live app's menu: a popover above the account button on a desktop, a sheet on a phone (`ui/menu.js`, variant `account`); the demo now holds it, with the rows later packages build | The owner's decision, 10/12/2026 |
 | The printouts were slate | The printouts follow the CIRERMS house style in teal (brand `#18756d`, dark teal `#0f333d`, accent `#5fd0c6`, ink `#0b1824`); the app stays slate | The owner's decision, 10/12/2026 |
+| The demo could still be changed by a design package | The demo, the printout designs and `tokens.css` are frozen: nobody changes them unless the owner asks | The owner's decision, 10/12/2026 |
+| A rule could be bent if the report mentioned it somewhere | A rule is changed or bent only openly: a `Rule change:` commit line and a "Rule changes" section in the report; no silent deviation | The owner's decision, 10/12/2026 |
+| Lists page at 25 (the S0 skeleton's code and the demo draw 25) | Every paged list shows **10** rows a page by default, on the server and in the browser; exports are not paged. The skeleton's code and the demo still use 25 until the next package that touches them changes the code (the demo stays as drawn: it is frozen) | The owner's decision, 10/12/2026 |
+| The avatar showed initials only | The avatar shows the person's uploaded photo when they have one and their initials when not, everywhere (WP1 builds it) | The owner's decision, 10/12/2026 |
 
 ## Folder layout
 
@@ -73,6 +82,7 @@ office-internal-system/
 │  └─ modules/
 │     ├─ index.js               # module registration: mounts every <module>/<module>.module.js
 │     ├─ auth/  access/  audit/  users/  settings/  tables/  lookups/  dashboard/     # from CIRERMS, adapted
+│     ├─ profile/               # a person's own photo and the route that serves photos to signed-in users (WP1)
 │     ├─ projects/              # clients, projects, members, links, repos, stack, works done (WP3)
 │     ├─ hosting/               # servers, environments, deployments, domains (WP4)
 │     ├─ search/  imports/      # Ctrl K search, Excel imports (WP5)
@@ -116,7 +126,7 @@ office-internal-system/
 │  ├─ handbook/                 # the technical handbook, Word and PDF (K1)
 │  └─ runbooks/                 # hosting.md (what the host allows), deployment.md, database-recovery.md,
 │                               # restore-drill.md, key-custody.md, vps-migration.md, incident-troubleshooting.md
-├─ storage/                     # mail/ (development e-mail), backups/ (encrypted dumps), imports/ (deleted after use): gitignored
+├─ storage/                     # mail/ (development e-mail), backups/ (encrypted dumps), imports/ (deleted after use), photos/ (profile photos, WP1): gitignored
 ├─ tests/e2e/                   # Playwright walkthroughs, one per module
 ├─ migrate.js                   # migration CLI
 ├─ tailwind.config.js
@@ -176,13 +186,19 @@ Express 4, so everything copied from it is ported on the way in:
 - Routes: `/api/<module>/<resource>`, for example `GET /api/projects`, `POST /api/projects/:id/members`.
 - Success: `{ "data": ..., "meta": { "page", "pageSize", "total", "totalPages" } }` (`meta` only on lists).
 - Error: `{ "error": { "code": "DUPLICATE_TASK_PREFIX", "message": "...", "fields": { ... } } }`.
-- Lists are paged (25), filtered and sorted on the server.
+- **Lists are paged, 10 rows a page by default** (owner, 10/12/2026), filtered and sorted on the server. A client may ask
+  for another `pageSize` only where a screen needs it, never above 100; the default is one shared constant, never
+  repeated as a literal. **Exports are not paged**: they hold the whole filtered list (below).
+- **A person in any response** is `{ id, fullName, photoUrl }` (`photoUrl` is `null` without a photo): assignees, authors,
+  leads, members, reporters, the person on a time entry or an audit row. The screens hand it to the shared avatar
+  component, so the photo shows wherever the person does.
 - **CSRF**: the session cookie is `SameSite=Strict`, and every request that changes something must carry the header
   `X-Requested-With: ois` (the api client in `js/core/api.js` adds it); the server refuses one without it (403
   `CSRF`). CIRERMS's `SameSite=None` cookie for embedded previews does not come across.
 - **Secrets never travel in a list.** A secret's value is returned only by its reveal route (a `POST`, with
   `Cache-Control: no-store`), never in a URL, a list, an export, a printout or an error.
-- Exports (Excel and CSV) and printouts (PDF) are server endpoints that use the same filters as the list. A PDF is
+- Exports (Excel and CSV) and printouts (PDF) are server endpoints that use the same filters as the list. **An export
+  is not paged**: it holds every row the filters match, not the 10 on screen. A PDF is
   sent with `Content-Type: application/pdf`, `Content-Disposition: inline` and `X-Content-Type-Options: nosniff`.
 
 ## Naming
@@ -273,8 +289,14 @@ CIRERMS's frontend rules apply in full (`CONVENTIONS.md` of CIRERMS, *Frontend*)
 - **Every add and edit opens in a dialog** (a bottom sheet on a phone), errors under the fields, a confirmation for
   anything that removes, closes or wipes, and a toast after. Toasts never cover a dialog's buttons.
 - **Details** read as label and value on one row with a divider (`facts`, `factPanels`), "N/A" when empty.
+- **Photos replace avatars everywhere** (owner, 10/12/2026). A person is always drawn by the shared avatar component
+  (`js/ui/avatar.js`, built in WP1): their **photo when they have one**, their **initials when not**, the same size and
+  the same round shape either way. It covers the side menu's account button and the account menu; Manage Users and the
+  user dialogs; task assignees, mentions, comments and activity; project members and leads; sprint boards, Team Time and
+  the audit trail; search results; and any other place an avatar appears. No screen draws initials or an `<img>` for a
+  person by hand. A photo that fails to load falls back to the initials. See *Profile photos*.
 - **Wide tables never scroll sideways**: about four key columns, a row opens the full record in a dialog, a "View
-  Details" tooltip on desktop, cards on a phone. 25 rows a page, paged by the server. A list of short, money-like rows
+  Details" tooltip on desktop, cards on a phone. **10 rows a page**, paged by the server (owner, 10/12/2026). A list of short, money-like rows
   (Invoices, Rates and Billing Details) is **table-only**: no `card` renderer, the table at every width, a column
   marked `phone: false` hides below 760 px, and a row still opens the record's dialog (owner, 09/12/2026). Figures that
   open a page are one **summary strip** (one surface, side by side on a desktop, label-and-value rows on a phone), never
@@ -379,6 +401,27 @@ module.exports = {
 - The session lock (CIRERMS) locks after `SESSION_IDLE_MINUTES` without use.
 - **Re-authentication**: `POST /api/auth/confirm` (password or 2FA code) stamps the session; the vault's reveal
   needs a stamp younger than `vault.reauth_minutes` (15).
+
+### Profile photos
+
+Built in WP1 (accounts), which owns users (owner, 10/12/2026). A photo is personal data and is kept as carefully as
+an account.
+
+- **Who**: a person uploads, replaces and removes their own photo (signed in is enough); an administrator does the same
+  for any user (`admin.users`, `edit`). Without a photo the initials stay.
+- **What is accepted**: JPEG, PNG or WebP (read from the file's own bytes, never its name or its stated type), **at most
+  2 MB**. Anything else is refused with a clear error; a file that will not decode is refused.
+- **What is kept**: the server crops it to a square, resizes it and writes a new image, so the **EXIF and every other
+  metadata are stripped** and the original is never stored. Pixel dimensions are capped before decoding.
+- **Where**: outside the web root, in `storage/photos/` (gitignored, never under `public/`), as a random file name; the
+  `users` row holds the file name and a version stamp. **Served only to signed-in users**, by an API route, never as a
+  static file (`GET /api/profile/photo/:userId`, `Cache-Control: private`, `X-Content-Type-Options: nosniff`, the
+  version in the URL so a new photo shows at once). The installable app's service worker never caches it (it caches
+  only static files, never `/api/`).
+- **Audited**: setting, replacing and removing a photo are `audit.record` rows (who, whose, the action; never the image).
+- **The shared avatar component** (`js/ui/avatar.js`) takes a person (`{ fullName, photoUrl }`) and draws the photo, or the
+  initials without one or when the image fails to load. Every later package uses it (`docs/design/components.md`).
+- Choices the plan did not answer are WP1's open questions (`docs/waves/wave-1-foundation.md`).
 
 ### The vault
 
@@ -530,4 +573,8 @@ CIRERMS's printouts, unchanged in how they work (CIRERMS `CONVENTIONS.md`, *Fron
 - The real billing values: the currency (placeholder `NGN`), VAT (placeholder 0 until the owner sets it), the invoice
   prefix (placeholder `INV`), the default hourly rate (empty), and the company's details and payment details printed
   on invoices.
-- Where backups are copied off the server.
+- Where backups are copied off the server (and `storage/photos/`, which a database backup does not hold; a lost photo
+  falls back to the initials).
+- WP1's profile-photo choices (image library without a native module, stored size and format, route and privilege, limits):
+  listed in `docs/waves/wave-1-foundation.md` for the owner to confirm.
+- The guide's search shows up to 25 results (G1): a cap, not a page; the owner confirms whether it becomes 10.

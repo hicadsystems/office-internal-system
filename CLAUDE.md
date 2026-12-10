@@ -34,6 +34,27 @@ the most conservative choice, say so in your report, and never invent a page, a 
 6. **Personal data and credentials stay private.** Never put a real credential anywhere but the vault: not in code,
    seeds, tests, fixtures, logs, screenshots, reports or commits. Never commit `.env`, a key file or a backup.
 
+## Strict rules, and what to say when you change one (owner, 10/12/2026)
+
+**Every rule in this file, in `CONVENTIONS.md`, in `docs/waves/README.md` and in your brief is binding.** If your
+package changes a rule, bends one or departs from one, it **must say so, in two places**:
+
+1. the **commit** that does it carries a line starting `Rule change:` (the rule, and what was done instead);
+2. the report has a section **"Rule changes"**: for each, the rule, what was done instead, why, and whether the owner
+   approved it. A report with none says **"Rule changes: none"**.
+
+There is no silent deviation: work that departs from a rule without saying so is not accepted for merge. When
+unsure, take the more conservative reading and say so.
+
+**The demo is finished and frozen** (owner, 10/12/2026). `docs/design/demo.html`, the printout designs and
+`tokens.css` are the approved standard; the design phase is closed. Nobody changes them unless the owner asks, and a
+change is then stated as above. A build package matches the demo and never edits it.
+
+**Built but not in the demo.** Some agreed features are not in the demo (the owner's photos replacing avatars, and
+10 rows a page, for two). When you build something the demo does not show, or build it differently from the demo,
+your report has a section **"Not in the demo"** listing each item and why it was done anyway (the decision, rule or
+brief it comes from). A report with none says **"Not in the demo: none"**.
+
 ## How the code is built
 
 - **Three layers per module**: `*.routes.js` (request and response only), `*.service.js` (rules; never `req`/`res`,
@@ -48,15 +69,20 @@ the most conservative choice, say so in your report, and never invent a page, a 
   one. Seeds insert only missing rows; demo data goes in `src/db/seeds/demo/` (never run in production).
 - **Screens** are ES modules in `public/js/sections/` drawn with the kit in `public/js/ui/`; pages are registered in
   `public/js/core/nav.js`; buttons check `can(screen, action)`. Every add and edit in a dialog (a sheet on a phone);
-  25 rows a page from the server; wide tables never scroll sideways; details as label and value rows.
+  **10 rows a page** from the server (owner, 10/12/2026; exports are not paged: they hold the whole filtered list);
+  wide tables never scroll sideways; details as label and value rows.
 - **Look**: colour tokens only (no hex, no `rgb()`, no Tailwind palette colours, nothing white), light and dark, desktop
   and phone, Lucide icons from the sprite, dates `dd/mm/yyyy`. Run `npm run css:build` after adding classes.
-  **The demo is the design standard** (owner, 09/12/2026): build a screen to match `docs/design/demo.html` (the approved
-  slate look and OIS mark); where the code and the demo differ, the code is wrong. The colours live only in
+  **The demo is the design standard** (owner, 09/12/2026) **and is frozen** (owner, 10/12/2026): build a screen to match
+  `docs/design/demo.html` (the approved slate look and OIS mark); where the code and the demo differ, the code is wrong,
+  except for the owner's later decisions below. The colours live only in
   `docs/design/tokens.css` (`input.css` imports it; `npm run design:check`). A design change goes into `docs/design`
   first and the owner approves it, then it is built. Lists of short, money-like rows are tables at every width (no
   stacked cards); figures that open a page are one summary strip. **Text never stretches vertically**: no broken words,
   no column so narrow its text runs down the screen (`npm run layout:check`; walkthroughs call `t.layoutIssues(page)`).
+- **A person is drawn with the shared avatar component** (`public/js/ui/avatar.js`): their uploaded **photo** when they have
+  one, their initials when not, the same size and shape (owner, 10/12/2026). It is built in WP1 (accounts); every screen
+  that shows a person uses it and never draws initials by hand.
 - **No inline scripts or `on*=` handlers** (the CSP forbids them). Put data on the page with `textContent` or the
   kit's `el()`, never `innerHTML`.
 - **No native npm modules** (shared hosting cannot build them) and **no in-process timers** for scheduled work (the
@@ -104,5 +130,8 @@ existing walkthrough must still pass, and yours must finish within 5 minutes.
 2. `git log --format=%B origin/master..HEAD` has no AI tool names, Co-Authored-By or session lines.
 3. The diff has no white, hex or palette colour in `public/`, no change to `choices.js`, no `.env`, key file, backup
    or real credential, and touches shared files only in your module's own lines.
-4. Your report note, `docs/reports/<package>.md` (outline in `docs/waves/README.md`, section 4), is the last commit.
+4. Every departure from a rule is in a `Rule change:` commit line and in the report's "Rule changes" section, and every
+   feature built that the demo does not show (or shows differently) is in its "Not in the demo" section; each says
+   "none" when there is none.
+5. Your report note, `docs/reports/<package>.md` (outline in `docs/waves/README.md`, section 4), is the last commit.
    Then tell the owner it is there.
