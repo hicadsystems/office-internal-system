@@ -1,9 +1,10 @@
 /* The Office Internal System's printouts: the one shared stylesheet (D3).
-   CIRERMS's layout (header, facts, tables, signatures) in the approved look (owner, 09/12/2026): slate grey for rules
-   and headings, neutral ink, a light paper page. Everything is a local file: nothing is fetched when a PDF is made.
-   Printouts are paper, so these are print colours, not the app's tokens; they are the slate values of
-   docs/design/tokens.css (brand and primary #374151, primary-hover #1f2937, foreground #1f2328, muted-foreground
-   #5b6169, border #d6d8dc, subtle and muted for the stripe and the tint). */
+   CIRERMS's layout (header, facts, tables, signatures) in the printouts' own teal theme (owner, 10/12/2026; the app
+   and the demo keep the slate look, and docs/design/tokens.css is unchanged). No filled bands: the teal is carried by
+   rules, headings, figures and the accents. Printouts are paper, so these are print colours, not the app's tokens.
+   Everything is a local file: nothing is fetched when a PDF is made.
+   Contrast on white: brand #18756d 5.5:1, deep #0f333d 13.5:1, ink #0b1824 17.9:1, muted #5b6169 5.9:1. The accent
+   #5fd0c6 is 1.9:1, so it is never text. */
 
 @font-face { font-family: 'Inter'; font-weight: 400; src: url('fonts/inter-latin-400-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Inter'; font-weight: 500; src: url('fonts/inter-latin-500-normal.woff2') format('woff2'); }
@@ -11,13 +12,15 @@
 @font-face { font-family: 'Inter'; font-weight: 700; src: url('fonts/inter-latin-700-normal.woff2') format('woff2'); }
 
 :root {
-  --brand: #374151;        /* the brand slate: rules, headings, the table band */
-  --deep: #1f2937;         /* the title */
-  --ink: #1f2328;          /* text: 14.9:1 on the page */
+  --brand: #18756d;        /* teal: rules, headings, table-head text and rule, figures, chart lines (5.5:1) */
+  --accent: #5fd0c6;       /* the owner's teal: the heading bar, the note's edge, a second series; never text (1.9:1) */
+  --deep: #0f333d;         /* dark teal: the title and the grand total (13.5:1) */
+  --ink: #0b1824;          /* text: 17.9:1 on the page */
   --muted: #5b6169;        /* labels: 5.9:1 */
   --border: #d6d8dc;
-  --stripe: #f0f1f2;       /* the app's subtle */
-  --tint: #e8e9eb;         /* group and total rows: the app's muted */
+  --stripe: #f5f7f9;       /* barely visible */
+  --tint: #eef8f7;         /* group and total rows: a very pale teal */
+  --note: #f5fcfc;         /* the note's tint: the accent at about 6% */
   --warn: #8a5a00;         /* "not rotated", "due soon" */
   --bad: #9a2f2f;          /* "expired", "overdue" */
   --good: #2b6436;
@@ -38,6 +41,7 @@ body::before {
 
 /* ---- header (first page): the mark, the company, the system, the title, filters; a slate rule ---- */
 .doc-header { position: relative; display: grid; grid-template-columns: 13mm 1fr auto; column-gap: 3.5mm; align-items: center; padding-bottom: 2.5mm; border-bottom: 1.4pt solid var(--brand); margin-bottom: 4mm; }
+.doc-header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3.2pt; height: 1.2pt; background: var(--accent); }
 .doc-header img { width: 13mm; height: 13mm; display: block; grid-row: 1; }
 .doc-header .who { grid-column: 2; }
 .doc-header .org { font-size: 12pt; font-weight: 700; color: var(--ink); letter-spacing: 0.06em; line-height: 1.2; }
@@ -67,7 +71,7 @@ dl.facts dd.empty { font-weight: 400; color: var(--muted); }
 
 /* ---- section headings ---- */
 h2.sec { font-size: 10pt; font-weight: 700; color: var(--deep); margin: 5mm 0 2mm; padding-bottom: 1mm; border-bottom: 0.5pt solid var(--border); position: relative; break-after: avoid; }
-h2.sec::after { content: ""; position: absolute; left: 0; bottom: -0.5pt; width: 12mm; height: 1.6pt; background: var(--brand); }
+h2.sec::after { content: ""; position: absolute; left: 0; bottom: -0.5pt; width: 12mm; height: 1.6pt; background: var(--accent); }
 h2.sec .n { color: var(--brand); margin-right: 1.5mm; }
 .sec-note { color: var(--muted); font-size: 8pt; margin: -1mm 0 2mm; }
 
@@ -94,7 +98,7 @@ table.data tr.struck td { color: var(--muted); text-decoration: line-through; }
 table.data tr.none td { text-align: center; color: var(--muted); font-style: italic; padding: 4mm; }
 .bad { color: var(--bad); font-weight: 700; } .warn { color: var(--warn); font-weight: 700; } .good { color: var(--good); font-weight: 600; }
 
-p.note { margin: 2mm 0 3mm; padding: 2mm 3mm; border-left: 2pt solid var(--brand); background: var(--stripe); font-size: 8.5pt; break-inside: avoid; }
+p.note { margin: 2mm 0 3mm; padding: 2mm 3mm; border-left: 2pt solid var(--accent); background: var(--note); font-size: 8.5pt; break-inside: avoid; }
 p.note.warn { border-left-color: var(--warn); }
 
 /* ---- signatures ---- */
@@ -110,7 +114,7 @@ p.note.warn { border-left-color: var(--warn); }
 .two-col { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8mm; }
 .keep { break-inside: avoid; }
 .chips { display: flex; flex-wrap: wrap; gap: 1.2mm; }
-.chip { display: inline-block; padding: 0.4mm 2mm; border: 0.5pt solid var(--border); border-radius: 2mm; font-size: 7.8pt; background: var(--stripe); }
+.chip { display: inline-block; padding: 0.4mm 2mm; border: 0.5pt solid var(--border); border-radius: 2mm; font-size: 7.8pt; }
 
 /* ---- D4: money, the burndown, the invoice ---- */
 table.data td.num { white-space: nowrap; }
@@ -124,7 +128,7 @@ svg.chart { display: block; width: 100%; height: auto; margin: 0 0 1mm; }
 .stamp.draft { color: var(--muted); }
 
 .inv-top { display: grid; grid-template-columns: 1.15fr 1fr; column-gap: 10mm; margin-bottom: 5mm; break-inside: avoid; }
-.inv-top .box { border: 0.6pt solid var(--border); border-top: 1.6pt solid var(--brand); padding: 2.5mm 3mm; }
+.inv-top .box { border: 0.6pt solid var(--border); border-top: 1.6pt solid var(--accent); padding: 2.5mm 3mm; }
 .inv-top .box h3 { margin: 0 0 1.2mm; font-size: 7pt; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
 .inv-top .billto { white-space: pre-line; font-size: 9pt; line-height: 1.45; font-weight: 500; }
 .inv-top dl.facts { margin: 0; }

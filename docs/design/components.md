@@ -184,7 +184,10 @@ if (await confirmDialog({ title: 'Reset 2FA', message: 'Their sessions end and t
 
 ## Menu
 
-`ui/menu.js`: on desktop a popover; on a phone a sheet of full-width buttons.
+`ui/menu.js`: on desktop a popover; on a phone a sheet of full-width buttons. The account menu is `variant: 'account'`
+(`shell/session.js` `accountItems()`); the demo's copy of it is `openAccount()` in `docs/design/demo/02-shell.js`, built
+to match (owner, 10/12/2026). The side menu keeps its scroll place across every redraw (`shell/rail.js`
+`renderRail()`; the demo's `renderRail()`), and `tests/e2e/skeleton-walkthrough.js` checks both.
 
 ```js
 attachMenu(trigger, items, { align = 'end', placement = 'bottom', width = 'w-44', title, subtitle })

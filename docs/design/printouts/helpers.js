@@ -72,8 +72,8 @@ module.exports = function register(Handlebars) {
     const xl = labels.map((l, i) => (i % 2 === 0 || i === n ? `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="8" fill="#5b6169">${esc(l)}</text>` : '')).join('');
     const ideal = `<line x1="${x(0)}" y1="${y(max)}" x2="${x(n)}" y2="${y(0)}" stroke="#5b6169" stroke-width="1" stroke-dasharray="4 3"/>`;
     const pts = burn.map((v, i) => `${x(i)},${y(v)}`).join(' ');
-    const dots = burn.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="2.2" fill="#374151"/>`).join('');
-    return new SafeString(`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Burndown">${grid}${xl}${ideal}<polyline points="${pts}" fill="none" stroke="#374151" stroke-width="2"/>${dots}</svg>`);
+    const dots = burn.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="2.2" fill="#18756d"/>`).join('');
+    return new SafeString(`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Burndown">${grid}${xl}${ideal}<polyline points="${pts}" fill="none" stroke="#18756d" stroke-width="2"/>${dots}</svg>`);
   });
 
   /* a fact's value: "N/A" when empty */

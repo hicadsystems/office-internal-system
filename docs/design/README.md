@@ -52,7 +52,12 @@ No white anywhere, and no colour outside the tokens. A lookup row's `color` is o
 `warning`, `info`, `error`, `brand` and `muted`, picked from swatches in Static Tables.
 
 D1 had proposed a teal palette (from the company logo) and a teal mark; the owner chose the slate look the live
-application already had, and the demo follows it.
+application already had, and the demo follows it. **The printouts are the one exception** (owner, 10/12/2026): they
+take a teal theme of their own, see *Printouts*. The app and the demo stay slate, and `tokens.css` is unchanged.
+
+**One more decision that went to the live app** (owner, 10/12/2026): the account menu. The demo showed it as a
+centred dialog; the owner chose the live app's popover (a sheet on a phone). The demo now holds that menu, so it is
+the standard again; see *The shell*.
 
 ### The mark
 
@@ -67,8 +72,9 @@ places. Nothing is copied by hand any more. To change a colour: change `tokens.c
 `npm run css:build` and `npm run demo:build` (and `npm run printouts:render` if a print colour moves), and commit the
 outputs.
 
-The mark's two copies, the manifest's two colours and the printouts' print colours (`printouts/printout.css`, which
-mirror the tokens) are the only literal colours outside `tokens.css`.
+The mark's two copies, the manifest's two colours and the printouts' print colours (`printouts/printout.css`,
+and `helpers.js`, which no longer mirror the tokens: they are teal) are the only literal colours
+outside `tokens.css`.
 
 ## The shell
 
@@ -88,7 +94,17 @@ mirror the tokens) are the only literal colours outside `tokens.css`.
   bottom right on the projects list.
 - **Module tabs**: a strip under the top bar on desktop, chips on a phone. Only Static Tables has several pages in
   D1's scope.
-- **Account menu**: Change Password, Lock Screen; Dark or Light Mode, User Guide, Download App (X1); Sign Out.
+- **Account menu** (the live app's menu, owner, 10/12/2026): Change Password, Lock Screen; Dark or Light Mode, User
+  Guide, Download App (X1); Sign Out. On a desktop it is a popover 224 px wide that opens **above the account button**,
+  its left edge on the button's (below it when there is no room), with muted icons, thin dividers between the three
+  groups and no red (Sign Out included). It has no heading: the button already names the person. The first row has the
+  focus; the arrow keys move, **Esc** closes it and returns to the button, and a choice, a click outside, a scroll, a
+  resize or Tab also close it. On a phone (760 px and below) it is a bottom sheet titled with the name, with
+  "adaeze · Administrator" under it and full-height rows. It is not a centred dialog any more.
+- **The menu keeps its scroll place** (owner, 10/12/2026): choosing an item, or any redraw, leaves the side menu where
+  it was; if the current item is out of view (a page load, a deep link) it scrolls only as far as needed to show it,
+  never to the top. This holds for the full menu, the folded icon rail and the menu opened over the page below 1000 px.
+  The phone has no side menu (its More sheet is a dialog that opens at the top each time).
 - **Dialogs** are centred on desktop and a bottom sheet on a phone, with the buttons at the foot (stacked full width
   on a phone). **Confirmations** sit above a dialog for anything that removes, resets, reopens or deactivates.
   **Toasts** sit bottom right (above the bottom bar on a phone) and never cover a dialog's buttons.
@@ -272,17 +288,36 @@ Task Statuses (with a category: To Do, In Progress, Done), Task Types and Task P
 handlebars` until P1 adds it) and Playwright; `CHROME=<path>` picks the browser. Nothing is fetched from the
 internet.
 
+### The teal theme (owner, 10/12/2026)
+
+The printouts follow the CIRERMS printout house style (no filled bands: a header has no fill, table heads are brand-coloured
+text over a rule, rows are white with hairlines, group and total rows at most a pale tint), in teal. The app and the demo
+stay slate. Colours live in `printout.css` (the chart's in `helpers.js`):
+
+| Role | Colour | Used for | Contrast |
+|---|---|---|---|
+| Brand | `#18756d` | header rule, table-head text and rule, section headings and numbers, summary rules and figures, totals rules, chart lines | 5.52:1 on white, 5.10 on the tint, 5.14 on the stripe |
+| Deep | `#0f333d` | the title, the grand total | 13.45:1 on white, 12.43 on the tint |
+| Accent | `#5fd0c6` | the bar under each heading, the thin line under the header rule, the note's and invoice boxes' edge, a second chart series | 1.85:1 on white: never text |
+| Ink | `#0b1824` | body text | 17.94:1 on white, 16.58 on the tint, 17.27 on the note |
+| Muted | `#5b6169` | labels | 5.9:1 on white, 5.78 on the tint, 5.82 on the stripe |
+| Border | `#d6d8dc` | hairlines | not text |
+| Stripe, tint, note | `#f5f7f9`, `#eef8f7`, `#f5fcfc` | barely visible stripe; group and total rows; note fill (the accent at about 6%) | fills |
+| Amber, red, green words | `#8a5a00`, `#9a2f2f`, `#2b6436` | status words | 5.93, 7.44, 7.05 on white; 5.48, 6.88, 6.51 on the tint |
+
+The mark stays the approved grey; it reads cleanly beside the teal, and recolouring it is the owner's call.
+
 ### The house style
 
 - **Header**:
   - the mark, "HICAD SYSTEMS LIMITED" and "Office Internal System";
   - a reference at the right where there is one (FLT, SRV-2);
-  - the title in deep slate, a subtitle, and the **filters** as "Label: value" ("All" when not set);
-  - a slate rule under it.
+  - the title in dark teal, a subtitle, and the **filters** as "Label: value" ("All" when not set);
+  - a teal rule under it with a thin accent line below.
 - **Facts**: label and value on one row with a hairline, two or three columns; "N/A" when empty.
-- **Summary strip**: totals between two slate rules; red for what is overdue or must change, amber for what is due soon.
+- **Summary strip**: totals between two teal rules, the figures in teal; red for what is overdue or must change, amber for what is due soon.
 - **Tables**:
-  - the slate header band repeats on every page, rows never split, and rows are striped;
+  - the header (teal text over a teal rule, no fill) repeats on every page, rows never split, and rows have hairlines and at most a barely visible stripe;
   - group rows are tinted (by year, month or project);
   - codes and dates are in a fixed-width font, and "-" marks an empty cell;
   - a cell can be red, amber or green.
