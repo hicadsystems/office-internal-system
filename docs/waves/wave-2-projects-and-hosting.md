@@ -49,8 +49,8 @@ Common to all three:
 4. **Legacy stubs**: New Legacy Project needs only a name and, optionally, a client; it takes the Legacy status.
    Repos (and, from WP4, environments) are added to it as to any project.
 5. **Links**: link a project to another (a stub included), from either side; a project cannot link to itself.
-6. **Members**: (each member and lead is shown with the shared avatar, photo or initials, in the Members tab, the list's
-   lead column and the project's record.) An Administrator or a lead adds and removes members and changes roles. A project may have more than
+6. **Members**: an Administrator or a lead adds and removes members and changes roles. Each member and lead is drawn
+   with the shared avatar (photo or initials) in the Members tab, the list's lead column and the project's record. A project may have more than
    one lead; one that is not completed, cancelled or Legacy keeps at least one (removing the last is refused).
 7. **Clients** (`projects.clients`): list (10 a page), add, edit, contacts; a client with projects cannot be deleted.
 8. **Works Done** (`projects.works-done`, view): projects in the completed category, newest `completed_at` first,

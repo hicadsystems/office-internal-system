@@ -23,13 +23,13 @@ take before you start, so two people never take the same one.
 | Wave | File | Package | Branch | Needs merged first | Model · effort (AI session) | Size | Migration block | Seed file | Status |
 |---|---|---|---|---|---|---|---|---|---|
 | 0 | `wave-0-skeleton-and-design.md` | S0 Deployed skeleton from the CIRERMS core | `skeleton` | nothing | Opus 5.5 · high | L | `00` | `001_access.sql` | Not started |
-| 0 | `wave-0-skeleton-and-design.md` | D1 Design: the look, the shell, accounts, Static Tables, projects and hosting pages | `design-foundation` | nothing | Sonnet 5.5 · medium | L | none | none | Done (10/12/2026) |
-| 0 | `wave-0-skeleton-and-design.md` | D2 Design: the vault and tasks pages | `design-vault-tasks` | D1 | Sonnet 5.5 · medium | M | none | none | Done (10/12/2026) |
-| 0 | `wave-0-skeleton-and-design.md` | D3 Design: the printouts (HTML templates, design only) | `design-printouts` | D1 | Sonnet 5.5 · medium | M | none | none | Done (10/12/2026) |
-| 0 | `wave-0-skeleton-and-design.md` | D4 Design: the sprints, time and billing pages and their printouts | `design-sprints-time-billing` | D2, D3 | Sonnet 5.5 · medium | L | none | none | Done (10/12/2026) |
-| 0 | `wave-0-skeleton-and-design.md` | D5 Design: the demo's missing pages and flows (imports, vault operations, dashboard, exports, e-mails, the two journeys) | `design-gaps` | nothing (D1 to D4 are merged) | Sonnet 5.5 · medium | L | none | none | Done (10/12/2026) |
-| 0 | `docs/reports/design-standard.md` | Design standard: the demo is the standard for the live code (tokens, the kit's list, the look) | `design-standard` | nothing | Sonnet 5.5 · medium | M | none | none | Done (10/12/2026) |
-| 0 | `docs/reports/design-touches.md` | Design touches: the account menu, the side menu's scroll place, the teal printouts | `design-touches` | design-standard | Sonnet 5.5 · medium | S | none | none | Done (10/12/2026) |
+| 0 | `wave-0-skeleton-and-design.md` | D1 Design: the look, the shell, accounts, Static Tables, projects and hosting pages | `design-foundation` | nothing | Sonnet 5.5 · medium | L | none | none | Done |
+| 0 | `wave-0-skeleton-and-design.md` | D2 Design: the vault and tasks pages | `design-vault-tasks` | D1 | Sonnet 5.5 · medium | M | none | none | Done |
+| 0 | `wave-0-skeleton-and-design.md` | D3 Design: the printouts (HTML templates, design only) | `design-printouts` | D1 | Sonnet 5.5 · medium | M | none | none | Done |
+| 0 | `wave-0-skeleton-and-design.md` | D4 Design: the sprints, time and billing pages and their printouts | `design-sprints-time-billing` | D2, D3 | Sonnet 5.5 · medium | L | none | none | Done |
+| 0 | `wave-0-skeleton-and-design.md` | D5 Design: the demo's missing pages and flows (imports, vault operations, dashboard, exports, e-mails, the two journeys) | `design-gaps` | nothing (D1 to D4 are merged) | Sonnet 5.5 · medium | L | none | none | Done |
+| 0 | `docs/reports/design-standard.md` | Design standard: the demo is the standard for the live code (tokens, the kit's list, the look) | `design-standard` | nothing | Sonnet 5.5 · medium | M | none | none | Done |
+| 0 | `docs/reports/design-touches.md` | Design touches: the account menu, the side menu's scroll place, the teal printouts | `design-touches` | design-standard | Sonnet 5.5 · medium | S | none | none | Done |
 | 1 | `wave-1-foundation.md` | WP1 Accounts and security: 2FA, lockout, Forgot Password, users, roles, audit trail | `accounts` | S0, D1 | Opus 5.5 · high | L | `01` | `002_accounts.sql` | Not started |
 | 1 | `wave-1-foundation.md` | WP2 Static Tables, settings and backups | `static-tables` | S0, D1 | Sonnet 5.5 · medium | M | `02` | `003_lookups.sql` | Not started |
 | 1 | `wave-1-foundation.md` | C1 CI on every push, and the owner's deploy | `ci` | S0 | Sonnet 5.5 · medium | M | none | none | Not started |
@@ -58,7 +58,7 @@ tracking and billing are built in-house (owner, 03/12/2026); the owner may hold 
 package of the project, after every other one (owner, 10/12/2026): the dashboard is built as the demo shows it until then.
 
 **Status** is kept by the administrator (`docs/PLAN.md`, *Package status*). S0 shows "Not started" because its merge
-is the owner's to confirm; D1 to D5, the design standard and the design touches are done and frozen.
+is the owner's to confirm; D1 to D5, the design standard and the design touches are done (10/12/2026) and frozen.
 
 A seed file named in the table is for every environment (roles, grants, lookups, settings). Demo data for the same
 package goes in `src/db/seeds/demo/` under the same number, and never runs in production.

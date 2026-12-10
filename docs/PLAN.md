@@ -262,10 +262,13 @@ Kept by the administrator: updated when a package starts, reports, and is merged
 | Wave | Package | Branch | Status | Merged on |
 |---|---|---|---|---|
 | 0 | S0 Deployed skeleton | `skeleton` | Not started | |
-| 0 | D1 Design: the look, the shell, accounts, Static Tables, projects and hosting | `design-foundation` | Not started | |
-| 0 | D2 Design: the vault and tasks | `design-vault-tasks` | Not started | |
-| 0 | D3 Design: the printouts | `design-printouts` | Not started | |
-| 0 | D4 Design: sprints, time and billing | `design-sprints-time-billing` | Not started | |
+| 0 | D1 Design: the look, the shell, accounts, Static Tables, projects and hosting | `design-foundation` | Done | |
+| 0 | D2 Design: the vault and tasks | `design-vault-tasks` | Done | |
+| 0 | D3 Design: the printouts | `design-printouts` | Done | |
+| 0 | D4 Design: sprints, time and billing | `design-sprints-time-billing` | Done | |
+| 0 | D5 Design: the demo's missing pages and flows | `design-gaps` | Done | |
+| 0 | Design standard: the demo is the standard for the live code | `design-standard` | Done | |
+| 0 | Design touches: the account menu, the side menu's scroll place, the teal printouts | `design-touches` | Done | |
 | 1 | WP1 Accounts and security | `accounts` | Not started | |
 | 1 | WP2 Static Tables, settings and backups | `static-tables` | Not started | |
 | 1 | C1 CI and the owner's deploy | `ci` | Not started | |
@@ -284,3 +287,10 @@ Kept by the administrator: updated when a package starts, reports, and is merged
 | 6 | G1 The user guide | `user-guide` | Not started | |
 | 6 | G2 The user guide's chapters | `user-guide-content` | Not started | |
 | 6 | K1 The developer documents and the technical handbook | `docs-book` | Not started | |
+
+**The demo build is finished and frozen (owner, 10/12/2026).** The design phase is closed: D1 to D5, the design standard
+and the design touches are done, and `docs/design/demo.html`, the printout designs and `docs/design/tokens.css` are the
+approved standard that nobody changes unless the owner asks. The design packages are marked Done as the owner said on 10/12/2026; their work sits on the chained design branches
+(`design-gaps`, `design-standard`, `design-touches`), so "Merged on" is left empty until the owner merges them and the
+administrator fills it in. S0 is shown as it stood: its work is on the `wave-zero` branch (`docs/reports/S0.md`) and its
+merge is the owner's to confirm.
