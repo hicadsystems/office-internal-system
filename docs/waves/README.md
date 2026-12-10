@@ -22,7 +22,7 @@ take before you start, so two people never take the same one.
 
 | Wave | File | Package | Branch | Needs merged first | Model · effort (AI session) | Size | Migration block | Seed file | Status |
 |---|---|---|---|---|---|---|---|---|---|
-| 0 | `wave-0-skeleton-and-design.md` | S0 Deployed skeleton from the CIRERMS core | `skeleton` | nothing | Opus 5.5 · high | L | `00` | `001_access.sql` | Not started |
+| 0 | `wave-0-skeleton-and-design.md` | S0 Deployed skeleton from the CIRERMS core | `skeleton` | nothing | Opus 5.5 · high | L | `00` | `001_access.sql` | Done |
 | 0 | `wave-0-skeleton-and-design.md` | D1 Design: the look, the shell, accounts, Static Tables, projects and hosting pages | `design-foundation` | nothing | Sonnet 5.5 · medium | L | none | none | Done |
 | 0 | `wave-0-skeleton-and-design.md` | D2 Design: the vault and tasks pages | `design-vault-tasks` | D1 | Sonnet 5.5 · medium | M | none | none | Done |
 | 0 | `wave-0-skeleton-and-design.md` | D3 Design: the printouts (HTML templates, design only) | `design-printouts` | D1 | Sonnet 5.5 · medium | M | none | none | Done |
@@ -57,8 +57,9 @@ tasks on purpose (plan, section 9): passwords kept in spreadsheets and chat are 
 tracking and billing are built in-house (owner, 03/12/2026); the owner may hold WP8 until WP6 is merged. D6 is the last
 package of the project, after every other one (owner, 10/12/2026): the dashboard is built as the demo shows it until then.
 
-**Status** is kept by the administrator (`docs/PLAN.md`, *Package status*). S0 shows "Not started" because its merge
-is the owner's to confirm; D1 to D5, the design standard and the design touches are done (10/12/2026) and frozen.
+**Status** is kept by the administrator (`docs/PLAN.md`, *Package status*, which has the merge dates). S0 and D1 to D5,
+the design standard and the design touches are done and merged (S0 and D1 to D4 on the `wave-zero` branch, 07/12/2026)
+and the design is frozen.
 
 A seed file named in the table is for every environment (roles, grants, lookups, settings). Demo data for the same
 package goes in `src/db/seeds/demo/` under the same number, and never runs in production.

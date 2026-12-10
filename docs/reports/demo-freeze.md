@@ -84,10 +84,10 @@ reads the size from the API's `meta` (falling back to `pager.js`'s constant).
 - **The review step:** the waves README had none, so I added section 5 as the reviewer's check-list instead of changing a
   step that did not exist.
 - **Status column:** the waves table had none; I added one (and two rows for the design standard and the design touches)
-  to be able to mark D1 to D5 done. S0 stays "Not started": the owner did not say it was done, and its report says its
-  work is on a `wave-zero` branch (the plan's table says `skeleton`).
-- **"Merged on" left empty** for the design rows: the owner said to mark them done, and I could not see a merge into
-  `master` (there is no `master` in this clone); the administrator fills in the date.
+  to be able to mark D1 to D5 done. S0 is marked Done too, on the owner's session's facts from master's history: S0 and D1 to D4 were built on `wave-zero`
+  (not `skeleton`) and merged as PR #2 on 07/12/2026.
+- **"Merged on"** is filled from the owner's session: PR #2 (07/12/2026) for S0 and D1 to D4; PR #3 (design standard), #4 and
+  #5 (design-gaps), #6 (design touches), all 10/12/2026; demo-freeze is not merged, so it has no row.
 - **The photo route needs no screen privilege.** The owner said photos are "served only to signed-in users", so reading
   a photo (and changing your own) cannot need a screen privilege a Developer lacks. I wrote it as a `public: true`
   (self-guarded) `profile` module, like `auth`, and told WP1 to declare it as a rule change. I did not widen anything else.
@@ -151,7 +151,6 @@ packages that build them: profile photos (WP1), project logos (WP3) and 10 rows 
    format (256 px, JPEG), `storage/photos/` (not in a database backup), and the public self-guarded `profile` module.
 2. **Guide search:** keep its cap at 25 results, or 10?
 3. **Boards:** should a board's columns page at 10 too, or stay as the demo shows?
-4. **S0:** is it merged? The plan says branch `skeleton`; its report says `wave-zero`. Say when to mark it Done.
-5. **Project logos (WP3):** SVG (no safe sanitiser stated, so refused), who may change a logo, and whether the logo should
+4. **Project logos (WP3):** SVG (no safe sanitiser stated, so refused), who may change a logo, and whether the logo should
    appear on the printouts (frozen, so not added).
-6. **The design branches' merge date** (for "Merged on").
+
