@@ -159,22 +159,34 @@ function renderRail(info) {
   const rail = $('#rail');
   rail.className = `relative flex-none transition-all phone:hidden ${railNarrow() ? 'w-rail-collapsed' : c ? 'w-rail-collapsed' : 'w-rail'}`;
   const u = me();
+  // the menu keeps its scroll place across a redraw (a click on Settings near the bottom must not jump to the top)
+  const kept = rail.querySelector('[data-rail-scroll]') ? rail.querySelector('[data-rail-scroll]').scrollTop : 0;
   rail.innerHTML = `${overlay ? '<div data-act="rail-close" class="fixed inset-0 z-30 bg-scrim"></div>' : ''}
    <div data-rail-panel class="flex h-full flex-col bg-gradient-to-b from-sidebar to-sidebar-deep text-sidebar-foreground ${overlay ? 'absolute inset-y-0 left-0 z-40 w-rail shadow-pop' : 'w-full'}">
     <a href="#dashboard" class="flex flex-none items-center gap-2.5 pb-3 pt-4 ${c ? 'justify-center px-0' : 'px-3.5'}" aria-label="OIS Home">
       <img src="__LOGO__" alt="" class="h-11 w-11 flex-none drop-shadow-md" />
       ${c ? '' : '<span class="min-w-0 leading-tight"><b class="block text-base font-bold tracking-wide">OIS</b><span class="block text-2xs text-sidebar-muted">Office Internal System</span></span>'}
     </a>
-    <nav aria-label="Modules" class="ois-scroll flex min-h-0 flex-1 flex-col gap-px overflow-y-auto px-2.5 pb-3">
+    <nav aria-label="Modules" data-rail-scroll class="ois-scroll flex min-h-0 flex-1 flex-col gap-px overflow-y-auto px-2.5 pb-3">
       ${AREAS.map((a) => { const mods = a.modules.filter(moduleVisible); if (!mods.length) return ''; return `
         <div class="${c ? 'mx-2 mb-1.5 mt-3 h-px bg-sidebar-border' : 'px-2 pb-1.5 pt-4'} text-2xs font-semibold uppercase tracking-widest text-sidebar-muted">${c ? '' : esc(a.label)}</div>
         ${mods.map((m) => { const on = info && info.module === m.key; return `<a href="#${moduleHref(m)}" title="${c ? esc(m.label) : ''}" class="relative flex min-h-10 items-center gap-3 rounded-ctl px-2.5 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-foreground/60 ${c ? 'justify-center' : ''} ${on ? 'bg-sidebar-accent font-semibold text-sidebar-accent-foreground shadow-md shadow-black/10' : m.soon ? 'text-sidebar-foreground/70 hover:bg-sidebar-hover' : 'text-sidebar-foreground hover:bg-sidebar-hover'}"${on ? ' aria-current="page"' : ''}>${ic(m.icon, 'icon h-[18px] w-[18px]')}${c ? '' : `<span class="min-w-0 flex-1 leading-snug">${esc(m.label)}</span>${m.soon ? `<span class="rounded-full bg-sidebar-hover px-2 py-0.5 text-2xs font-semibold text-sidebar-foreground">Soon</span>` : ''}`}</a>`; }).join('')}`; }).join('')}
     </nav>
-    <button type="button" data-act="account" class="flex flex-none items-center gap-2.5 border-t border-sidebar-border px-3 py-3 text-left hover:bg-sidebar-hover ${c ? 'justify-center' : ''}" aria-haspopup="menu">
+    <button type="button" data-act="account" class="flex flex-none items-center gap-2.5 border-t border-sidebar-border px-3 py-3 text-left hover:bg-sidebar-hover ${c ? 'justify-center' : ''}" aria-haspopup="menu" aria-expanded="false">
       <span class="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-sidebar-accent text-xs font-semibold text-sidebar-accent-foreground">${esc(initials(u.fullName))}</span>
       ${c ? '' : `<span class="min-w-0 flex-1 leading-tight"><b class="block truncate text-sm">${esc(u.fullName)}</b><span class="block truncate text-2xs text-sidebar-muted">${esc(u.username)} · ${esc(state.role)}</span></span>${ic('chevron-up', 'icon text-sidebar-muted')}`}
     </button>
    </div>`;
+  // restore the place, then scroll just enough to bring the current item into view (never to the top)
+  const scroller = rail.querySelector('[data-rail-scroll]');
+  scroller.scrollTop = kept;
+  const cur = scroller.querySelector('[aria-current="page"]');
+  if (cur) {
+    const b = scroller.getBoundingClientRect();
+    const r = cur.getBoundingClientRect();
+    if (r.top < b.top) scroller.scrollTop -= b.top - r.top + 12;
+    else if (r.bottom > b.bottom) scroller.scrollTop += r.bottom - b.bottom + 12;
+  }
   syncRailToggle();
 }
 
@@ -196,7 +208,7 @@ function renderPhone(info, title) {
     ${info && info.back ? `<a href="#${info.back}" class="${ROUND}" aria-label="Back">${ic('arrow-left', 'icon h-5 w-5')}</a>` : '<img src="__LOGO__" alt="" class="ml-1.5 h-9 w-9 flex-none" />'}
     <span class="min-w-0 flex-1 truncate px-1 text-base font-semibold">${esc(title)}</span>
     <button type="button" class="${ROUND}" data-act="palette" aria-label="Search">${ic('search', 'icon h-5 w-5')}</button>
-    <button type="button" class="${ROUND}" data-act="account" aria-label="Account"><span class="flex h-8 w-8 items-center justify-center rounded-full bg-sidebar-accent text-2xs font-semibold text-sidebar-accent-foreground">${esc(initials(u.fullName))}</span></button>`;
+    <button type="button" class="${ROUND}" data-act="account" aria-label="Account" aria-haspopup="menu"><span class="flex h-8 w-8 items-center justify-center rounded-full bg-sidebar-accent text-2xs font-semibold text-sidebar-accent-foreground">${esc(initials(u.fullName))}</span></button>`;
   const cur = !info ? 'more' : info.module === 'dashboard' ? 'dashboard' : ['projects', 'tasks', 'vault'].includes(info.module) ? info.module : 'more';
   $('#bottom-bar').innerHTML = BOTTOM.map((b) => {
     const on = b.key === cur;
@@ -218,20 +230,87 @@ function openMore() {
   });
 }
 
-/* ---- the account menu: Change Password, Lock Screen; theme, User Guide, Download App; Sign Out ---- */
-function openAccount() {
+/* ---- the account menu: Change Password, Lock Screen; theme, User Guide, Download App; Sign Out ----
+ * The live app's menu (ui/menu.js, variant 'account') is the standard here (owner, 10/12/2026): on a desktop a popover
+ * 224 px wide that opens above the account button, its left edge on the button's (flipping below when there is no room),
+ * rows with muted icons, thin dividers between the groups, no red. It closes on a choice, on Esc, on a click outside, on
+ * a scroll or a resize and on Tab; the arrow keys move through it and the first row has the focus. On a phone
+ * (760 px and below) it is a bottom sheet titled with the name, "adaeze · Administrator" under it, and full-height rows. */
+let accountPop = null;
+function closeAccountMenu() { if (accountPop) accountPop.close(); }
+/** Close whatever the account menu opened (the popover, or the phone's sheet). */
+function dismissAccountMenu() { closeAccountMenu(); if (dialogOpen()) closeDialog(); }
+function accountItems() {
+  const dark = currentTheme() === 'dark';
+  return [
+    { icon: 'key-round', label: 'Change Password', act: 'change-password' },
+    { icon: 'lock-keyhole', label: 'Lock Screen', act: 'lock' },
+    { divider: true },
+    { icon: dark ? 'sun' : 'moon', label: dark ? 'Light Mode' : 'Dark Mode', act: 'theme' },
+    { icon: 'book-open', label: 'User Guide', act: 'go-guide' },
+    { icon: 'download', label: 'Download App', act: 'install' },
+    { divider: true },
+    { icon: 'log-out', label: 'Sign Out', act: 'sign-out' },
+  ];
+}
+function accountRows(sheet) {
+  return accountItems().map((it) => it.divider
+    ? '<div role="separator" class="mx-1 my-1.5 h-px bg-border"></div>'
+    : `<button type="button" role="menuitem" data-act="${it.act}" class="flex w-full items-center gap-3 rounded-ctl text-left text-sm font-normal text-foreground outline-none transition-colors hover:bg-subtle focus-visible:bg-subtle ${sheet ? 'min-h-tap px-3 py-3 text-base' : 'px-3 py-2.5'}">${ic(it.icon, 'icon flex-none text-muted-foreground')}${esc(it.label)}</button>`).join('');
+}
+function openAccount(trigger) {
   const u = me();
-  const item = (icon, label, act, cls = '') => `<button type="button" data-act="${act}" class="flex w-full items-center gap-3 rounded-ctl px-3 py-2.5 text-left text-sm hover:bg-muted phone:h-tap ${cls}">${ic(icon)}${esc(label)}</button>`;
-  openDialog({
-    title: u.fullName,
-    size: 'sm',
-    body: `<p class="-mt-1 mb-3 text-sm text-muted-foreground">${esc(u.username)} · ${esc(state.role)}</p>
-      <div class="grid gap-0.5">${item('key-round', 'Change Password', 'change-password')}${item('lock-keyhole', 'Lock Screen', 'lock')}</div>
-      <div class="my-2 h-px bg-border"></div>
-      <div class="grid gap-0.5">${item(currentTheme() === 'dark' ? 'sun' : 'moon', currentTheme() === 'dark' ? 'Light Mode' : 'Dark Mode', 'theme')}${item('book-open', 'User Guide', 'go-guide')}${item('download', 'Download App', 'install')}</div>
-      <div class="my-2 h-px bg-border"></div>
-      ${item('log-out', 'Sign Out', 'sign-out', 'text-destructive')}`,
-  });
+  if (accountPop && trigger && accountPop.trigger === trigger) { closeAccountMenu(); return; }
+  closeAccountMenu();
+  if (matchMedia('(max-width: 760px)').matches || !trigger) {
+    openDialog({
+      title: u.fullName,
+      size: 'sm',
+      body: `<div class="mb-3 text-sm text-muted-foreground">${esc(u.username)} · ${esc(state.role)}</div><div class="flex flex-col" role="menu">${accountRows(true)}</div>`,
+    });
+    return;
+  }
+  const pop = document.createElement('div');
+  pop.setAttribute('role', 'menu');
+  pop.className = 'fixed z-[55] w-56 rounded-card border border-border/70 bg-popover p-1.5 text-sm text-popover-foreground shadow-pop';
+  pop.innerHTML = accountRows(false);
+  document.body.appendChild(pop);
+  // above the button, left edges level; below when there is no room above; kept inside the window
+  const r = trigger.getBoundingClientRect();
+  const pw = pop.offsetWidth;
+  const ph = pop.offsetHeight;
+  let top = r.top - ph - 6;
+  if (top < 8) top = r.bottom + 6;
+  pop.style.top = `${Math.max(8, top)}px`;
+  pop.style.left = `${Math.max(8, Math.min(r.left, window.innerWidth - pw - 8))}px`;
+  trigger.setAttribute('aria-expanded', 'true');
+  const rows = () => Array.from(pop.querySelectorAll('[role="menuitem"]'));
+  function outside(e) { if (!pop.contains(e.target) && !trigger.contains(e.target)) close(); }
+  function keys(e) {
+    const f = rows();
+    const i = f.indexOf(document.activeElement);
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); trigger.focus(); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); (f[i + 1] || f[0]).focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); (f[i - 1] || f[f.length - 1]).focus(); }
+    else if (e.key === 'Tab') close();
+  }
+  function onScroll(e) { if (!pop.contains(e.target)) close(); }
+  function close() {
+    if (!pop.isConnected) return;
+    pop.remove();
+    trigger.setAttribute('aria-expanded', 'false');
+    document.removeEventListener('pointerdown', outside, true);
+    document.removeEventListener('keydown', keys, true);
+    window.removeEventListener('resize', close);
+    window.removeEventListener('scroll', onScroll, true);
+    if (accountPop && accountPop.pop === pop) accountPop = null;
+  }
+  document.addEventListener('pointerdown', outside, true);
+  document.addEventListener('keydown', keys, true);
+  window.addEventListener('resize', close);
+  window.addEventListener('scroll', onScroll, true);
+  setTimeout(() => { const f = rows(); if (f[0]) f[0].focus(); }, 0);
+  accountPop = { pop, trigger, close };
 }
 
 /* ---- Ctrl K: screens and records (WP5 makes the record search real) ---- */

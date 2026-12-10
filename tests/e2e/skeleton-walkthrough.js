@@ -226,6 +226,97 @@ async function menuFolding(browser) {
   await s.context.close();
 }
 
+// ---- 3c. The side menu keeps its scroll place, and the account menu (owner, 10/12/2026) ----
+async function menuScroll(browser) {
+  section('The side menu keeps its scroll place; the account menu');
+  const sc = '#rail [data-rail-scroll]';
+  const top = (page) => page.evaluate((q) => Math.round(document.querySelector(q).scrollTop), sc);
+  const room = (page) => page.evaluate((q) => { const e = document.querySelector(q); return e.scrollHeight - e.clientHeight; }, sc);
+  for (const [name, viewport, open] of [['1440', { width: 1440, height: 480 }, false], ['820 folded', { width: 820, height: 480 }, false], ['820 opened', { width: 820, height: 480 }, true]]) {
+    const s = await t.open(browser, { viewport, theme: 'light' });
+    const { page } = s;
+    await t.signIn(page, ADMIN);
+    await page.goto(`${BASE}/app.html#dashboard`);
+    await page.waitForSelector('#app-main h1');
+    if (open) { await page.locator('#rail-toggle').click(); await page.waitForSelector('#rail [data-rail-scrim]'); }
+    check((await room(page)) > 100, `the menu scrolls at ${name} (there is room to scroll)`);
+    // scrolled to the middle, a click on an item in view must not move it
+    await page.evaluate((q) => { document.querySelector(q).scrollTop = 120; }, sc);
+    const before = await top(page);
+    const link = page.locator(`${sc} a[href="#admin/users"]`);
+    const box = await link.boundingBox();
+    const inView = box && box.y > 0 && box.y + box.height < viewport.height - 70;
+    if (inView) {
+      await link.click();
+      await page.waitForFunction(() => location.hash === '#admin/users');
+      await page.waitForTimeout(300);
+      check(Math.abs((await top(page)) - before) <= 1, `a click in the menu keeps its scroll place at ${name}`, `${before} to ${await top(page)}`);
+    }
+    // the last item (Settings) while scrolled to the end: still at the end, not at the top
+    if (open) { if (!(await page.locator(sc).count())) await page.locator('#rail-toggle').click(); }
+    await page.evaluate((q) => { document.querySelector(q).scrollTop = 99999; }, sc);
+    const end = await top(page);
+    if (!open) {
+      await page.locator(`${sc} a[href="#admin/settings"]`).click();
+      await page.waitForFunction(() => location.hash === '#admin/settings');
+      await page.waitForTimeout(300);
+      check(await top(page) >= end - 1 && end > 0, `Settings near the foot keeps the menu at its place at ${name}`, `${end} to ${await top(page)}`);
+    }
+    // a deep link: the current item is brought into view, and the menu is not left at the top
+    if (!open) {
+      await page.goto(`${BASE}/app.html#admin/settings`);
+      await page.reload();
+      await page.waitForSelector('#app-main h1');
+      await page.waitForTimeout(300);
+      const inside = await page.evaluate((q) => { const b = document.querySelector(q).getBoundingClientRect(); const r = document.querySelector(`${q} [aria-current="page"]`).getBoundingClientRect(); return r.top >= b.top - 1 && r.bottom <= b.bottom + 1; }, sc);
+      check(inside, `a deep link scrolls the current item into view at ${name}`);
+    }
+    check(s.errors.length === 0, `no browser errors scrolling the menu at ${name}`, s.errors.join(' | '));
+    await s.context.close();
+  }
+
+  // the account menu: a popover above the button on a desktop, a sheet on a phone; the same rows
+  for (const theme of ['light', 'dark']) {
+    const d = await t.open(browser, { viewport: DESKTOP, theme });
+    await t.useTheme(d.context, theme);
+    await t.signIn(d.page, ADMIN);
+    await d.page.waitForSelector('#app-main h1');
+    const btn = d.page.locator('#rail button[aria-haspopup]').last();
+    await btn.click();
+    const menu = d.page.locator('body > [role="menu"]');
+    await menu.waitFor();
+    const labels = (await menu.locator('[role="menuitem"]').allInnerTexts()).map((x) => x.trim());
+    check(labels[0] === 'Change Password' && labels.includes('Lock Screen') && labels.includes('Sign Out'), `the account menu lists its rows (${theme})`, labels.join(', '));
+    check((await menu.locator('[role="separator"]').count()) >= 2, `the account menu has dividers between its groups (${theme})`);
+    const mb = await menu.boundingBox();
+    const bb = await btn.boundingBox();
+    check(Math.round(mb.width) === 224 && mb.y + mb.height <= bb.y, `the account menu is 224 px wide and opens above the button (${theme})`);
+    check((await d.page.evaluate(() => document.activeElement.textContent.trim())) === 'Change Password', 'the first row has the focus');
+    await d.page.keyboard.press('ArrowDown');
+    check((await d.page.evaluate(() => document.activeElement.textContent.trim())) === 'Lock Screen', 'the arrow keys move through the rows');
+    await t.shot(d.page, `account-menu-1440-${theme}`);
+    await d.page.keyboard.press('Escape');
+    check((await menu.count()) === 0 && (await d.page.evaluate(() => document.activeElement === document.querySelector('#rail button[aria-haspopup]'))), `Esc closes the account menu and returns to its button (${theme})`);
+    await btn.click(); await menu.waitFor(); await d.page.mouse.click(800, 300);
+    check((await menu.count()) === 0, `a click outside closes the account menu (${theme})`);
+    check(d.errors.length === 0, `no browser errors at the account menu on a desktop (${theme})`, d.errors.join(' | '));
+    await d.context.close();
+
+    const p = await t.open(browser, { viewport: PHONE, theme });
+    await t.useTheme(p.context, theme);
+    await t.signIn(p.page, ADMIN);
+    await p.page.waitForSelector('#app-main h1');
+    await p.page.locator('#phone-header button[aria-haspopup]').click();
+    const sheet = t.dialogOf(p.page);
+    await sheet.waitFor();
+    const text = await sheet.innerText();
+    check(/Change Password/.test(text) && /Sign Out/.test(text) && /admin/.test(text), `the account menu is a sheet with the name and role on a phone (${theme})`);
+    await t.shot(p.page, `account-menu-390-${theme}`);
+    check(p.errors.length === 0, `no browser errors at the account menu on a phone (${theme})`, p.errors.join(' | '));
+    await p.context.close();
+  }
+}
+
 // ---- 4. The audit trail: sign in and sign out rows, and no password anywhere ----
 async function auditChecks(db, dev) {
   section('The audit trail');
@@ -275,6 +366,7 @@ async function main() {
     if (dev.password) await developerJourney(browser, dev);
     await looks(browser);
     await menuFolding(browser);
+    await menuScroll(browser);
     await auditChecks(db, dev);
     await productionSeeds(db);
   } finally {
