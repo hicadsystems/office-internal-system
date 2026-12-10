@@ -23,7 +23,7 @@ function viewInvoices() {
   const overdue = live.filter((x) => invoiceState(x)[0] === 'Overdue').reduce((a, x) => a + totals(x).balance, 0);
   const paidMonth = INVOICES.flatMap((x) => x.payments || []).filter((p) => p.date.getMonth() === 11).reduce((a, p) => a + p.amount, 0);
   const fig = (v) => (state.data === 'loading' ? '--' : M(v));
-  return pageHeader('Invoices', 'Drafted from logged time and fixed lines; an issued invoice never changes', `${printBtn('Billing Report: December 2026')}${button('New Invoice', { icon: 'plus', variant: 'primary', act: 'invoice-new' })}`)
+  return pageHeader('Invoices', 'Drafted from logged time and fixed lines; an issued invoice never changes', `${printBtn('Billing Report: December 2026')}${exportBtn('Invoices')}${button('Export Payments', { icon: 'file-spreadsheet', act: 'export', data: { what: 'Payments' } })}${button('New Invoice', { icon: 'plus', variant: 'primary', act: 'invoice-new' })}`)
     + summaryStrip([{ label: 'Outstanding', value: fig(out) }, { label: 'Overdue', value: fig(overdue), tone: 'text-error' }, { label: 'Paid This Month', value: fig(paidMonth), tone: 'text-success' }])
     + toolbar({ search: 'Search by number or client', filters, count: `${INVOICES.length} invoices` })
     + listView({

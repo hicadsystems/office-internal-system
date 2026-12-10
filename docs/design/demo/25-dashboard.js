@@ -78,7 +78,7 @@ function viewDashboard() {
   return pageHeader(`Good morning, ${me().fullName.split(' ')[0]}`, `${fmt(TODAY)} · The office at a glance`, can('projects.list', 'add') ? button('New Project', { icon: 'plus', variant: 'primary', href: '#projects/new' }) : '')
     + `<div class="grid gap-4">
       ${dashSurface('At a Glance', everyone, 'grid-cols-3 lg:grid-cols-6')}
-      ${admin.length ? dashSurface('Administrators', admin, 'grid-cols-3 lg:grid-cols-5', pill('Administrators only', 'brand', 'shield')) : ''}
+      ${admin.length ? dashSurface('Administrators', admin, 'grid-cols-3 [&>*:last-child:nth-child(3n+2)]:col-span-2 [@media(min-width:1130px)]:grid-cols-5 [@media(min-width:1130px)]:[&>*:last-child:nth-child(3n+2)]:col-span-1', pill('Administrators only', 'brand', 'shield')) : ''}
     </div>
     <div class="mt-4 grid grid-cols-5 items-start gap-4 phone:grid-cols-1">${lists.join('')}</div>`;
 }

@@ -14,7 +14,8 @@ const ACTIONS = {
   'confirm-no': () => closeConfirm(false),
   palette: () => openPalette(),
   'close-palette': () => closePalette(),
-  'toggle-rail': () => { state.collapsed = !state.collapsed; render(); },
+  'toggle-rail': () => toggleRail(),
+  'rail-close': () => setRailOpen(false),
   more: () => openMore(),
   account: () => openAccount(),
   theme: () => { closeDialog(); toggleTheme(); },
@@ -119,12 +120,13 @@ document.addEventListener('click', (e) => {
     ACTIONS[el.dataset.act](el);
     return;
   }
+  if (state.railOpen && e.target.closest('#rail a[href]')) setTimeout(() => setRailOpen(false), 0);   // a choice closes the opened menu
   if (e.target.closest('[data-theme-toggle]')) toggleTheme();
 });
 document.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPalette(); }
   else if (e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'h') { e.preventDefault(); if (!matchMedia('(max-width: 760px)').matches) { state.guide = !state.guide; render(); } }
-  else if (e.key === 'Escape') { if (!$('#confirm').classList.contains('hidden')) closeConfirm(false); else if (!$('#palette').classList.contains('hidden')) closePalette(); else if (dialogOpen()) closeDialog(); }
+  else if (e.key === 'Escape') { if (!$('#confirm').classList.contains('hidden')) closeConfirm(false); else if (!$('#palette').classList.contains('hidden')) closePalette(); else if (dialogOpen()) closeDialog(); else if (state.railOpen && railNarrow()) setRailOpen(false); }
   else if (e.key === 'Enter' && e.target.matches('tr[data-act]')) ACTIONS[e.target.dataset.act](e.target);
 });
 document.addEventListener('submit', (e) => {
@@ -139,7 +141,7 @@ document.addEventListener('input', (e) => {
   if (e.target.id === 'palette-input') drawPalette();
   if (e.target.matches('[data-rules]')) syncRules(e.target);
 });
-window.addEventListener('hashchange', () => { if (dialogOpen() && currentPath() !== 'projects/new') closeDialog(); closePalette(); if (!['guide'].includes(currentPath()) && !location.hash.includes('from=guide') && state.fromGuide && currentPath() === 'dashboard') state.fromGuide = false; render(); });
+window.addEventListener('hashchange', () => { state.railOpen = false; if (dialogOpen() && currentPath() !== 'projects/new') closeDialog(); closePalette(); if (!['guide'].includes(currentPath()) && !location.hash.includes('from=guide') && state.fromGuide && currentPath() === 'dashboard') state.fromGuide = false; render(); });
 
 // the first page: the sign-in side, unless a page was asked for (or this is the Phone Preview's frame)
 syncThemeButtons();

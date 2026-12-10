@@ -127,12 +127,40 @@ function timerChip() {
   return `<a href="#time/mine" class="inline-flex h-8 flex-none items-center gap-1.5 rounded-full bg-success-soft px-3 text-xs font-semibold text-success ring-1 ring-success/30" title="The timer is running">${ic('timer')}<span data-timer>${elapsed()}</span><span class="hidden font-normal 2xl:inline">${esc(TIMER.task)}</span></a>`;
 }
 
+/* The menu folds by itself below RAIL_FOLD_BELOW px (owner, 10/12/2026). Wider, the person's own toggle decides and is
+ * remembered. Narrower, the menu is an icon rail unless they open it, and opening it lays it over the page (the rail
+ * keeps its icon width in the row, so nothing moves or squeezes); it closes on a choice, on Esc and on the page. That
+ * opening is not remembered. 1000 px = the 240 px menu leaves the page 760 px, the width the phone layout stops at. */
+const RAIL_FOLD_BELOW = 1000;
+const RAIL_KEY = 'ois-rail-folded';
+const railMedia = window.matchMedia(`(max-width: ${RAIL_FOLD_BELOW - 1}px)`);
+const railNarrow = () => railMedia.matches;
+const railFolded = () => (railNarrow() ? !state.railOpen : state.collapsed);   // what is drawn now
+function setRailOpen(open) { state.railOpen = open; if (typeof render === 'function') render(); }
+function toggleRail() {
+  if (railNarrow()) { state.railOpen = !state.railOpen; } else {
+    state.collapsed = !state.collapsed;
+    try { localStorage.setItem(RAIL_KEY, state.collapsed ? '1' : '0'); } catch (_) { /* storage off */ }
+  }
+  render();
+}
+try { state.collapsed = localStorage.getItem(RAIL_KEY) === '1'; } catch (_) { /* storage off */ }
+railMedia.addEventListener('change', () => { state.railOpen = false; render(); });
+function syncRailToggle() {
+  const t = $('[data-act="toggle-rail"]'); if (!t) return;
+  const folded = railFolded();
+  t.setAttribute('aria-expanded', String(!folded));
+  t.setAttribute('aria-label', folded ? 'Unfold Menu' : 'Fold Menu');
+}
+
 function renderRail(info) {
-  const c = state.collapsed;
+  const c = railFolded();
+  const overlay = railNarrow() && state.railOpen;
   const rail = $('#rail');
-  rail.className = `flex flex-none flex-col bg-gradient-to-b from-sidebar to-sidebar-deep text-sidebar-foreground transition-all phone:hidden ${c ? 'w-rail-collapsed' : 'w-rail'}`;
+  rail.className = `relative flex-none transition-all phone:hidden ${railNarrow() ? 'w-rail-collapsed' : c ? 'w-rail-collapsed' : 'w-rail'}`;
   const u = me();
-  rail.innerHTML = `
+  rail.innerHTML = `${overlay ? '<div data-act="rail-close" class="fixed inset-0 z-30 bg-scrim"></div>' : ''}
+   <div data-rail-panel class="flex h-full flex-col bg-gradient-to-b from-sidebar to-sidebar-deep text-sidebar-foreground ${overlay ? 'absolute inset-y-0 left-0 z-40 w-rail shadow-pop' : 'w-full'}">
     <a href="#dashboard" class="flex flex-none items-center gap-2.5 pb-3 pt-4 ${c ? 'justify-center px-0' : 'px-3.5'}" aria-label="OIS Home">
       <img src="__LOGO__" alt="" class="h-11 w-11 flex-none drop-shadow-md" />
       ${c ? '' : '<span class="min-w-0 leading-tight"><b class="block text-base font-bold tracking-wide">OIS</b><span class="block text-2xs text-sidebar-muted">Office Internal System</span></span>'}
@@ -145,7 +173,9 @@ function renderRail(info) {
     <button type="button" data-act="account" class="flex flex-none items-center gap-2.5 border-t border-sidebar-border px-3 py-3 text-left hover:bg-sidebar-hover ${c ? 'justify-center' : ''}" aria-haspopup="menu">
       <span class="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-sidebar-accent text-xs font-semibold text-sidebar-accent-foreground">${esc(initials(u.fullName))}</span>
       ${c ? '' : `<span class="min-w-0 flex-1 leading-tight"><b class="block truncate text-sm">${esc(u.fullName)}</b><span class="block truncate text-2xs text-sidebar-muted">${esc(u.username)} · ${esc(state.role)}</span></span>${ic('chevron-up', 'icon text-sidebar-muted')}`}
-    </button>`;
+    </button>
+   </div>`;
+  syncRailToggle();
 }
 
 /* ---- the module tabs ---- */
@@ -237,11 +267,12 @@ const closePalette = () => $('#palette').classList.add('hidden');
 function renderDemoBar() {
   const DATA = { normal: 'Normal', empty: 'Empty', loading: 'Loading', error: 'Error' };
   const chip = (act, iconName, label) => `<button type="button" data-act="${act}" class="inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-background px-3 font-medium hover:bg-subtle">${ic(iconName)}${esc(label)}</button>`;
-  $('#demo-bar').innerHTML = `<span class="rounded-full bg-warning-soft px-2 py-1 font-semibold text-warning">Design Demo</span>
+  // below 1100 px the demo's own bar gives the top bar room (the menu has folded; the search must stay usable): no tag, icon-only Phone Preview
+  $('#demo-bar').innerHTML = `<span class="rounded-full bg-warning-soft px-2 py-1 font-semibold text-warning [@media(max-width:1099px)]:hidden">Design Demo</span>
     ${chip('demo-role', 'user-round', `As ${state.role}`)}
     ${chip('demo-data', 'database', `Data: ${DATA[state.data]}`)}
     ${chip('demo-show', 'eye', 'Show')}
-    <button type="button" data-act="phone-preview" class="inline-flex h-8 items-center gap-1.5 rounded-full bg-brand px-3 font-medium text-brand-foreground hover:opacity-90">${ic('smartphone')}Phone Preview</button>`;
+    <button type="button" data-act="phone-preview" aria-label="Phone Preview" class="inline-flex h-8 items-center gap-1.5 rounded-full bg-brand px-3 font-medium text-brand-foreground hover:opacity-90">${ic('smartphone')}<span class="[@media(max-width:1099px)]:hidden">Phone Preview</span></button>`;
 }
 
 /* ---- the guide's Ctrl+H panel (G1) ---- */
