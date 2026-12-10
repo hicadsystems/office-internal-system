@@ -1,8 +1,9 @@
 'use strict';
 
 /*
- * The Static Tables' rules: validation (required, length, range, the fixed choices, the linked
- * rows, no duplicates), the in-use check on delete, and the audit trail for every write.
+ * The Static Tables' rules: validation (required, length, pattern, range, the fixed choices, the colour,
+ * the linked rows, no duplicates), the system rows (never deleted; their code and category fixed), the in-use
+ * check on delete, and the audit trail for every write.
  */
 const db = require('../../db');
 const audit = require('../../shared/audit');
@@ -10,7 +11,8 @@ const { bySlug, stem } = require('./tables.config');
 const repo = require('./tables.repo');
 const { conflict, notFound, validationError } = require('../../shared/errors');
 
-const PAGE_SIZE = 25;
+// 10 rows a page (owner, 10/12/2026); Print List (P1) is not paged
+const PAGE_SIZE = 10;
 
 function tableOf(slug) {
   const cfg = bySlug(slug);
@@ -22,6 +24,8 @@ function tableOf(slug) {
 function decorate(_cfg, row) {
   return row;
 }
+
+const optionValue = (o) => (o && typeof o === 'object' ? o.value : o);
 
 function toId(raw) {
   const id = Number.parseInt(raw, 10);
@@ -39,6 +43,8 @@ async function getMeta(slug) {
     max: c.max,
     min: c.min,
     options: c.options,
+    fixed: !!c.fixed,
+    flag: !!c.flag,
     blank: c.blank,
     hint: c.hint,
     upper: !!c.upper,
@@ -115,10 +121,11 @@ async function validate(cfg, body, existingId, conn) {
       let v = String(raw).trim().replace(/\s+/g, ' ');
       if (c.upper) v = v.toUpperCase();
       if (c.max && v.length > c.max) fields[c.key] = `${c.label} can be at most ${c.max} characters.`;
+      else if (c.pattern && !c.pattern.test(v)) fields[c.key] = `${c.label}: use capital letters, digits and _ only.`;
       else values[c.key] = v;
-    } else if (c.type === 'select') {
+    } else if (c.type === 'select' || c.type === 'color') {
       const v = String(raw).trim();
-      if (!c.options.includes(v)) fields[c.key] = `${c.label}: pick from the list.`;
+      if (!c.options.map(optionValue).includes(v)) fields[c.key] = `${c.label}: pick from the list.`;
       else values[c.key] = v;
     } else if (c.type === 'number') {
       const n = Number(raw);
@@ -145,8 +152,26 @@ async function validate(cfg, body, existingId, conn) {
     ? true
     : !(input.is_active === false || input.is_active === 0 || input.is_active === '0' || input.is_active === 'false');
 
+  // the Sort Order field: a whole number, or empty (a new row goes last; an edited row keeps its place)
+  let sortOrder = null;
+  const rawSort = input.sort_order;
+  if (rawSort !== undefined && rawSort !== null && String(rawSort).trim() !== '') {
+    const n = Number(rawSort);
+    if (!Number.isInteger(n) || n < 0 || n > 65535) fields.sort_order = 'Sort Order must be a whole number from 0 to 65535.';
+    else sortOrder = n;
+  }
+
   if (Object.keys(fields).length) throw validationError('Please correct the highlighted fields.', fields);
-  return { values, active };
+  return { values, active, sortOrder };
+}
+
+/** A system row's fixed columns (its code and category) stay as they are: 409 SYSTEM_ROW. */
+function guardSystemRow(cfg, before, values) {
+  if (!before || !before.is_system) return;
+  const changed = cfg.columns.filter((c) => c.fixed && String(values[c.key] ?? '') !== String(before[c.key] ?? ''));
+  if (!changed.length) return;
+  const names = changed.map((c) => c.label.toLowerCase()).join(' and ');
+  throw conflict(`This is a system ${cfg.item.toLowerCase()}: the code depends on it, so its ${names} cannot change. Its name, colour and order can.`, 'SYSTEM_ROW');
 }
 
 /** A duplicate that slipped past the check (two saves at once) is the same message. */
@@ -159,8 +184,8 @@ async function create(slug, body, actor) {
   const cfg = tableOf(slug);
   try {
     const id = await db.transaction(async (tx) => {
-      const { values, active } = await validate(cfg, body, null, tx.connection);
-      const newId = await repo.insert(cfg, values, active, actor && actor.userId, tx.connection);
+      const { values, active, sortOrder } = await validate(cfg, body, null, tx.connection);
+      const newId = await repo.insert(cfg, values, active, sortOrder, actor && actor.userId, tx.connection);
       for (const c of cfg.columns.filter((x) => x.type === 'multi')) await repo.setMulti(c, newId, values[c.key] || [], tx.connection);
       const after = await repo.rawRow(cfg, newId, tx.connection);
       await audit.record(tx, actor, { action: 'INSERT', table: cfg.table, recordId: newId, after });
@@ -179,8 +204,10 @@ async function update(slug, rawId, body, actor) {
     await db.transaction(async (tx) => {
       const before = id ? await repo.rawRow(cfg, id, tx.connection) : null;
       if (!before) throw notFound(`That ${cfg.item.toLowerCase()} was not found.`);
-      const { values, active } = await validate(cfg, body, id, tx.connection);
-      await repo.update(cfg, id, values, active, tx.connection);
+      await repo.findById(cfg, id, tx.connection, { lock: true });
+      const { values, active, sortOrder } = await validate(cfg, body, id, tx.connection);
+      guardSystemRow(cfg, before, values);
+      await repo.update(cfg, id, values, active, sortOrder, actor && actor.userId, tx.connection);
       for (const c of cfg.columns.filter((x) => x.type === 'multi')) await repo.setMulti(c, id, values[c.key] || [], tx.connection);
       const after = await repo.rawRow(cfg, id, tx.connection);
       await audit.record(tx, actor, { action: 'UPDATE', table: cfg.table, recordId: id, before, after });
@@ -204,6 +231,9 @@ async function remove(slug, rawId, actor) {
       const before = id ? await repo.rawRow(cfg, id, tx.connection) : null;
       if (!before) throw notFound(`That ${cfg.item.toLowerCase()} was not found.`);
       await repo.findById(cfg, id, tx.connection, { lock: true });
+      if (before.is_system) {
+        throw conflict(`This is a system ${cfg.item.toLowerCase()}: the code depends on it, so it cannot be deleted. Its name, colour and order can change.`, 'SYSTEM_ROW');
+      }
       const usage = await repo.usageCounts(cfg, id, tx.connection);
       if (usage.length) throw refused(usageText(usage));
       await repo.remove(cfg, id, tx.connection);

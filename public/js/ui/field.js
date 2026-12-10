@@ -6,6 +6,8 @@
  *   textInput({ name, id, type, value, placeholder, required, ...attrs })
  *   selectInput({ name, id, options, value, placeholder })
  *     options: ['A', 'B'] or [{ value, label }]; placeholder: the empty first option ('-- Select --'), null for none
+ *   toggleInput({ name, checked, label, disabled })   an on/off switch with its label beside it (a checkbox
+ *     underneath: read `.checked` on the input named `name`)
  *   setFieldError(scope, name, message)   shows an error under the control named `name`
  *   setFieldErrors(scope, { name: message })   clears, then shows each (the API's error.fields)
  *   clearFieldErrors(scope)
@@ -58,6 +60,16 @@ export function selectInput({ name, id, options = [], value = '', placeholder = 
     select.appendChild(node);
   }
   return select;
+}
+
+export function toggleInput({ name, checked = false, label = '', disabled = false } = {}) {
+  const input = h('input', { type: 'checkbox', name, className: 'peer sr-only', disabled });
+  input.checked = !!checked;
+  return h('label', { className: cx('flex items-center gap-3 text-sm', disabled ? 'cursor-default opacity-70' : 'cursor-pointer'), dataset: { toggle: name } }, [
+    input,
+    h('span', { className: 'relative h-6 w-11 flex-none rounded-full bg-muted ring-1 ring-input transition-colors after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-background after:shadow after:transition-transform peer-checked:bg-primary peer-checked:after:translate-x-5 peer-focus-visible:ring-4 peer-focus-visible:ring-ring/20', 'aria-hidden': 'true' }),
+    h('span', { text: label }),
+  ]);
 }
 
 // The box to colour: a converted select draws its border on its search field.

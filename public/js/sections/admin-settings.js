@@ -3,7 +3,8 @@
  * reveal limits, reminder days...), one card per module with a plain label, the value with its unit
  * and the description under it. Edit opens a dialog (a bottom sheet on a phone) with the group's
  * values; the server checks them, a confirmation states what changes, a toast follows. A change takes
- * effect at once. With no setting yet (S0), the page says so.
+ * effect at once. With no setting yet (S0), the page says so. A time zone (unit 'zone', WP2) is a name such as
+ * Africa/Lagos, typed in its own field; the server checks it is one it knows.
  *
  *   mountAdminSettings(outlet, { info })      (the page's `view` in core/nav.js)
  */
@@ -21,7 +22,7 @@ import { toast } from '../ui/toast.js';
 import { emptyState } from '../ui/empty-state.js';
 
 const UNIT = { minutes: ['minute', 'minutes'], hours: ['hour', 'hours'], days: ['day', 'days'], count: ['', ''], tries: ['try', 'tries'] };
-const withUnit = (value, unit) => `${value} ${(UNIT[unit] || ['', ''])[Number(value) === 1 ? 0 : 1]}`.trim();
+const withUnit = (value, unit) => (unit === 'zone' ? String(value) : `${value} ${(UNIT[unit] || ['', ''])[Number(value) === 1 ? 0 : 1]}`.trim());
 
 export async function mountAdminSettings(outlet, { info } = {}) {
   let groups = (await api.get('/api/settings')).data;
@@ -49,8 +50,12 @@ export async function mountAdminSettings(outlet, { info } = {}) {
   function openEdit(g) {
     const form = h('form', { className: 'space-y-3', novalidate: true, autocomplete: 'off' }, g.items.map((i) => field({
       label: i.label,
-      hint: `${i.min} to ${i.max} (${(UNIT[i.unit] || ['', ''])[1]}). ${i.help || i.description || ''}`.trim(),
-      control: textInput({ name: i.key, value: i.value === null ? '' : String(i.value), inputmode: 'numeric', maxlength: 3, autocomplete: 'off' }),
+      hint: i.unit === 'zone'
+        ? (i.help || i.description || '')
+        : `${i.min} to ${i.max} (${(UNIT[i.unit] || ['', ''])[1]}). ${i.help || i.description || ''}`.trim(),
+      control: i.unit === 'zone'
+        ? textInput({ name: i.key, value: i.value === null ? '' : String(i.value), maxlength: 64, autocomplete: 'off', spellcheck: 'false' })
+        : textInput({ name: i.key, value: i.value === null ? '' : String(i.value), inputmode: 'numeric', maxlength: 4, autocomplete: 'off' }),
     })));
     const dlg = openDialog({ title: `Edit ${g.label} Settings`, size: 'md', body: form });
     const save = button({ label: 'Save', icon: 'check', variant: 'primary', type: 'submit', attrs: { form: 'settings-form' } });
@@ -64,6 +69,12 @@ export async function mountAdminSettings(outlet, { info } = {}) {
       const changes = [];
       for (const i of g.items) {
         const v = (form.querySelector(`[name="${CSS.escape(i.key)}"]`).value || '').trim();
+        if (i.unit === 'zone') {
+          if (!v) { errors[i.key] = 'Enter a time zone name such as Africa/Lagos.'; continue; }
+          values[i.key] = v;
+          if (v !== String(i.value)) changes.push(`${i.label}: ${i.value} to ${v}`);
+          continue;
+        }
         if (!/^\d+$/.test(v)) { errors[i.key] = 'Enter a whole number.'; continue; }
         if (Number(v) < i.min || Number(v) > i.max) { errors[i.key] = `Use a number from ${i.min} to ${i.max}.`; continue; }
         values[i.key] = Number(v);

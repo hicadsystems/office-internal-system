@@ -1,7 +1,7 @@
 'use strict';
 
 /*
- * Static Tables: one engine for the 16 tables (tables.config.js). A privilege per table,
+ * Static Tables: one engine for every lookup table (tables.config.js). A privilege per table,
  * screen `tables.<slug>` with view, add, edit and delete; Manage Roles groups them under
  * Static Tables.
  */

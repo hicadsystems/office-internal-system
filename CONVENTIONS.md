@@ -79,7 +79,8 @@ office-internal-system/
 │  ├─ middleware/               # auth.js (session), access.js (privileges), error.js, rate-limit.js
 │  ├─ shared/                   # audit.js, password.js, totp.js, errors.js, dates.js, excel.js, mail/, settings/,
 │  │                            # crypto/ (key-provider.js, aes-gcm.js: the only code that touches the master key),
-│  │                            # jobs/ (the daily jobs), printouts/ (renderPdf: Chromium and Handlebars)
+│  │                            # jobs/ (the daily jobs), printouts/ (renderPdf: Chromium and Handlebars),
+│  │                            # backup/ (the nightly backup and its restore, with a small tar writer: WP2)
 │  ├─ templates/printouts/      # the printout templates (.hbs), partials, printout.css, helpers.js, fonts: D3's approved design
 │  └─ modules/
 │     ├─ index.js               # module registration: mounts every <module>/<module>.module.js
@@ -111,7 +112,8 @@ office-internal-system/
 │  ├─ build-icons.js, build-pwa-icons.js
 │  ├─ checks/                   # the CI rule checks: colours, choices.js, commit messages, forbidden files, secrets
 │  ├─ cron/daily.js             # the daily cron entry: runs every registered job once a day
-│  ├─ cron/backup.js            # the nightly encrypted database backup
+│  ├─ cron/backup.js            # the nightly encrypted backup: the database, photos and logos (WP2)
+│  ├─ backup/restore.js         # checks a backup, or restores it into an empty database (npm run backup:restore)
 │  ├─ check-host.js             # S0's host check: database, session, mail, encrypt and decrypt, one PDF, Node version
 │  ├─ admin-create.js           # makes the first administrator in production (no demo seeds there)
 │  ├─ vault/                    # keygen.js, rotate-key.js, seed-demo.js (development only), restore-drill.js
@@ -128,7 +130,7 @@ office-internal-system/
 │  ├─ handbook/                 # the technical handbook, Word and PDF (K1)
 │  └─ runbooks/                 # hosting.md (what the host allows), deployment.md, database-recovery.md,
 │                               # restore-drill.md, key-custody.md, vps-migration.md, incident-troubleshooting.md
-├─ storage/                     # mail/ (development e-mail), backups/ (encrypted dumps), imports/ (deleted after use), photos/ (profile photos, WP1), logos/ (project logos, WP3): gitignored
+├─ storage/                     # mail/ (development e-mail), backups/ (the encrypted backups), imports/ (deleted after use), photos/ (profile photos, WP1), logos/ (project logos, WP3): gitignored
 ├─ tests/e2e/                   # Playwright walkthroughs, one per module
 ├─ migrate.js                   # migration CLI
 ├─ tailwind.config.js
@@ -235,7 +237,14 @@ key (with an action: `view`, `add`, `edit`, `delete`, `approve`).
   | `ref_tech_stack` | `category`: frontend, backend, database, hosting |
   | `ref_project_type`, `ref_engagement_type`, `ref_deployment_status`, `ref_task_type`, `ref_task_priority`, `ref_payment_method` | none |
 
-  `color` holds a token name (`success`, `warning`, `info`, `error`, `brand`, `muted`), never a hex value.
+  `color` holds a token name (`success`, `warning`, `info`, `error`, `brand`, `muted`), never a hex value, picked
+  from swatches on the Static Tables page. A `code` is capital letters, digits and `_` (at most 30), unique in its table;
+  a name is unique in its table. WP2 built the first nine (migration `20261210_020001`, seed `003_lookups.sql`);
+  `ref_payment_method` comes with billing (WP11).
+  **The system rows** (`is_system = 1`, seeded, never set through the API): one project status per category (Legacy
+  included), one task status per category, the Live and Staging environment types (Live with `is_production = 1`),
+  the Succeeded and Failed deployment statuses and the Normal priority. Code that needs one of them finds it by its
+  `code` (or a status by its category), never by its name or id.
   Dropdowns list `is_active = 1` sorted by `sort_order, name`; a record that holds a value since made inactive still
   shows it. A row with `is_system = 1` cannot be deleted and its `code` and category cannot change: the code
   depends on it.
@@ -390,12 +399,20 @@ module.exports = {
   users services.
 - **The screens hide what a person may not do**: `can(screen, action)` decides every button, tab and menu item.
 - **Static Tables**: one engine for every `ref_` table, driven by `tables.config.js` (from CIRERMS). Screen
-  `tables.<slug>`; a row in use is refused with 409 `IN_USE` and made inactive instead; every table has Print List.
+  `tables.<slug>`; a row in use is refused with 409 `IN_USE` and made inactive instead; a system row's delete, and a
+  change to its code or category, are refused with 409 `SYSTEM_ROW` (its name, colour, order and status may change);
+  every table has Print List (P1). Only administrators hold the `tables.*` privileges: the Developer role is granted
+  none, and every screen's dropdowns read the lists through `/api/lookups` (`lookups.repo.js` names each table, with
+  its category or `is_production`), which needs no grant. 10 rows a page.
 - **Settings** (`src/shared/settings`): values the business may change, named `<module>.<rule>`
   (`auth.lockout_attempts`, `vault.reauth_minutes`, `vault.reveals_per_hour`, `vault.rotation_days`,
   `hosting.reminder_days`, `system.time_zone`, `time.edit_days`, `billing.currency`, `billing.tax_rate`,
   `billing.payment_days`, `billing.invoice_prefix`, `billing.default_rate`, `billing.company_details`,
   `billing.payment_details`), added by a package's seed with `INSERT IGNORE` and shown on the Settings page.
+  `settings.groups.js` lists each group's settings with a unit and limits; most are whole numbers, and a time zone
+  (unit `zone`, an IANA name such as `Africa/Lagos`, checked against the zones Node knows) is the one text kind. WP2
+  added the **System** group (`system.time_zone`, placeholder `Africa/Lagos`) and `vault.drill_days` (90, D5) to the
+  **Vault** group, where WP6 adds the vault's other settings.
 
 ### Sign-in and 2FA
 
@@ -629,7 +646,14 @@ CIRERMS's printouts, unchanged in how they work (CIRERMS `CONVENTIONS.md`, *Fron
 - **Backups**: a nightly `mysqldump`, compressed and encrypted with `BACKUP_KEY` (not the vault key), **together with
   `storage/photos/` and `storage/logos/`** (owner, 10/12/2026: restored with the database), kept in `storage/backups/` for
   14 days and copied off the server. The vault key is never stored with a backup; its offline
-  copies are held by two administrators.
+  copies are held by two administrators. Built in WP2 (`src/shared/backup/`, `scripts/cron/backup.js`): one file a
+  night, `ois-backup-<UTC time>.tar.gz.enc`, a plain tar (`manifest.json`, `database.sql`, `photos/`, `logos/`) gzipped
+  and encrypted with AES-256-GCM through `src/shared/crypto/aes-gcm.js` (which refuses a `BACKUP_KEY` equal to a vault
+  key). Only those entries are ever added: never `.env`, a key file, other backups, mail or imports. A failure e-mails the
+  active administrators and exits non-zero. `npm run backup:restore -- <file> --check` checks a backup;
+  without `--check` it restores into an **empty** database (`--force` to load over one) and puts the photos and logos
+  back. The steps: `docs/runbooks/database-recovery.md`. `mysqldump` and `mysql` run as programs (`MYSQLDUMP_PATH`,
+  `MYSQL_PATH` when not on the `PATH`), with the password in a temporary owner-only file, never on the command line.
 - **Access gate**: an IP allowlist (cPanel IP Blocker or `.htaccess`) or Cloudflare Access in front of the app if the
   host allows it (S0 finds out). Whatever the answer: 2FA, rate limits, lockout and a strict CSP.
 - Configuration (paths, database, mail, key location, `PDF_*`) comes only from `.env` or the cPanel app's variables.

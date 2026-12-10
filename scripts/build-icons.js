@@ -32,6 +32,8 @@ const ICONS = [
   'database', 'chart-column', 'shield-user', 'key-round', 'history', 'eye-off', 'lock-keyhole', 'lock-keyhole-open', 'rotate-ccw',
   // accounts and security (WP1): two-step sign-in, Forgot Password, Reset 2FA
   'smartphone', 'mail', 'arrow-right', 'shield-alert',
+  // Static Tables (WP2): the colour swatches and the Production pill
+  'palette', 'shield',
   // light and dark
   'sun', 'moon',
 ];

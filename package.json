@@ -28,6 +28,7 @@
     "check:host": "node scripts/check-host.js",
     "cron:daily": "node scripts/cron/daily.js",
     "cron:backup": "node scripts/cron/backup.js",
+    "backup:restore": "node scripts/backup/restore.js",
     "printouts:render": "node docs/design/printouts/render.js"
   },
   "dependencies": {

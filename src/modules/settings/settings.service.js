@@ -5,6 +5,13 @@ const settings = require('../../shared/settings');
 const { validationError, notFound } = require('../../shared/errors');
 const { GROUPS } = require('./settings.groups');
 
+/** The time zones this Node knows (IANA names), and UTC. */
+const ZONES = new Set([...(typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : []), 'UTC']);
+const isZone = (v) => {
+  if (ZONES.has(v)) return true;
+  try { new Intl.DateTimeFormat('en-GB', { timeZone: v }); return /^[A-Za-z_]+(\/[A-Za-z0-9_+-]+)*$/.test(v); } catch (_e) { return false; }
+};
+
 /** The groups with each setting's current value and description. */
 async function listGroups(conn = null) {
   const rows = new Map((await settings.list('', conn)).map((r) => [r.key, r]));
@@ -39,6 +46,13 @@ async function updateGroup(groupKey, body, actor) {
     const next = {};
     for (const i of group.items) {
       if (!stored.has(i.key)) throw notFound(`The setting ${i.key} is missing. Run the seeds.`);
+      if (i.unit === 'zone') {
+        if (!Object.prototype.hasOwnProperty.call(sent, i.key)) { next[i.key] = stored.get(i.key); continue; }
+        const zone = typeof sent[i.key] === 'string' ? sent[i.key].trim() : '';
+        if (!zone || zone.length > 64 || !isZone(zone)) { errors[i.key] = 'Enter a time zone name such as Africa/Lagos.'; continue; }
+        next[i.key] = zone;
+        continue;
+      }
       if (!Object.prototype.hasOwnProperty.call(sent, i.key)) { next[i.key] = Number(stored.get(i.key)); continue; }
       const raw = sent[i.key];
       const text = typeof raw === 'number' ? String(raw) : typeof raw === 'string' ? raw.trim() : '';
@@ -60,7 +74,8 @@ async function updateGroup(groupKey, body, actor) {
     const changed = [];
     for (const i of group.items) {
       if (!Object.prototype.hasOwnProperty.call(sent, i.key)) continue;
-      if (String(next[i.key]) === String(Number(stored.get(i.key)))) continue;
+      const was = i.unit === 'zone' ? stored.get(i.key) : String(Number(stored.get(i.key)));
+      if (String(next[i.key]) === was) continue;
       await settings.set(tx, actor, i.key, String(next[i.key]));
       changed.push(i.key);
     }

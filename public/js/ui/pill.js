@@ -1,7 +1,8 @@
 /*
  * pill: a small rounded status label ("Current", "Soon", a count).
  *
- *   pill(text, tone, icon)  tone: 'success' | 'warning' | 'info' | 'error' | 'neutral'; icon: an optional Lucide name
+ *   pill(text, tone, icon)  tone: 'success' | 'warning' | 'info' | 'error' | 'brand' | 'muted' | 'neutral' (muted and
+ *                           neutral look the same: muted is the Static Tables' colour name); icon: an optional Lucide name
  *                           drawn before the text (the 2FA column's shield), as the demo's kit does
  *   pillClass(tone)         the class string, for HTML templates
  *
@@ -17,6 +18,8 @@ export const PILL = {
   warning: `${BASE} bg-warning-soft text-warning`,
   info: `${BASE} bg-info-soft text-info`,
   error: `${BASE} bg-error-soft text-error`,
+  brand: `${BASE} bg-brand/10 text-brand`,
+  muted: `${BASE} bg-muted text-muted-foreground`,
   neutral: `${BASE} bg-muted text-muted-foreground`,
 };
 

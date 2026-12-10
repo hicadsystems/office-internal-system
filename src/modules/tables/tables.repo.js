@@ -13,9 +13,9 @@ const own = (cfg) => cfg.columns.filter((c) => c.type !== 'multi' && c.type !== 
 const refs = (cfg) => cfg.columns.filter((c) => c.type === 'ref');
 const multis = (cfg) => cfg.columns.filter((c) => c.type === 'multi');
 
-/** SELECT list and joins for a table's rows: its columns, is_active and each ref's name. */
+/** SELECT list and joins for a table's rows: its columns, sort_order, is_active, is_system and each ref's name. */
 function shape(cfg) {
-  const select = ['t.id', ...own(cfg).map((c) => `t.${q(c.key)}`), 't.sort_order', 't.is_active'];
+  const select = ['t.id', ...own(cfg).map((c) => `t.${q(c.key)}`), 't.sort_order', 't.is_active', 't.is_system'];
   const joins = [];
   refs(cfg).forEach((c) => {
     select.push(`j_${c.key}.name AS ${q(`${stem(c.key)}_name`)}`);
@@ -107,9 +107,10 @@ async function nextSortOrder(cfg, conn = null) {
   return Number(rows[0].next);
 }
 
-async function insert(cfg, values, isActive, createdBy, conn = null) {
+/** A new row; sortOrder null puts it last. Never a system row (only seeds make those). */
+async function insert(cfg, values, isActive, sortOrder, createdBy, conn = null) {
   const keys = own(cfg).map((c) => c.key);
-  const sortOrder = await nextSortOrder(cfg, conn);
+  if (sortOrder === null || sortOrder === undefined) sortOrder = await nextSortOrder(cfg, conn);
   const res = await db.query(
     `INSERT INTO ${q(cfg.table)} (${keys.map(q).join(', ')}, sort_order, is_active, created_by) VALUES (${keys.map(() => '?').join(', ')}, ?, ?, ?)`,
     [...keys.map((k) => values[k]), sortOrder, isActive ? 1 : 0, createdBy || null],
@@ -118,13 +119,13 @@ async function insert(cfg, values, isActive, createdBy, conn = null) {
   return res.insertId;
 }
 
-async function update(cfg, id, values, isActive, conn = null) {
+/** Changes a row's columns and status, and its sort order when one is given (is_system never changes here). */
+async function update(cfg, id, values, isActive, sortOrder, updatedBy, conn = null) {
   const keys = own(cfg).map((c) => c.key);
-  await db.query(
-    `UPDATE ${q(cfg.table)} SET ${keys.map((k) => `${q(k)} = ?`).join(', ')}, is_active = ? WHERE id = ?`,
-    [...keys.map((k) => values[k]), isActive ? 1 : 0, id],
-    conn
-  );
+  const sets = [...keys.map((k) => `${q(k)} = ?`), 'is_active = ?', 'updated_by = ?'];
+  const params = [...keys.map((k) => values[k]), isActive ? 1 : 0, updatedBy || null];
+  if (sortOrder !== null && sortOrder !== undefined) { sets.push('sort_order = ?'); params.push(sortOrder); }
+  await db.query(`UPDATE ${q(cfg.table)} SET ${sets.join(', ')} WHERE id = ?`, [...params, id], conn);
 }
 
 async function setMulti(column, ownerId, ids, conn = null) {
