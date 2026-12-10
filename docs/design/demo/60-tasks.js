@@ -25,7 +25,7 @@ function taskCard(t, { draggable = true } = {}) {
 }
 
 function tasksHeader(title, subtitle) {
-  return pageHeader(title, subtitle, `${printBtn('Task Report')}${can('tasks.board', 'add') ? button('New Task', { icon: 'plus', variant: 'primary', act: 'task-form' }) : ''}`);
+  return pageHeader(title, subtitle, `${printBtn('Task Report')}${exportBtn('Tasks')}${can('tasks.board', 'add') ? button('New Task', { icon: 'plus', variant: 'primary', act: 'task-form' }) : ''}`);
 }
 
 /* ---- the board ---- */
@@ -76,7 +76,8 @@ function viewTaskList() {
   return tasksHeader('Tasks', 'Every task, 25 a page, filtered your way') + `<div class="[&_.w-48]:w-40">${toolbar({ search: 'Search tasks by key or title', filters, count: `${TASKS.length} tasks` })}</div>` + taskListView(TASKS);
 }
 function viewMyTasks() {
-  const mine = TASKS.filter((t) => t.assigneeId === me().id && taskStatus(t).category !== 'done').sort((a, b) => (a.due || Infinity) - (b.due || Infinity));
+  const f = activeFilter('tasks/mine');
+  const mine = TASKS.filter((t) => t.assigneeId === me().id && taskStatus(t).category !== 'done' && (f !== 'overdue' || (t.due && daysUntil(t.due) < 0))).sort((a, b) => (a.due || Infinity) - (b.due || Infinity));
   const groups = [['Overdue', (t) => t.due && daysUntil(t.due) < 0], ['Due This Week', (t) => t.due && daysUntil(t.due) >= 0 && daysUntil(t.due) <= 7], ['Later', (t) => !t.due || daysUntil(t.due) > 7]];
   return tasksHeader('My Tasks', `Assigned to ${me().fullName} and not done, soonest first`)
     + dataState(mine.length ? `<div class="grid gap-4">${groups.map(([label, test]) => { const list = mine.filter(test); return list.length ? `<section><h2 class="mb-2 text-2xs font-semibold uppercase tracking-widest text-muted-foreground">${label} · ${list.length}</h2><div class="grid grid-cols-3 gap-3 phone:grid-cols-1">${list.map((t) => taskCard(t, { draggable: false })).join('')}</div></section>` : ''; }).join('')}</div>` : card(emptyState('circle-check', 'Nothing Assigned to You', 'Tasks assigned to you show here.'), { padded: false }), card(emptyState('circle-check', 'Nothing Assigned to You', 'Tasks assigned to you show here.'), { padded: false }));
@@ -124,12 +125,13 @@ function openTask(id) {
         ['Sprint', t.sprintId ? sprintById(t.sprintId).name : 'Backlog'],
         ['Points', t.points === null || t.points === undefined ? null : String(t.points)],
         ['Parent', null],
-      ])}</aside></div>`,
+      ])}${canEdit ? taskWork(t) : ''}</aside></div>`,
     foot: `${canEdit && can('tasks.board', 'delete') ? button('Delete', { icon: 'trash-2', variant: 'ghost', cls: 'mr-auto text-destructive phone:mr-0', act: 'task-delete', data: { id: t.id } }) : ''}${button('Close', { act: 'close' })}${canEdit ? button('Edit', { icon: 'pencil', variant: 'primary', act: 'task-form', data: { id: t.id } }) : ''}`,
   });
 }
 function openTaskForm(id, projectId) {
   const t = id ? taskById(id) : null;
+  window.editingTask = t ? t.id : null; // which task the form saves (demo/86-flows.js)
   const pid = t ? t.projectId : Number(projectId) || boardProject;
   const o = (slug) => STATIC.find((x) => x.slug === slug).rows.filter((r) => r.active).map((r) => ({ value: r.code, label: r.name }));
   openDialog({
@@ -148,7 +150,7 @@ function openTaskForm(id, projectId) {
       ${field('Points', input('points', t && t.points !== null && t.points !== undefined ? t.points : '', { type: 'number', attrs: 'min="0" max="100"' }), { optional: true, hint: 'A whole number from 0 to 100.' })}
       ${field('Parent Task', select('parent', TASKS.filter((x) => x.projectId === pid && x.id !== (t && t.id)).map((x) => ({ value: x.id, label: `${x.id} ${x.title}` })), '', 'None (a task, not a subtask)'), { optional: true, span: 'col-span-2 phone:col-span-1', hint: 'A subtask belongs to a task; a subtask cannot have subtasks.' })}
     </form>`,
-    foot: saveFoot(t ? 'Save' : 'Add Task', { icon: t ? 'check' : 'plus' }),
+    foot: saveFoot(t ? 'Save' : 'Add Task', { icon: t ? 'check' : 'plus', act: 'task-save' }),
   });
 }
 /** Moving a task without dragging: a Move menu (a sheet on a phone). */

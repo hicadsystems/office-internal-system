@@ -24,6 +24,7 @@ take before you start, so two people never take the same one.
 | 0 | `wave-0-skeleton-and-design.md` | D2 Design: the vault and tasks pages | `design-vault-tasks` | D1 | Sonnet 5.5 · medium | M | none | none |
 | 0 | `wave-0-skeleton-and-design.md` | D3 Design: the printouts (HTML templates, design only) | `design-printouts` | D1 | Sonnet 5.5 · medium | M | none | none |
 | 0 | `wave-0-skeleton-and-design.md` | D4 Design: the sprints, time and billing pages and their printouts | `design-sprints-time-billing` | D2, D3 | Sonnet 5.5 · medium | L | none | none |
+| 0 | `wave-0-skeleton-and-design.md` | D5 Design: the demo's missing pages and flows (imports, vault operations, dashboard, exports, e-mails, the two journeys) | `design-gaps` | nothing (D1 to D4 are merged) | Sonnet 5.5 · medium | L | none | none |
 | 1 | `wave-1-foundation.md` | WP1 Accounts and security: 2FA, lockout, Forgot Password, users, roles, audit trail | `accounts` | S0, D1 | Opus 5.5 · high | L | `01` | `002_accounts.sql` |
 | 1 | `wave-1-foundation.md` | WP2 Static Tables, settings and backups | `static-tables` | S0, D1 | Sonnet 5.5 · medium | M | `02` | `003_lookups.sql` |
 | 1 | `wave-1-foundation.md` | C1 CI on every push, and the owner's deploy | `ci` | S0 | Sonnet 5.5 · medium | M | none | none |

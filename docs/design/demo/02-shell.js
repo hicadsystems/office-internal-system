@@ -29,6 +29,7 @@ const AREAS = [
     { key: 'users', label: 'Users', short: 'Users', icon: 'users', href: 'admin/users', screen: 'admin.users' },
     { key: 'roles', label: 'Roles', short: 'Roles', icon: 'shield-user', href: 'admin/roles', screen: 'admin.roles' },
     { key: 'audit', label: 'Audit Trail', short: 'Audit', icon: 'history', href: 'admin/audit', screen: 'admin.audit' },
+    { key: 'imports', label: 'Imports', short: 'Imports', icon: 'file-up', href: 'admin/imports', screen: 'imports.clients' },
     { key: 'tables', label: 'Static Tables', short: 'Tables', icon: 'database', href: `tables/${STATIC[0].slug}`, screen: `tables.${STATIC[0].slug}` },
     { key: 'settings', label: 'Settings', short: 'Settings', icon: 'sliders-horizontal', href: 'admin/settings', screen: 'admin.settings' },
   ] },
@@ -40,7 +41,7 @@ const moduleHref = (m) => (m.soon ? `soon/${m.key}` : m.href);
 const MODULE_TABS = {
   tables: STATIC.map((t) => ({ route: `tables/${t.slug}`, label: t.tab })),
   tasks: [{ route: 'tasks/board', label: 'Board' }, { route: 'tasks/list', label: 'List' }, { route: 'tasks/mine', label: 'My Tasks' }],
-  vault: [{ route: 'vault', label: 'My Secrets' }, { route: 'vault/company', label: 'Company Secrets', screen: 'vault.company' }, { route: 'vault/offboarding', label: 'Offboarding Report', screen: 'vault.offboarding' }],
+  vault: [{ route: 'vault', label: 'My Secrets' }, { route: 'vault/company', label: 'Company Secrets', screen: 'vault.company' }, { route: 'vault/offboarding', label: 'Offboarding Report', screen: 'vault.offboarding' }, { route: 'vault/import', label: 'Import Passwords', screen: 'imports.secrets' }, { route: 'vault/operations', label: 'Restore Drill and Keys', screen: 'vault.operations' }],
 };
 const BOTTOM = [
   { key: 'dashboard', label: 'Home', icon: 'house', href: 'dashboard' },
@@ -73,6 +74,11 @@ const ROUTES = [
   ['vault', 'vault', 'Vault', 'viewVault'],
   ['vault/company', 'vault', 'Company Secrets', 'viewCompanySecrets', 'Company'],
   ['vault/offboarding', 'vault', 'Offboarding Report', 'viewOffboarding', 'Offboarding'],
+  ['vault/import', 'vault', 'Import Passwords', 'viewVaultImport', 'Import'],
+  ['vault/operations', 'vault', 'Restore Drill and Keys', 'viewVaultOps', 'Drill and Keys'],
+  ['admin/imports', 'imports', 'Imports', 'viewImports', 'Imports'],
+  ['emails', null, 'E-mails the System Sends', 'viewEmails', 'E-mails'],
+  ['emails/:id', null, 'E-mails the System Sends', 'viewEmails', 'E-mails', 'emails'],
   ['sprints', 'sprints', 'Backlog and Sprints', 'viewBacklog', 'Sprints'],
   ['time/mine', 'my-time', 'My Time', 'viewMyTime'],
   ['time/team', 'team-time', 'Team Time', 'viewTeamTime'],
@@ -95,6 +101,8 @@ function matchRoute(path) {
   return null;
 }
 const currentPath = () => (location.hash.replace(/^#\/?/, '').split('?')[0] || 'dashboard');
+/** The hash's query (a tile of the Dashboard opens a list with ?filter=...): see demo/26-filters.js. */
+const currentQuery = () => new URLSearchParams(location.hash.includes('?') ? location.hash.split('?')[1] : '');
 
 /* ---- the theme (as js/core/theme.js) ---- */
 const THEME_KEY = 'ois-theme';
@@ -116,7 +124,7 @@ const toggleTheme = () => setTheme(currentTheme() === 'dark' ? 'light' : 'dark')
 /* the running timer: a chip in the top bar (desktop) and on My Time; it counts from started_at, nothing runs on the server */
 function timerChip() {
   if (!timerOn()) return '';
-  return `<a href="#time/mine" class="inline-flex h-8 flex-none items-center gap-1.5 rounded-full bg-success-soft px-3 text-xs font-semibold text-success ring-1 ring-success/30" title="The timer is running">${ic('timer')}<span data-timer>${elapsed()}</span><span class="font-normal phone:hidden">${esc(TIMER.task)}</span></a>`;
+  return `<a href="#time/mine" class="inline-flex h-8 flex-none items-center gap-1.5 rounded-full bg-success-soft px-3 text-xs font-semibold text-success ring-1 ring-success/30" title="The timer is running">${ic('timer')}<span data-timer>${elapsed()}</span><span class="hidden font-normal 2xl:inline">${esc(TIMER.task)}</span></a>`;
 }
 
 function renderRail(info) {
@@ -202,7 +210,10 @@ function paletteItems() {
   const records = [
     ...PROJECTS.map((p) => ({ icon: 'folder-kanban', label: p.name, sub: `Project · ${clientById(p.clientId).name}`, href: `projects/${p.id}` })),
     ...CLIENTS.map((c) => ({ icon: 'building-2', label: c.name, sub: 'Client', href: 'clients' })),
-    ...SERVERS.map((s) => ({ icon: 'server', label: s.name, sub: `Server · ${s.address}`, href: `servers/${s.id}` })),
+    // a server by name or IP, with what runs on it ("what runs on this server?" in one search)
+    ...SERVERS.map((s) => ({ icon: 'server', label: s.name, sub: `Server · ${s.address} · runs ${[...new Set(ENVS.filter((e) => e.serverId === s.id && e.lifecycle === 'active').map((e) => projectById(e.projectId).name))].join(', ') || 'nothing'}`, href: `servers/${s.id}` })),
+    // an environment by its URL
+    ...ENVS.map((e) => ({ icon: 'layers', label: e.url.replace(/^https?:\/\//, ''), sub: `${ref('environment-types', e.type).name} · ${projectById(e.projectId).name} · on ${serverById(e.serverId).name}`, href: `projects/${e.projectId}/environments` })),
     ...DOMAINS.map((x) => ({ icon: 'globe', label: x.name, sub: `Domain · expires ${fmt(x.expiry)}`, href: 'domains' })),
     ...TASKS.map((t) => ({ icon: 'list-checks', label: `${t.id} ${t.title}`, sub: `Task · ${projectById(t.projectId).name}`, href: 'tasks/list' })),
     ...REPOS.map((r) => ({ icon: 'git-branch', label: r.url.replace('https://', ''), sub: `Repo · ${projectById(r.projectId).name}`, href: `projects/${r.projectId}/repos` })),
@@ -212,7 +223,9 @@ function paletteItems() {
 function drawPalette() {
   const q = $('#palette-input').value.trim().toLowerCase();
   const { screens, records } = paletteItems();
+  // 2 characters at least, as the server's search; the vault is never searched (a secret's label is not a record here)
   const hit = (i) => !q || `${i.label} ${i.sub}`.toLowerCase().includes(q);
+  if (q.length === 1) { $('#palette-results').innerHTML = `<p class="px-3 py-6 text-center text-sm text-muted-foreground">Type 2 characters or more: a project, a client, a repo or environment URL, a domain, a server's name or IP.</p>`; return; }
   const groups = [['Screens', screens.filter(hit).slice(0, q ? 6 : 5)], ['Records', q ? records.filter(hit).slice(0, 8) : records.slice(0, 4)]].filter(([, l]) => l.length);
   $('#palette-results').innerHTML = groups.length ? groups.map(([label, list]) => `<div class="px-2 pb-1 pt-2 text-2xs font-semibold uppercase tracking-widest text-muted-foreground">${label}</div>${list.map((i) => `<a href="#${i.href}" data-act="close-palette" class="flex items-center gap-3 rounded-ctl px-2 py-2 text-sm hover:bg-subtle"><span class="flex h-8 w-8 flex-none items-center justify-center rounded-ctl bg-muted text-muted-foreground">${ic(i.icon)}</span><span class="min-w-0 flex-1"><b class="block truncate font-medium">${esc(i.label)}</b><span class="block truncate text-xs text-muted-foreground">${esc(i.sub)}</span></span></a>`).join('')}`).join('')
     : emptyState('search', 'Nothing Matches', 'Try a project, a client, a domain or a server\'s IP.');
@@ -273,7 +286,8 @@ function render() {
   renderPhone(info, info.short || title);
   renderGuidePanel(info);
   const tc = $('#timer-chip'); if (tc) tc.innerHTML = timerChip();
-  $('#view').innerHTML = html;
+  $('#view').innerHTML = (typeof filterBanner === 'function' ? filterBanner(path) : '') + html;
+  if (typeof applyFilterRows === 'function') applyFilterRows(path);
   $('#page').scrollTop = 0;
   document.title = `${title} · OIS Design Demo`;
   $('#guide-back').classList.toggle('hidden', !state.fromGuide || path === 'guide');

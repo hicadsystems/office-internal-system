@@ -23,6 +23,8 @@ Common to all three:
 ### Read first
 - `docs/PLAN.md`: section 3 (core model) and section 4 (the Clients, Projects, Project links, Project members, Repos
   and Project stack rows).
+- D5's demo: New Project lands on its Members tab with a **Set Up This Project** strip; Remove Member offers the
+  Offboarding Report; the Export button on Clients (`docs/design/README.md`, *The gaps closed (D5)*).
 - `CONVENTIONS.md`: *Database* (task keys, `completed_at`, soft delete), *Access, audit and modules*.
 - D1's demo: Projects, the project's record and its tabs, Clients, Works Done, a Legacy stub; `docs/reports/D1.md`.
 - D3's `project-sheet` and `works-done-report` templates; `docs/reports/P1.md` (how a module adds a printout).
@@ -74,6 +76,8 @@ Every existing walkthrough still passes. Look at every page at 1440 and 390 px, 
 - `docs/PLAN.md`: section 4 (the Servers, Environments, Deployments and Domains rows, and the notes under the table).
 - `CONVENTIONS.md`: *Hosting* (the daily jobs).
 - D1's demo: Servers, a server's record, Domains, the Environments tab and Log Deployment; `docs/reports/WP3.md`.
+- D5's demo: the Export button on Servers, Domains and a project's Environments; the renewal e-mails (`#emails`); Ctrl K
+  finding an environment's URL and a server's IP; the new-project journey (Add Environment, Log Deployment).
 - D3's `server-sheet`, `renewals-report` and the environments section of `project-sheet`.
 
 ### Build (as the demo shows)
@@ -117,6 +121,9 @@ at every page at 1440 and 390 px, light and dark.
 - `docs/PLAN.md`: section 8 (Search, Import).
 - CIRERMS: `public/js/shell/search-palette.js` (Ctrl K) and an Excel upload (for example
   `src/modules/training-drafting/`, Excel Upload: review every row first, then import).
+- **D5's demo** (`docs/design/README.md`, *The gaps closed (D5)*): **Administration → Imports** (the type chooser, the
+  template columns, the review with problem rows by row, field and problem, the import and its result) and **Ctrl K**
+  finding an environment's URL and a server's IP, with what runs on the server.
 
 ### Build
 1. **Search**: `GET /api/search?q=` (2 characters at least) across projects, clients, repos (URL), environments

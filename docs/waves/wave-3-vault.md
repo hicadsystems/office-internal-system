@@ -85,6 +85,9 @@ and dark.
 - `docs/PLAN.md`: section 2 (restore drill, migration runbook), section 7 (the one-time import), section 10 (key
   custodians, interim vault policy).
 - `docs/reports/WP6.md`, `docs/runbooks/hosting.md`, `docs/runbooks/database-recovery.md`.
+- **D5's demo** (`docs/design/README.md`, *The gaps closed (D5)*): **Vault → Import Passwords** (template, column
+  mapping, a masked preview, the closing checklist) and **Vault → Restore Drill and Keys** (the drill history, Record
+  Drill, the warning at `vault.drill_days`, the key custodians as names and dates). Never a secret value on them.
 
 ### Build
 1. **One-time password import** (`imports.secrets`, administrators): an Excel template per secret type (scope by

@@ -7,7 +7,8 @@ demo differ the code is wrong. A design change goes into this folder first, the 
 (`docs/waves/README.md`, *Design first*). `components.md` names the kit part each page uses.
 
 Everything in the demo is invented, and nothing is saved: Save, Delete and the like close the dialog and show a
-toast.
+toast. The exceptions are the two journeys in *The gaps closed (D5)*, which keep what they make in memory until the
+page is reloaded.
 
 ## Using the demo
 
@@ -18,7 +19,7 @@ toast.
   - **As Administrator / As Developer** switches who is signed in: the rail, buttons and tabs follow the role.
   - **Data** cycles a page's data through Normal, Empty, Loading and Error.
   - **Show** opens what is not a page: sign in and its other steps, first sign-in, Forgot Password, the session lock,
-    the offline and update banners, the offline page, the guide's panel and the toasts.
+    the offline and update banners, the offline page, the guide's panel, the toasts and the e-mails the system sends.
   - **Phone Preview** opens the page in a 390 px frame.
 - The **theme** button (sun or moon) switches light and dark, as the app's does. The device's setting decides until
   someone chooses.
@@ -410,3 +411,153 @@ Nothing existing changed.
     latest start date among all of the client's rates (its own, its projects' and the people's).
 16. **Layout rule** (owner, 09/12/2026): text never stretches vertically; on a phone a table keeps two or three
     columns and folds the rest under the main cell. `npm run layout:check` enforces it over this demo.
+
+## The gaps closed (D5)
+
+D5 measured the demo against the plan and the wave briefs and added what was missing. It adds files (`demo/00d`,
+`25` to `27`, `35`, `55`, `86`, `88`) and edits the other demo files only where a list gains a button or a link; it does
+not touch the files the palette and billing branch changes (`tokens.css`, `demo/01-kit.js`, `demo/85-billing.js`).
+
+### Imports (WP5)
+
+**Administration → Imports** (`#admin/imports`; privileges `imports.clients`, `imports.projects`, `imports.servers`,
+`add`; administrators only). It sits in Administration, not under Work, because it loads records for three modules and is
+the administrators' alone, as Billing is: a Developer never sees it in the rail, and the page refuses a direct visit.
+
+1. **Choose the type**: Clients, Projects or Servers. Each shows its template's columns, required or optional.
+2. **Download Template** (Excel) and **Choose File**.
+3. **Review**: every row is read first. Rows read, ready and problem rows are counted; problem rows are listed by
+   row, field and problem (a duplicate, an unknown client, a bad date, an unknown status, a lead who is not a user, an
+   end before a start); the ready rows are previewed. **Download** gives the problem rows as a file.
+4. **Import N**: after a confirmation the ready rows go in one transaction. The **result** says how many were
+   imported and how many left out, with a link to the list, and the file is already gone from the server.
+
+Empty, loading and error states are the page's own: a data state with no file chosen shows an empty state with Choose File.
+
+### Vault operations (WP7)
+
+Three pages in the Vault's tabs, for administrators; **never a secret value on any of them**.
+
+- **Import Passwords** (`#vault/import`; `imports.secrets`): 1 pick a **template** (VPS, cPanel, Database or Generic) and
+  the file; 2 **map the columns**: each column of the spreadsheet to Label, Scope (named in the file), a template field,
+  Notes or Ignore, with the matching names chosen for you; 3 **preview with every value masked**, the rows ready and the
+  problem rows (an unknown scope, an empty label, an empty password, a duplicate label) by row and field; 4 **import**,
+  then the **closing checklist**: change each imported password, delete the spreadsheet, delete the chat and e-mail
+  copies. The checklist ticks and counts; it names each secret by its label only. The file is read in memory and never
+  saved.
+- **Restore Drill and Keys** (`#vault/operations`; `vault.operations`, `view` and `add`): the **drill history** (date,
+  who, result Passed, Partly or Failed, notes) and **Record Drill** (date, who, result, notes: "never a password or a
+  key"). A **banner** warns when the last drill is older than `vault.drill_days` (a new setting, 90) or none is
+  recorded, and turns green with the next due date once a drill is recorded. The **key custodians** are the two
+  administrators who each hold an offline copy: **names and dates only** (the date each took the copy and the date it
+  was last checked), with a check recorded from the row.
+
+### The dashboard (WP12)
+
+Every tile of the WP12 brief, each opening its filtered list (a `?filter=` on the page's address; the list shows a
+strip naming the filter, with **Clear Filter**). It is two dense surfaces, not a stack of cards: **At a Glance** for
+everyone (active projects, renewals due, deployments in 7 days, my open tasks, my overdue tasks, my hours this week)
+and **Administrators** (secrets not rotated in 180 days, the last restore drill, billable hours not invoiced, the amount
+outstanding, the overdue invoices). Both are six or five tiles across on a desktop, three on a tablet and **two across
+on a phone**; a tile that does not fit shortens its label. Under them are short lists (my sprints with days left and
+points done against committed, renewals due, recent deployments, my tasks due soon). A tile shows only to a person who
+may open what it counts, so a **Developer's dashboard has no administrators' surface** and no billing tile.
+
+| Tile | Opens |
+|---|---|
+| Active Projects | Projects, filtered to the Active category |
+| Renewals Due | Domains, due within 30 days (the strip links Servers, filtered the same way) |
+| Deployments | Projects deployed in the last 7 days |
+| My Open Tasks, My Overdue Tasks | My Tasks, open or overdue |
+| My Hours This Week | My Time |
+| My Sprints (list) | Backlog and Sprints |
+| Secrets Not Rotated | Vault, secrets older than the rotation setting (company secrets too) |
+| Last Restore Drill | Restore Drill and Keys |
+| Billable, Not Invoiced | Team Time, billable and not on an invoice |
+| Outstanding, Overdue Invoices | Invoices, outstanding or overdue |
+
+### Exports (WP12)
+
+An **Export** button on every list the brief names: Projects and Works Done (already there), **Clients, Servers,
+Domains**, a project's **Environments** tab, **Tasks** (the board, list and My Tasks headers), **My Time** and **Team
+Time**. It opens one small dialog (a sheet on a phone): **Excel (.xlsx)** or **CSV (.csv)**, the rows "as filtered" (every
+page, not the 25 on screen), the columns named, and the note that an export is the list's own query and never holds a
+secret. **Invoices and Payments** exports are for administrators and belong on the Invoices page; the billing file is
+another branch's, so they are listed in `docs/reports/D5.md` for the owner to add after that branch merges. The dialog
+already knows both (`demo/27-exports.js`), and a Developer is refused a billing export.
+
+### The e-mails (Show → E-mails the System Sends, `#emails`)
+
+A page that is not part of the app: every message the system sends, as the recipient sees it, with who gets it, when and
+how often. **Plain HTML that works in a mail client**: one 600 px column, tables for layout, no script, no web font, no
+background image, one hosted logo, a text part beside the HTML. (The real templates use inline styles with the
+palette's values, since a mail client reads no tokens; the demo draws the same structure with its token classes.)
+
+| Message | To | Sent |
+|---|---|---|
+| Forgot Password code | the account | on request; the code is in the body, never the subject |
+| Task assigned | the assignee | after the change is saved |
+| Mentioned in a comment | the person mentioned | after the comment is saved |
+| Tasks due and overdue | each person with some | daily job `tasks.due`, once a day |
+| Renewal in 30 days, in 7 days | administrators and the project leads | daily job `hosting.renewals`, once per item and day |
+| Invoice became overdue | administrators only | daily job `billing.overdue` |
+| The daily jobs ran | administrators | daily job `system.heartbeat` |
+| Invoice | the client's billing address | an administrator's E-mail Invoice, with the PDF |
+
+**A secret, a password or a code is never in a subject line**, and no message carries a vault value.
+
+### The two journeys
+
+Both were walked end to end, as an administrator and as a developer, at 1440 and 390 px; every step now leads to the next.
+
+1. **A project**: New Project (made in memory, and the demo lands on its Members tab with a **Set Up This Project**
+   strip that ticks) → Add Member → Add Environment → Log Deployment → Add Secret on the environment (only its label
+   and type are kept; a typed value is never read) → Reveal with re-authentication, recorded as a reveal → Grant Access →
+   **Offboarding Report**, reached from the grants card and from Remove Member, which offers it and opens it for that
+   person. A Developer has no billing and no offboarding link, and ends at the reveal.
+2. **A task**: New Task (opens its dialog) → **Work on This Task**: Move to Sprint, Start Timer, Log Time → the timer on
+   My Time and in the top bar → Stop opens Log Time with the task → Team Time, with a note that billable time is not on
+   an invoice and **Draft an Invoice** (administrators) → the draft takes that time, one line per person, project and
+   rate → Issue (a real number) → Record Payment → the invoice is Part Paid in the list.
+
+### Ctrl K
+
+Search finds an **environment by its URL** and a **server by its IP** (or name), and a server's result says what runs on
+it. Two characters at least. It never finds a secret.
+
+### Questions the plan did not answer (what the demo assumes)
+
+1. **Where Imports live**: Administration, as one page with a type chooser, rather than a button on each list, so the
+   template, the review and the result are one pattern in one place. Importing passwords is in the Vault, because its
+   closing checklist is the vault's.
+2. **Privilege names**: `imports.clients`, `imports.projects`, `imports.servers`, `imports.secrets` (each `add`, from the
+   WP5 and WP7 briefs) and `vault.operations` (`view`, `add`) for the drill and the custodians, which the brief does not
+   name. None is granted to the Developer role.
+3. **An import reads the whole file first** and imports only the ready rows; a problem row never blocks the rest, and
+   nothing is saved until Import is confirmed. A file is limited to 5 MB (a placeholder).
+4. **A secret import has one template per file**, and a column the template lacks is Ignored. A duplicate label in one
+   scope is a problem row.
+5. **The restore drill's warning age is a setting**, `vault.drill_days`, 90 (the plan says quarterly); the demo shows
+   the warning on the day it is built. A drill's result is Passed, Partly or Failed.
+6. **The custodians' page records a check**: a date a custodian confirmed the copy, beside the date it was taken. The
+   brief says "names and dates only" and a check is a date; where the copies are kept stays in the runbook.
+7. **My sprints**: an administrator reaches every project, so the tile counts every active sprint; a developer's are the
+   projects they lead or belong to.
+8. **Renewals due** counts domains, hand-renewed SSL and servers due in 30 days or already past.
+9. **A tile's filter** is a `?filter=` on the page: the lists the dashboard opens show the filter and let the person
+   clear it. On the invoices page the demo cuts the rows after drawing them (`demo/26-filters.js`), because that file is
+   another branch's; the built page applies the filter in its query.
+10. **My hours this week** is Monday to Sunday, as My Time; **Billable, Not Invoiced** is every billable entry on no
+    invoice, whatever its date.
+11. **An export is the list's query**, every page, by the same rules that show the list: a developer's export holds what
+    their list holds. Excel and CSV share the columns named in the dialog.
+12. **E-mails**: sent from `ois@hicad.example` (the cPanel mailbox) except an invoice, which goes from the company
+    mailbox to the client's billing address. The due-tasks e-mail goes only on days a person has something overdue or due
+    within 2 days; a renewal reminder goes once per item and day, to the administrators and the leads of the projects
+    served. The code in the Forgot Password message is invented in the demo.
+13. **Remove Member** offers the Offboarding Report to an administrator; a lead who is not an administrator is told to
+    ask one.
+14. **The timer** is one for the whole demo and moves to whoever starts it; Start Timer on a task names it. A reload
+    forgets what the journeys made.
+15. **Two demo tasks are late** (WHP-13, OIS-3), so the overdue tile and My Tasks show a late task to both roles.
+
