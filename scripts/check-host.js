@@ -10,8 +10,9 @@
  *   3. Sessions    a session row written and read back (inside a transaction that is rolled back)
  *   4. Mail        one short message to --mail-to, or else to every active administrator with an e-mail
  *   5. Vault key   an encrypt and decrypt with the key from VAULT_KEY_FILE (or VAULT_KEY_<n>)
- *   6. PDF         one one-page PDF made by Chromium (puppeteer-core and @sparticuz/chromium, unpacked into
- *                  PDF_TEMP_DIR; or PDF_CHROMIUM_PATH)
+ *   6. PDF         one one-page Print List made by the app's renderer (src/shared/printouts, P1: the real template,
+ *                  fonts and mark) with Chromium (puppeteer-core and @sparticuz/chromium, unpacked into PDF_TEMP_DIR;
+ *                  or PDF_CHROMIUM_PATH; on Windows an installed Chrome or Edge)
  *   7. Images      profile photos (WP1): jimp, with no native module, decodes a JPEG, a PNG and a WebP drawn here and
  *                  writes each as a 256 px JPEG (src/shared/image.js), and storage/photos/ can be written
  *
@@ -25,7 +26,6 @@ const crypto = require('crypto');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { spawnSync } = require('child_process');
 const config = require('../src/config');
 const db = require('../src/db');
 
@@ -132,42 +132,31 @@ async function checkVaultKey() {
   return `key version ${source.current} from ${where}; encrypt, decrypt and tamper check passed`;
 }
 
-async function launchOptions() {
-  const base = ['--disable-gpu', '--disable-dev-shm-usage', '--no-first-run', '--disable-extensions', '--no-sandbox', '--disable-setuid-sandbox'];
-  if (config.pdf.chromiumPath) {
-    if (!fs.existsSync(config.pdf.chromiumPath)) throw new Error(`PDF_CHROMIUM_PATH does not exist: ${config.pdf.chromiumPath}`);
-    return { executablePath: config.pdf.chromiumPath, headless: true, args: base, where: `PDF_CHROMIUM_PATH (${config.pdf.chromiumPath})` };
-  }
-  // the bundled Chromium unpacks into the temp folder: on a shared host, PDF_TEMP_DIR inside the app
-  const dir = config.pdf.tempDir || os.tmpdir();
-  const profile = path.join(dir, 'profile');
-  fs.mkdirSync(profile, { recursive: true });
-  if (config.pdf.tempDir) process.env.TMPDIR = config.pdf.tempDir;
-  // eslint-disable-next-line global-require
-  const mod = require('@sparticuz/chromium');
-  const sparticuz = mod.default || mod;
-  const executablePath = await sparticuz.executablePath();
-  const probe = spawnSync(executablePath, ['--version'], { timeout: 20000, encoding: 'utf8' });
-  if (probe.error) throw new Error(`the browser unpacked into ${dir} cannot run there (${probe.error.code}): set PDF_TEMP_DIR to a folder inside the app`);
-  const args = sparticuz.args.filter((a) => a !== '--single-process' && a !== '--no-zygote' && !a.startsWith('--headless'));
-  return { executablePath, headless: true, args: [...args, ...base, `--user-data-dir=${profile}`], where: `@sparticuz/chromium in ${dir}` };
-}
-
 async function checkPdf() {
+  // the app's own renderer (P1): a short Print List through the real template, fonts and mark, as a screen makes it
   // eslint-disable-next-line global-require
-  const puppeteer = require('puppeteer-core');
-  const { where, ...opts } = await launchOptions();
-  const browser = await puppeteer.launch(opts);
+  const printouts = require('../src/shared/printouts');
   try {
-    const page = await browser.newPage();
-    await page.setContent('<!DOCTYPE html><html><body><h1>OIS host check</h1><p>One page.</p></body></html>', { waitUntil: 'load', timeout: config.pdf.timeoutMs });
-    const pdf = Buffer.from(await page.pdf({ format: 'A4', printBackground: true, timeout: config.pdf.timeoutMs }));
+    const started = Date.now();
+    const pdf = await printouts.renderPdf('static-table-list', {
+      title: 'Host Check',
+      generatedBy: 'check:host',
+      subtitle: `2 entries | Printed ${await printouts.today()}`,
+      filters: [{ label: 'Search', value: '' }, { label: 'Status', value: 'All' }],
+      table: {
+        columns: [{ label: 'No', kind: 'index', w: '6%' }, { label: 'Name', key: 'name', kind: 'name' }, { label: 'Code', key: 'code', kind: 'code' }],
+        rows: [{ name: 'First', code: 'FIRST' }, { name: 'Second', code: 'SECOND' }],
+      },
+    });
     if (pdf.subarray(0, 5).toString() !== '%PDF-') throw new Error('the result is not a PDF');
-    const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
-    const version = await browser.version();
-    return `${pages} page, ${pdf.length} bytes, by ${version} from ${where}`;
+    const text = pdf.toString('latin1');
+    const pages = (text.match(/\/Type\s*\/Page[^s]/g) || []).length;
+    if (!/Inter/.test(text)) throw new Error('the PDF was made without the Inter font: the templates folder\'s fonts did not load');
+    const where = config.pdf.chromiumPath ? `PDF_CHROMIUM_PATH (${config.pdf.chromiumPath})`
+      : process.platform === 'win32' ? 'an installed Chrome or Edge' : `@sparticuz/chromium in ${config.pdf.tempDir || os.tmpdir()}`;
+    return `${pages} page, ${pdf.length} bytes, Inter embedded, in ${Date.now() - started} ms, by the browser from ${where}`;
   } finally {
-    await browser.close().catch(() => {});
+    await printouts.close();
   }
 }
 

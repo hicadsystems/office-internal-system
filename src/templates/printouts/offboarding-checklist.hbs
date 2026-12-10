@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<head>
+{{> head orientation=orientation}}
+</head>
+<body>
+{{> header}}
+<div class="summary">{{#each summary}}<div class="item{{#if tone}} {{tone}}{{/if}}"><div class="label">{{label}}</div><div class="value">{{value}}</div></div>{{/each}}</div>
+{{> facts items=facts cols=2}}
+<p class="note warn">Change every secret below that has not been rotated since this person last revealed it, then mark it rotated in the vault and tick it here. This list never holds a value: only each secret's label and where it lives.</p>
+{{> datatable table}}
+{{> signatures items=signatures}}
+</body>
+</html>
