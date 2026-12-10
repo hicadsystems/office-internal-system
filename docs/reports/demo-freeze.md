@@ -2,7 +2,7 @@
 
 - Package: demo-freeze (the owner's decisions of 10/12/2026, written into the documents)
 - Branch: demo-freeze (from design-touches 9e0ee9d)
-- Last commit: this note is the last commit; the work before it ends at 45fefd2 "Docs: status tables (D1 to D5, design standard and touches done), the design README and components: frozen demo, photos, page size 10"
+- Last commit: this note is the last commit; the work before it ends at 63044d2 "Docs: a project's logo is the project's avatar everywhere (WP3), shared avatar for people and projects"
 - Done by: swizfcodes
 - Date: 10/12/2026
 
