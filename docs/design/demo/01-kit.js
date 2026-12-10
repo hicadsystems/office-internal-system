@@ -12,6 +12,7 @@ const state = {
   role: 'Administrator',     // or 'Developer'
   data: 'normal',            // normal | empty | loading | error
   collapsed: false,
+  railOpen: false,
   guide: false,
   fromGuide: false,
 };

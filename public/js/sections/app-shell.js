@@ -22,7 +22,7 @@ import { closeMenus } from '../ui/menu.js';
 import { setUser } from '../shell/session.js';
 import { openChangePassword } from '../shell/password.js';
 import { startLock } from '../shell/lock.js';
-import { renderRail, isFolded, setFolded } from '../shell/rail.js';
+import { renderRail, isFolded, toggleRail, onRailChange, closeRailOverlay } from '../shell/rail.js';
 import { renderModuleTabs } from '../shell/module-tabs.js';
 import { renderPhone } from '../shell/phone.js';
 import { openPalette, closePalette } from '../shell/search-palette.js';
@@ -84,6 +84,7 @@ function drawChrome(path) {
   closeMenus();
   closePalette();
   closeAllDialogs();
+  closeRailOverlay();
   renderRail(info);
   renderModuleTabs(info);
   renderPhone(info);
@@ -103,9 +104,9 @@ function syncToggle() {
 function bindChrome() {
   bindThemeButton(document.getElementById('theme-toggle'));
   document.getElementById('rail-toggle')?.addEventListener('click', () => {
-    setFolded(!isFolded());
-    syncToggle();
+    toggleRail();
   });
+  onRailChange(syncToggle);
   syncToggle();
   setSearchHandler(openPalette);
   document.getElementById('search-open')?.addEventListener('click', () => openSearch());

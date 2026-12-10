@@ -396,6 +396,7 @@ levelFor(64);                                 // 'mid'
 | Routes to screens | `public/js/sections/app-shell.js` `SCREENS`: route pattern to the screen's mount function, which draws the whole screen (there are no HTML templates) |
 | The phone header's title on a record | `public/js/shell/phone.js` `setPhoneTitle(text)` |
 | Rail, module tabs, phone header, bottom bar and More sheet | `public/js/shell/rail.js`, `module-tabs.js`, `phone.js` |
+| The menu's folding (open from 1000 px; below it an icon rail the toggle opens over the page, not remembered; wider, the toggle's fold is remembered) | `public/js/shell/rail.js` `toggleRail()`, `isFolded()`, `closeRailOverlay()`, `FOLD_BELOW`; the toggle in `sections/app-shell.js`. The standard is `docs/design/demo/02-shell.js` (`RAIL_FOLD_BELOW`) |
 
 ## Core helpers
 

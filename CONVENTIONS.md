@@ -277,6 +277,13 @@ CIRERMS's frontend rules apply in full (`CONVENTIONS.md` of CIRERMS, *Frontend*)
   marked `phone: false` hides below 760 px, and a row still opens the record's dialog (owner, 09/12/2026). Figures that
   open a page are one **summary strip** (one surface, side by side on a desktop, label-and-value rows on a phone), never
   stacked cards. A dialog's details are `facts` rows, never boxed cards; its lists are tables.
+- **The side menu folds by itself** (owner, 10/12/2026). From 1000 px it is open (240 px) and the person's own fold is
+  remembered in the browser. Below 1000 px it is an icon rail (66 px, names as tooltips) whatever they chose, and the
+  same button opens the full menu **over** the page, never beside it: the rail keeps its icon width in the row, so the
+  page does not move or squeeze. A choice of page, Esc or a click on the page closes it, and that opening is not
+  remembered. The phone layout (760 px and below) keeps its drawer and bottom bar. The width is one constant
+  (`FOLD_BELOW` in `js/shell/rail.js`, `RAIL_FOLD_BELOW` in the demo's shell); 1000 px because the open menu then leaves
+  the page 760 px, the phone layout's own limit. `docs/design/demo/02-shell.js` is the standard.
 - **Text never stretches vertically** (owner, 09/12/2026). A word is never broken across lines and no column is so narrow
   that its text runs down the screen. The main column keeps at least about 10 characters at every width, a phone hides
   secondary columns and folds their detail under the main cell, and `break-words`, `break-all` and

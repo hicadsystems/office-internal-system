@@ -5,11 +5,11 @@
 const envsOn = (serverId) => ENVS.filter((e) => e.serverId === serverId);
 
 function viewServers() {
-  return pageHeader('Servers', 'The VPSs and hosting accounts projects share; their credentials live once, in the vault', `${printBtn('Renewals Report')}${can('hosting.servers', 'add') ? button('New Server', { icon: 'plus', variant: 'primary', act: 'edit-server' }) : ''}`)
+  return pageHeader('Servers', 'The VPSs and hosting accounts projects share; their credentials live once, in the vault', `${printBtn('Renewals Report')}${exportBtn('Servers')}${can('hosting.servers', 'add') ? button('New Server', { icon: 'plus', variant: 'primary', act: 'edit-server' }) : ''}`)
     + toolbar({ search: 'Search servers, providers or IPs', count: `${SERVERS.length} servers` })
     + listView({
       act: 'go-server',
-      rows: SERVERS,
+      rows: SERVERS.filter((s) => activeFilter('servers') !== 'due30' || daysUntil(s.renewal) <= 30),
       columns: [
         { label: 'Server', w: 'w-[28%]', render: (s) => `<b class="font-semibold">${esc(s.name)}</b><span class="block truncate font-mono text-xs text-muted-foreground">${esc(s.address)}</span>` },
         { label: 'Provider', w: 'w-[22%]', render: (s) => `${esc(s.provider)}<span class="block truncate text-xs text-muted-foreground">${esc(s.os)}</span>` },
@@ -51,9 +51,10 @@ function openServerForm(id) {
 
 /* ---- Domains ---- */
 function viewDomains() {
-  const rows = DOMAINS.slice().sort((a, b) => a.expiry - b.expiry);
+  const f = activeFilter('domains');
+  const rows = DOMAINS.slice().sort((a, b) => a.expiry - b.expiry).filter((x) => !f || daysUntil(x.expiry) <= 30 || (x.ssl && daysUntil(x.ssl) <= 30));
   window.currentFilters = [{ name: 'due', label: 'Expires', options: [{ value: '7', label: 'Within 7 days' }, { value: '30', label: 'Within 30 days' }, { value: 'past', label: 'Expired' }], placeholder: 'Any Time' }];
-  return pageHeader('Domains', 'Domain names and the SSL certificates renewed by hand, soonest first', `${printBtn('Renewals Report')}${can('hosting.domains', 'add') ? button('New Domain', { icon: 'plus', variant: 'primary', act: 'edit-domain' }) : ''}`)
+  return pageHeader('Domains', 'Domain names and the SSL certificates renewed by hand, soonest first', `${printBtn('Renewals Report')}${exportBtn('Domains')}${can('hosting.domains', 'add') ? button('New Domain', { icon: 'plus', variant: 'primary', act: 'edit-domain' }) : ''}`)
     + `<div class="mb-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">${pill('More than 30 days', 'success')}${pill('30 days or less', 'warning', 'clock')}${pill('7 days or less, or expired', 'error', 'clock')}<span>Reminders e-mail the administrators 30 and 7 days before.</span></div>`
     + toolbar({ search: 'Search domains', filters: window.currentFilters, count: `${rows.length} domains` })
     + listView({

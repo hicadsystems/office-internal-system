@@ -19,6 +19,8 @@ Read `docs/waves/README.md` first: its rules, checks and report note are binding
 - `CONVENTIONS.md`: *Database* (task keys, soft delete), *Access, audit and modules*.
 - D2's demo (board, list, My Tasks, the task's dialog) and `docs/reports/D2.md`; D3's `task-report` template;
   `docs/reports/WP3.md` (membership and the task prefix) and `docs/reports/WP5.md` (search).
+- D5's demo (`docs/design/README.md`, *The gaps closed (D5)*): the task's **Work on This Task** buttons (Move to Sprint,
+  Start Timer, Log Time), the assignment, mention and due-tasks e-mails (`#emails`) and the Export button on Tasks.
 
 ### Build (as the demo shows)
 1. **Tables**: `tasks` (project, number, title, description, type, status, priority, assignee, reporter, due date,
@@ -67,6 +69,8 @@ at 1440 and 390 px, light and dark.
 - D4's demo (the backlog, the sprint's dialog, Start and Complete, the board's Sprint filter, the burndown) and
   `docs/reports/D4.md`; D4's `sprint-report` template; `docs/reports/WP8.md` (the board, task numbers, the done
   category).
+- D5's demo: Move to Sprint from the task's dialog, and the dashboard's **My Sprints** (days left, points done against
+  committed; `docs/design/README.md`, *The gaps closed (D5)*).
 
 ### Build (as the demo shows)
 1. **Tables**: `sprints` (project, name, goal, start date, end date, status: planned, active or closed, a code enum;
@@ -120,6 +124,8 @@ and 390 px, light and dark.
 - `CONVENTIONS.md`: *Sprints, time and billing*, *Database*, *Access, audit and modules*.
 - D4's demo (My Time, the timer, Log Time, the task's Time tab, Team Time) and `docs/reports/D4.md`; D4's
   `timesheet` template; `docs/reports/WP3.md` (membership and leads) and `docs/reports/WP8.md` (the task's dialog).
+- D5's demo: Start Timer and Log Time from a task, Stop opening Log Time with the task, the Export button on My Time
+  and Team Time, and Team Time's note of billable time not yet invoiced (`docs/design/README.md`, *The gaps closed (D5)*).
 
 ### Build (as the demo shows)
 1. **Tables**: `time_entries` (person, project, task or none, work date, minutes, note, billable, and `invoice_id`, a
@@ -168,6 +174,9 @@ pages; audit rows. Every existing walkthrough still passes. Look at every page a
 - D4's demo (Rates and Billing Details, Invoices, the invoice's dialog as a draft and once issued, Add Time, Issue,
   Void, Record Payment, E-mail Invoice) and `docs/reports/D4.md`; D4's `invoice` and `billing-report` templates;
   `docs/reports/WP10.md` (time entries and their lock).
+- D5's demo: the journey from Team Time (Draft an Invoice with that time) through Issue to Record Payment; the
+  invoice e-mail and the overdue-invoices note (`#emails`); the dashboard's invoice tiles. The Invoices page carries
+  **Export** (invoices) and **Export Payments**, administrators only (`docs/reports/D5.md`, follow-up of 10/12/2026).
 
 ### Build (as the demo shows)
 1. **Tables**: `billing_clients` (client, bill-to text, invoice e-mail); `billing_rates` (a client, a project, or a

@@ -1,11 +1,12 @@
 # Wave 0: the deployed skeleton and the design
 
-Five packages. S0 and D1 can run at the same time, by two developers; D2 and D3 start once D1 is merged and can run
-alongside wave 1; D4 follows D2 and D3 and can run alongside waves 1 to 3.
+Six packages. S0 and D1 can run at the same time, by two developers; D2 and D3 start once D1 is merged and can run
+alongside wave 1; D4 follows D2 and D3 and can run alongside waves 1 to 3; D5 closes the gaps the demo had against
+the later waves and needs nothing more merged.
 
 Read `docs/waves/README.md` first: its rules, checks and report note are binding.
 
-Common to all five:
+Common to all six:
 - **CIRERMS is the standard.** Clone it (`hicadsystems/cirerms`, latest `master`) beside this repository and read its
   `CONVENTIONS.md` and `README.md`. Copy from it; do not reinvent what it already has.
 - **No real data** goes into any environment in this wave. The skeleton is deployed on the real cPanel account, but
@@ -76,7 +77,9 @@ Common to all five:
 ### Check
 `tests/e2e/skeleton-walkthrough.js` (within 5 minutes): sign in, the forced password change, sign out, a 403 for a
 screen without the grant, the lock, audit rows for sign-in and sign-out, the CSRF refusal, and no demo account after
-seeding with `NODE_ENV=production`. Look at the sign-in page and the shell at 1440 and 390 px, light and dark.
+seeding with `NODE_ENV=production`. Look at the sign-in page and the shell at 1440 and 390 px, light and dark, and at
+820 and 1024 px: the menu is folded at 820 and open at 1024 (it folds by itself below 1000 px, opens over the page when
+asked and is not remembered there; `CONVENTIONS.md` *Frontend*).
 
 ### Report
 `docs/reports/S0.md`, then tell the owner. Include the host's answers (item 10) and anything the host refused.
@@ -99,7 +102,8 @@ seeding with `NODE_ENV=production`. Look at the sign-in page and the shell at 14
    contrast ratio), the logo, the sign-in page. Offer the owner two palettes if no brand colours are given.
 2. **The shell**: the rail grouped by area (Work: Dashboard, Projects, Clients, Works Done, Tasks; Hosting: Servers,
    Domains; Vault; Administration: Users, Roles, Audit Trail, Static Tables, Settings), the top bar with Ctrl K, the
-   phone header, bottom bar and More sheet.
+   phone header, bottom bar and More sheet. The menu folds to icons by itself below 1000 px and opens over the page
+   (`CONVENTIONS.md` *Frontend*).
 3. **Accounts**: sign in, the 2FA step (code or recovery code), first sign-in (change password, then enrol: the QR
    picture, the secret as text, the ten recovery codes shown once with Copy and Download), the lock, Manage Users
    (with Reset 2FA and the "fewer than two administrators with 2FA" warning), Manage Roles, Audit Trail, Settings;
@@ -225,3 +229,38 @@ As D1 and D3.
 
 ### Report
 `docs/reports/D4.md`, then tell the owner.
+
+---
+
+## D5 `design-gaps`: the demo's missing pages and flows
+
+- **Branch:** `design-gaps` · **Needs merged first:** nothing (D1 to D4 are merged)
+- **AI session:** Sonnet 5.5, effort medium · **Size:** L · **Migration block:** none · **Seed:** none
+
+### Read first
+- `docs/design/README.md` (the demo and its pages), `docs/PLAN.md` and the briefs of WP5, WP7 and WP12, and every
+  report note so far.
+- Another design branch (`design-standard`) changes the palette, the kit's list (`demo/01-kit.js`), `demo/85-billing.js`
+  and the printouts at the same time: do not edit those files; put new pages in new files under `docs/design/demo/`.
+
+### Build (design only: change only `docs/design/` and, where a brief must point at a new demo page, `docs/waves/`)
+1. **Imports** (WP5): clients, projects and servers; template, upload, review with each row's errors, import the valid
+   rows, result. Administrators only.
+2. **Vault operations** (WP7): the one-time password import (template and scope mapping, a masked preview, the closing
+   checklist), the restore drill record with its 90-day warning, and the key custodians as names and dates. Never a
+   secret value.
+3. **The dashboard** (WP12): every tile of its brief, each opening its filtered list; the Developer's without the
+   administrators' tiles; a dense grid, not a stack of cards, on a phone.
+4. **Exports** (WP12): Excel and CSV on every list the brief names.
+5. **E-mails**: every message the system sends, as the recipient sees it; never a secret in a subject.
+6. **Flows**: a new project through to the offboarding report, and a task through to Record Payment, as an
+   administrator and a developer, with no dead end; Ctrl K finds environment URLs and server IPs.
+7. Both layouts and both themes, every state. `npm run demo:build`.
+
+### Check
+Every demo route at 1440 and 390 px, light and dark, both roles: no sideways scroll and no script error; both journeys
+driven end to end at both widths.
+
+### Report
+`docs/reports/D5.md`, then tell the owner. It lists what was added for each gap, what was left for the billing file's
+branch, and that `demo.html` is rebuilt after both design branches merge.

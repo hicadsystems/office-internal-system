@@ -81,6 +81,8 @@ page at 1440 and 390 px, light and dark.
 - `docs/PLAN.md`: section 5 (lookup tables), section 1 (backups) and section 8 (Backups, Email).
 - `CONVENTIONS.md`: *Database* (lookup tables), *Access, audit and modules* (Static Tables, Settings), *Hosting*.
 - D1's demo: Static Tables and Settings. CIRERMS: `src/modules/tables/` (`tables.config.js`), `src/modules/settings/`.
+- D5's demo: Settings gains `vault.drill_days` (placeholder 90, the age after which the restore drill is overdue; see
+  `docs/design/README.md`, *The gaps closed (D5)*).
 
 ### Build (as the demo shows)
 1. **The lookup tables** as `CONVENTIONS.md` *Database* lists them, each with `code`, `name`, `color` (a token name),

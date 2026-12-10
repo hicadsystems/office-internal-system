@@ -29,6 +29,7 @@ const AREAS = [
     { key: 'users', label: 'Users', short: 'Users', icon: 'users', href: 'admin/users', screen: 'admin.users' },
     { key: 'roles', label: 'Roles', short: 'Roles', icon: 'shield-user', href: 'admin/roles', screen: 'admin.roles' },
     { key: 'audit', label: 'Audit Trail', short: 'Audit', icon: 'history', href: 'admin/audit', screen: 'admin.audit' },
+    { key: 'imports', label: 'Imports', short: 'Imports', icon: 'file-up', href: 'admin/imports', screen: 'imports.clients' },
     { key: 'tables', label: 'Static Tables', short: 'Tables', icon: 'database', href: `tables/${STATIC[0].slug}`, screen: `tables.${STATIC[0].slug}` },
     { key: 'settings', label: 'Settings', short: 'Settings', icon: 'sliders-horizontal', href: 'admin/settings', screen: 'admin.settings' },
   ] },
@@ -40,7 +41,7 @@ const moduleHref = (m) => (m.soon ? `soon/${m.key}` : m.href);
 const MODULE_TABS = {
   tables: STATIC.map((t) => ({ route: `tables/${t.slug}`, label: t.tab })),
   tasks: [{ route: 'tasks/board', label: 'Board' }, { route: 'tasks/list', label: 'List' }, { route: 'tasks/mine', label: 'My Tasks' }],
-  vault: [{ route: 'vault', label: 'My Secrets' }, { route: 'vault/company', label: 'Company Secrets', screen: 'vault.company' }, { route: 'vault/offboarding', label: 'Offboarding Report', screen: 'vault.offboarding' }],
+  vault: [{ route: 'vault', label: 'My Secrets' }, { route: 'vault/company', label: 'Company Secrets', screen: 'vault.company' }, { route: 'vault/offboarding', label: 'Offboarding Report', screen: 'vault.offboarding' }, { route: 'vault/import', label: 'Import Passwords', screen: 'imports.secrets' }, { route: 'vault/operations', label: 'Restore Drill and Keys', screen: 'vault.operations' }],
 };
 const BOTTOM = [
   { key: 'dashboard', label: 'Home', icon: 'house', href: 'dashboard' },
@@ -73,6 +74,11 @@ const ROUTES = [
   ['vault', 'vault', 'Vault', 'viewVault'],
   ['vault/company', 'vault', 'Company Secrets', 'viewCompanySecrets', 'Company'],
   ['vault/offboarding', 'vault', 'Offboarding Report', 'viewOffboarding', 'Offboarding'],
+  ['vault/import', 'vault', 'Import Passwords', 'viewVaultImport', 'Import'],
+  ['vault/operations', 'vault', 'Restore Drill and Keys', 'viewVaultOps', 'Drill and Keys'],
+  ['admin/imports', 'imports', 'Imports', 'viewImports', 'Imports'],
+  ['emails', null, 'E-mails the System Sends', 'viewEmails', 'E-mails'],
+  ['emails/:id', null, 'E-mails the System Sends', 'viewEmails', 'E-mails', 'emails'],
   ['sprints', 'sprints', 'Backlog and Sprints', 'viewBacklog', 'Sprints'],
   ['time/mine', 'my-time', 'My Time', 'viewMyTime'],
   ['time/team', 'team-time', 'Team Time', 'viewTeamTime'],
@@ -95,6 +101,8 @@ function matchRoute(path) {
   return null;
 }
 const currentPath = () => (location.hash.replace(/^#\/?/, '').split('?')[0] || 'dashboard');
+/** The hash's query (a tile of the Dashboard opens a list with ?filter=...): see demo/26-filters.js. */
+const currentQuery = () => new URLSearchParams(location.hash.includes('?') ? location.hash.split('?')[1] : '');
 
 /* ---- the theme (as js/core/theme.js) ---- */
 const THEME_KEY = 'ois-theme';
@@ -116,15 +124,43 @@ const toggleTheme = () => setTheme(currentTheme() === 'dark' ? 'light' : 'dark')
 /* the running timer: a chip in the top bar (desktop) and on My Time; it counts from started_at, nothing runs on the server */
 function timerChip() {
   if (!timerOn()) return '';
-  return `<a href="#time/mine" class="inline-flex h-8 flex-none items-center gap-1.5 rounded-full bg-success-soft px-3 text-xs font-semibold text-success ring-1 ring-success/30" title="The timer is running">${ic('timer')}<span data-timer>${elapsed()}</span><span class="font-normal phone:hidden">${esc(TIMER.task)}</span></a>`;
+  return `<a href="#time/mine" class="inline-flex h-8 flex-none items-center gap-1.5 rounded-full bg-success-soft px-3 text-xs font-semibold text-success ring-1 ring-success/30" title="The timer is running">${ic('timer')}<span data-timer>${elapsed()}</span><span class="hidden font-normal 2xl:inline">${esc(TIMER.task)}</span></a>`;
+}
+
+/* The menu folds by itself below RAIL_FOLD_BELOW px (owner, 10/12/2026). Wider, the person's own toggle decides and is
+ * remembered. Narrower, the menu is an icon rail unless they open it, and opening it lays it over the page (the rail
+ * keeps its icon width in the row, so nothing moves or squeezes); it closes on a choice, on Esc and on the page. That
+ * opening is not remembered. 1000 px = the 240 px menu leaves the page 760 px, the width the phone layout stops at. */
+const RAIL_FOLD_BELOW = 1000;
+const RAIL_KEY = 'ois-rail-folded';
+const railMedia = window.matchMedia(`(max-width: ${RAIL_FOLD_BELOW - 1}px)`);
+const railNarrow = () => railMedia.matches;
+const railFolded = () => (railNarrow() ? !state.railOpen : state.collapsed);   // what is drawn now
+function setRailOpen(open) { state.railOpen = open; if (typeof render === 'function') render(); }
+function toggleRail() {
+  if (railNarrow()) { state.railOpen = !state.railOpen; } else {
+    state.collapsed = !state.collapsed;
+    try { localStorage.setItem(RAIL_KEY, state.collapsed ? '1' : '0'); } catch (_) { /* storage off */ }
+  }
+  render();
+}
+try { state.collapsed = localStorage.getItem(RAIL_KEY) === '1'; } catch (_) { /* storage off */ }
+railMedia.addEventListener('change', () => { state.railOpen = false; render(); });
+function syncRailToggle() {
+  const t = $('[data-act="toggle-rail"]'); if (!t) return;
+  const folded = railFolded();
+  t.setAttribute('aria-expanded', String(!folded));
+  t.setAttribute('aria-label', folded ? 'Unfold Menu' : 'Fold Menu');
 }
 
 function renderRail(info) {
-  const c = state.collapsed;
+  const c = railFolded();
+  const overlay = railNarrow() && state.railOpen;
   const rail = $('#rail');
-  rail.className = `flex flex-none flex-col bg-gradient-to-b from-sidebar to-sidebar-deep text-sidebar-foreground transition-all phone:hidden ${c ? 'w-rail-collapsed' : 'w-rail'}`;
+  rail.className = `relative flex-none transition-all phone:hidden ${railNarrow() ? 'w-rail-collapsed' : c ? 'w-rail-collapsed' : 'w-rail'}`;
   const u = me();
-  rail.innerHTML = `
+  rail.innerHTML = `${overlay ? '<div data-act="rail-close" class="fixed inset-0 z-30 bg-scrim"></div>' : ''}
+   <div data-rail-panel class="flex h-full flex-col bg-gradient-to-b from-sidebar to-sidebar-deep text-sidebar-foreground ${overlay ? 'absolute inset-y-0 left-0 z-40 w-rail shadow-pop' : 'w-full'}">
     <a href="#dashboard" class="flex flex-none items-center gap-2.5 pb-3 pt-4 ${c ? 'justify-center px-0' : 'px-3.5'}" aria-label="OIS Home">
       <img src="__LOGO__" alt="" class="h-11 w-11 flex-none drop-shadow-md" />
       ${c ? '' : '<span class="min-w-0 leading-tight"><b class="block text-base font-bold tracking-wide">OIS</b><span class="block text-2xs text-sidebar-muted">Office Internal System</span></span>'}
@@ -132,12 +168,14 @@ function renderRail(info) {
     <nav aria-label="Modules" class="ois-scroll flex min-h-0 flex-1 flex-col gap-px overflow-y-auto px-2.5 pb-3">
       ${AREAS.map((a) => { const mods = a.modules.filter(moduleVisible); if (!mods.length) return ''; return `
         <div class="${c ? 'mx-2 mb-1.5 mt-3 h-px bg-sidebar-border' : 'px-2 pb-1.5 pt-4'} text-2xs font-semibold uppercase tracking-widest text-sidebar-muted">${c ? '' : esc(a.label)}</div>
-        ${mods.map((m) => { const on = info && info.module === m.key; return `<a href="#${moduleHref(m)}" title="${c ? esc(m.label) : ''}" class="flex h-10 items-center gap-3 rounded-ctl text-sm font-medium transition-colors ${c ? 'justify-center' : 'px-2.5'} ${on ? 'bg-sidebar-accent text-sidebar-accent-foreground shadow-sm' : 'text-sidebar-foreground/90 hover:bg-sidebar-hover'}"${on ? ' aria-current="page"' : ''}>${ic(m.icon, 'icon h-[18px] w-[18px] flex-none')}${c ? '' : `<span class="min-w-0 flex-1 truncate">${esc(m.label)}</span>${m.soon ? `<span class="rounded-full bg-sidebar-hover px-1.5 py-0.5 text-2xs font-semibold text-sidebar-muted">Soon</span>` : ''}`}</a>`; }).join('')}`; }).join('')}
+        ${mods.map((m) => { const on = info && info.module === m.key; return `<a href="#${moduleHref(m)}" title="${c ? esc(m.label) : ''}" class="relative flex min-h-10 items-center gap-3 rounded-ctl px-2.5 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-foreground/60 ${c ? 'justify-center' : ''} ${on ? 'bg-sidebar-accent font-semibold text-sidebar-accent-foreground shadow-md shadow-black/10' : m.soon ? 'text-sidebar-foreground/70 hover:bg-sidebar-hover' : 'text-sidebar-foreground hover:bg-sidebar-hover'}"${on ? ' aria-current="page"' : ''}>${ic(m.icon, 'icon h-[18px] w-[18px]')}${c ? '' : `<span class="min-w-0 flex-1 leading-snug">${esc(m.label)}</span>${m.soon ? `<span class="rounded-full bg-sidebar-hover px-2 py-0.5 text-2xs font-semibold text-sidebar-foreground">Soon</span>` : ''}`}</a>`; }).join('')}`; }).join('')}
     </nav>
     <button type="button" data-act="account" class="flex flex-none items-center gap-2.5 border-t border-sidebar-border px-3 py-3 text-left hover:bg-sidebar-hover ${c ? 'justify-center' : ''}" aria-haspopup="menu">
       <span class="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-sidebar-accent text-xs font-semibold text-sidebar-accent-foreground">${esc(initials(u.fullName))}</span>
       ${c ? '' : `<span class="min-w-0 flex-1 leading-tight"><b class="block truncate text-sm">${esc(u.fullName)}</b><span class="block truncate text-2xs text-sidebar-muted">${esc(u.username)} · ${esc(state.role)}</span></span>${ic('chevron-up', 'icon text-sidebar-muted')}`}
-    </button>`;
+    </button>
+   </div>`;
+  syncRailToggle();
 }
 
 /* ---- the module tabs ---- */
@@ -202,7 +240,10 @@ function paletteItems() {
   const records = [
     ...PROJECTS.map((p) => ({ icon: 'folder-kanban', label: p.name, sub: `Project · ${clientById(p.clientId).name}`, href: `projects/${p.id}` })),
     ...CLIENTS.map((c) => ({ icon: 'building-2', label: c.name, sub: 'Client', href: 'clients' })),
-    ...SERVERS.map((s) => ({ icon: 'server', label: s.name, sub: `Server · ${s.address}`, href: `servers/${s.id}` })),
+    // a server by name or IP, with what runs on it ("what runs on this server?" in one search)
+    ...SERVERS.map((s) => ({ icon: 'server', label: s.name, sub: `Server · ${s.address} · runs ${[...new Set(ENVS.filter((e) => e.serverId === s.id && e.lifecycle === 'active').map((e) => projectById(e.projectId).name))].join(', ') || 'nothing'}`, href: `servers/${s.id}` })),
+    // an environment by its URL
+    ...ENVS.map((e) => ({ icon: 'layers', label: e.url.replace(/^https?:\/\//, ''), sub: `${ref('environment-types', e.type).name} · ${projectById(e.projectId).name} · on ${serverById(e.serverId).name}`, href: `projects/${e.projectId}/environments` })),
     ...DOMAINS.map((x) => ({ icon: 'globe', label: x.name, sub: `Domain · expires ${fmt(x.expiry)}`, href: 'domains' })),
     ...TASKS.map((t) => ({ icon: 'list-checks', label: `${t.id} ${t.title}`, sub: `Task · ${projectById(t.projectId).name}`, href: 'tasks/list' })),
     ...REPOS.map((r) => ({ icon: 'git-branch', label: r.url.replace('https://', ''), sub: `Repo · ${projectById(r.projectId).name}`, href: `projects/${r.projectId}/repos` })),
@@ -212,7 +253,9 @@ function paletteItems() {
 function drawPalette() {
   const q = $('#palette-input').value.trim().toLowerCase();
   const { screens, records } = paletteItems();
+  // 2 characters at least, as the server's search; the vault is never searched (a secret's label is not a record here)
   const hit = (i) => !q || `${i.label} ${i.sub}`.toLowerCase().includes(q);
+  if (q.length === 1) { $('#palette-results').innerHTML = `<p class="px-3 py-6 text-center text-sm text-muted-foreground">Type 2 characters or more: a project, a client, a repo or environment URL, a domain, a server's name or IP.</p>`; return; }
   const groups = [['Screens', screens.filter(hit).slice(0, q ? 6 : 5)], ['Records', q ? records.filter(hit).slice(0, 8) : records.slice(0, 4)]].filter(([, l]) => l.length);
   $('#palette-results').innerHTML = groups.length ? groups.map(([label, list]) => `<div class="px-2 pb-1 pt-2 text-2xs font-semibold uppercase tracking-widest text-muted-foreground">${label}</div>${list.map((i) => `<a href="#${i.href}" data-act="close-palette" class="flex items-center gap-3 rounded-ctl px-2 py-2 text-sm hover:bg-subtle"><span class="flex h-8 w-8 flex-none items-center justify-center rounded-ctl bg-muted text-muted-foreground">${ic(i.icon)}</span><span class="min-w-0 flex-1"><b class="block truncate font-medium">${esc(i.label)}</b><span class="block truncate text-xs text-muted-foreground">${esc(i.sub)}</span></span></a>`).join('')}`).join('')
     : emptyState('search', 'Nothing Matches', 'Try a project, a client, a domain or a server\'s IP.');
@@ -224,11 +267,12 @@ const closePalette = () => $('#palette').classList.add('hidden');
 function renderDemoBar() {
   const DATA = { normal: 'Normal', empty: 'Empty', loading: 'Loading', error: 'Error' };
   const chip = (act, iconName, label) => `<button type="button" data-act="${act}" class="inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-background px-3 font-medium hover:bg-subtle">${ic(iconName)}${esc(label)}</button>`;
-  $('#demo-bar').innerHTML = `<span class="rounded-full bg-warning-soft px-2 py-1 font-semibold text-warning">Design Demo</span>
+  // below 1100 px the demo's own bar gives the top bar room (the menu has folded; the search must stay usable): no tag, icon-only Phone Preview
+  $('#demo-bar').innerHTML = `<span class="rounded-full bg-warning-soft px-2 py-1 font-semibold text-warning [@media(max-width:1099px)]:hidden">Design Demo</span>
     ${chip('demo-role', 'user-round', `As ${state.role}`)}
     ${chip('demo-data', 'database', `Data: ${DATA[state.data]}`)}
     ${chip('demo-show', 'eye', 'Show')}
-    <button type="button" data-act="phone-preview" class="inline-flex h-8 items-center gap-1.5 rounded-full bg-brand px-3 font-medium text-brand-foreground hover:opacity-90">${ic('smartphone')}Phone Preview</button>`;
+    <button type="button" data-act="phone-preview" aria-label="Phone Preview" class="inline-flex h-8 items-center gap-1.5 rounded-full bg-brand px-3 font-medium text-brand-foreground hover:opacity-90">${ic('smartphone')}<span class="[@media(max-width:1099px)]:hidden">Phone Preview</span></button>`;
 }
 
 /* ---- the guide's Ctrl+H panel (G1) ---- */
@@ -273,7 +317,8 @@ function render() {
   renderPhone(info, info.short || title);
   renderGuidePanel(info);
   const tc = $('#timer-chip'); if (tc) tc.innerHTML = timerChip();
-  $('#view').innerHTML = html;
+  $('#view').innerHTML = (typeof filterBanner === 'function' ? filterBanner(path) : '') + html;
+  if (typeof applyFilterRows === 'function') applyFilterRows(path);
   $('#page').scrollTop = 0;
   document.title = `${title} · OIS Design Demo`;
   $('#guide-back').classList.toggle('hidden', !state.fromGuide || path === 'guide');
