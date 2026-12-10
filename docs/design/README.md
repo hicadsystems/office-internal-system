@@ -73,7 +73,7 @@ places. Nothing is copied by hand any more. To change a colour: change `tokens.c
 outputs.
 
 The mark's two copies, the manifest's two colours and the printouts' print colours (`printouts/printout.css`,
-`helpers.js` and `partials/footer.hbs`, which no longer mirror the tokens: they are teal) are the only literal colours
+and `helpers.js`, which no longer mirror the tokens: they are teal) are the only literal colours
 outside `tokens.css`.
 
 ## The shell
@@ -290,32 +290,34 @@ internet.
 
 ### The teal theme (owner, 10/12/2026)
 
-The printouts are teal; the app is slate. Colours, all in `printout.css` (and the chart's in `helpers.js`, the footer's
-in `partials/footer.hbs`):
+The printouts follow the CIRERMS printout house style (no filled bands: a header has no fill, table heads are brand-coloured
+text over a rule, rows are white with hairlines, group and total rows at most a pale tint), in teal. The app and the demo
+stay slate. Colours live in `printout.css` (the chart's in `helpers.js`):
 
-| Use | Colour | Contrast |
-|---|---|---|
-| Fills, bands, rules, accents (header band, rules under the header and the summary strip, the heading accent, total-row rules, note edge, chart dots) | teal `#5fd0c6` | 1.85:1 on white: never text on white |
-| Text on the teal band | deep navy `#0b1824` | 9.68:1 |
-| Body text, the title | deep navy `#0b1824` | 17.94:1 on white, 15.40:1 on the tint, 16.70:1 on the stripe |
-| Headings, the company line, summary figures, the burndown line, any other coloured text on white | dark teal `#0f333d` | 13.45:1 on white, 11.55:1 on the tint, 12.52:1 on the stripe, 7.25:1 on the teal |
-| Labels and notes | `#4a5a63` | 7.16:1 on white, 6.66:1 on the stripe, 6.15:1 on the tint |
-| Stripe and tint (fills) | `#eef9f8`, `#d9f3f0` | |
-| Amber, red, green words | `#8a5a00`, `#9a2f2f`, `#2b6436` (unchanged) | 5.93, 7.44 and 7.05:1 on white; 5.52, 6.93 and 6.56:1 on the stripe; 5.09, 6.39 and 6.0:1 or better on the tint |
+| Role | Colour | Used for | Contrast |
+|---|---|---|---|
+| Brand | `#18756d` | header rule, table-head text and rule, section headings and numbers, summary rules and figures, totals rules, chart lines | 5.52:1 on white, 5.10 on the tint, 5.14 on the stripe |
+| Deep | `#0f333d` | the title, the grand total | 13.45:1 on white, 12.43 on the tint |
+| Accent | `#5fd0c6` | the bar under each heading, the thin line under the header rule, the note's and invoice boxes' edge, a second chart series | 1.85:1 on white: never text |
+| Ink | `#0b1824` | body text | 17.94:1 on white, 16.58 on the tint, 17.27 on the note |
+| Muted | `#5b6169` | labels | 5.9:1 on white, 5.78 on the tint, 5.82 on the stripe |
+| Border | `#d6d8dc` | hairlines | not text |
+| Stripe, tint, note | `#f5f7f9`, `#eef8f7`, `#f5fcfc` | barely visible stripe; group and total rows; note fill (the accent at about 6%) | fills |
+| Amber, red, green words | `#8a5a00`, `#9a2f2f`, `#2b6436` | status words | 5.93, 7.44, 7.05 on white; 5.48, 6.88, 6.51 on the tint |
 
-The mark stays the approved grey. It reads cleanly beside the teal on white; whether to recolour it is the owner's call.
+The mark stays the approved grey; it reads cleanly beside the teal, and recolouring it is the owner's call.
 
 ### The house style
 
 - **Header**:
   - the mark, "HICAD SYSTEMS LIMITED" and "Office Internal System";
   - a reference at the right where there is one (FLT, SRV-2);
-  - the title in deep navy, the company line in dark teal, a subtitle, and the **filters** as "Label: value" ("All" when not set);
-  - a teal rule under it.
+  - the title in dark teal, a subtitle, and the **filters** as "Label: value" ("All" when not set);
+  - a teal rule under it with a thin accent line below.
 - **Facts**: label and value on one row with a hairline, two or three columns; "N/A" when empty.
-- **Summary strip**: totals between two teal rules, the figures in dark teal; red for what is overdue or must change, amber for what is due soon.
+- **Summary strip**: totals between two teal rules, the figures in teal; red for what is overdue or must change, amber for what is due soon.
 - **Tables**:
-  - the teal header band (navy text) repeats on every page, rows never split, and rows are striped in a light teal;
+  - the header (teal text over a teal rule, no fill) repeats on every page, rows never split, and rows have hairlines and at most a barely visible stripe;
   - group rows are tinted (by year, month or project);
   - codes and dates are in a fixed-width font, and "-" marks an empty cell;
   - a cell can be red, amber or green.

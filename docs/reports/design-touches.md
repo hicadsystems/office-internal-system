@@ -20,10 +20,13 @@
   on every click. It now reads the scroll place before the redraw, restores it, and scrolls only as far as needed to show the current
   item (the same rule as the live shell). Live: `public/js/shell/rail.js` already did this (I could not make it jump to the top at
   1440 or 820 px, folded or opened over the page), so I changed nothing there and added the check below to keep it that way.
-- **3. Teal printouts.** `printout.css` (variables and the band, rules, summary strip, notes, totals), the burndown chart in `helpers.js` and
-  `partials/footer.hbs` take the teal theme; `tokens.css`, the app and the demo are unchanged. All 13 samples re-rendered
-  (`npm run printouts:render`); invoice, project sheet, sprint report and billing report were turned into images and looked at.
-  Recorded in `CONVENTIONS.md` (*Look and feel* and *Changes from the plan*), `docs/design/README.md` (*The teal theme*, house style) and the notes in `printout.css`.
+- **3. Teal printouts** (as corrected by the owner on 10/12/2026: keep the CIRERMS-style structure, apply the teal properly). `printout.css`
+  (palette: brand `#18756d`, deep `#0f333d`, accent `#5fd0c6`, ink `#0b1824`, stripe `#f5f7f9`, tint `#eef8f7`, note `#f5fcfc`; muted and border kept) and the
+  burndown in `helpers.js` (line and dots in the brand teal); the footer partial is unchanged (plain muted text). My first attempt filled the table heads with teal;
+  the owner rejected it, so the layout is back to the unfilled structure of D3. Teal now carries: the header rule (with a thin accent line under it), titles, table-head text and rule,
+  headings and their accent bar, summary rules and figures, total rules, the note's edge and the invoice boxes' top edge. `tokens.css`, the app and the demo are unchanged. All 13 samples re-rendered;
+  the invoice, project sheet, sprint report, timesheet and billing report were turned into images and looked at: clearly teal, still calm and white.
+  Recorded in `CONVENTIONS.md`, `docs/design/README.md` and the notes in `printout.css`.
 
 ## Decisions taken where the brief and the design were silent
 
@@ -34,35 +37,30 @@
   popover follows its button in both. Making them equal needs the demo's (approved) rail foot changed; left for the owner.
 - **No "phone drawer".** At 760 px and below there is no side menu (the header, bottom bar and More sheet replace it), so there is nothing to
   keep a place in; the More sheet opens at the top each time. The icon rail and the menu opened over the page (761 to 999 px) are covered.
-- **Printout colours:** body ink and the title are deep navy; the company line, headings, summary figures and burndown line are dark
-  teal; the table header band is teal with navy text; the stripe and tint are light teals (`#eef9f8`, `#d9f3f0`) derived from the teal; labels are `#4a5a63`.
-  Amber, red and green words are unchanged. The chart's dots are teal with a dark teal ring.
-- **Teal on white is 1.85:1** (the brief said about 1.7); either way it is never used for text.
+- **Printout colours:** as the owner's clarification: the section number is brand teal (not accent), since the accent is never text; the accent sits under the header rule as a thin second line, which looks right.
+  Amber, red and green words unchanged. The watermark is already in our printouts (very faint grey mark) and was kept.
+- **Teal on white is 1.85:1** (accent): never used for text.
 
 ### Contrast of every pair used (WCAG ratios)
 
 | Text / graphic | On | Ratio |
 |---|---|---|
-| deep navy `#0b1824` (band text, body, title) | teal `#5fd0c6` | 9.68 |
-| deep navy | white / stripe `#eef9f8` / tint `#d9f3f0` | 17.94 / 16.70 / 15.40 |
-| dark teal `#0f333d` (headings, company line, figures, chart line) | white / stripe / tint | 13.45 / 12.52 / 11.55 |
-| dark teal | teal `#5fd0c6` | 7.25 |
-| labels `#4a5a63` | white / stripe / tint | 7.16 / 6.66 / 6.15 |
-| amber `#8a5a00` | white / stripe / tint | 5.93 / 5.52 / 5.09 |
-| red `#9a2f2f` | white / stripe / tint | 7.44 / 6.93 / 6.39 |
-| green `#2b6436` | white / stripe / tint | 7.05 / 6.56 / 6.05 |
-| teal `#5fd0c6` alone (fills, rules, accents, chart dots) | white | 1.85: never used for text |
+| brand `#18756d` (table heads, headings, figures, chart lines) | white / tint `#eef8f7` / stripe `#f5f7f9` | 5.52 / 5.10 / 5.14 |
+| deep `#0f333d` (title, grand total) | white / tint | 13.45 / 12.43 |
+| ink `#0b1824` (body) | white / tint / note `#f5fcfc` | 17.94 / 16.58 / 17.27 |
+| muted `#5b6169` (labels) | white / tint / stripe | 5.9 / 5.78 / 5.82 |
+| amber `#8a5a00` | white / tint / stripe | 5.93 / 5.48 / 5.52 |
+| red `#9a2f2f` | white / tint / stripe | 7.44 / 6.88 / 6.93 |
+| green `#2b6436` | white / tint / stripe | 7.05 / 6.51 / 6.56 |
+| accent `#5fd0c6` (bars, edges, thin line: no text) | white | 1.85 |
 
-The footer text is `#4a5a63` on white (7.16).
-
-**The grey mark beside the teal:** it reads cleanly on white and does not clash, but it is the one neutral element on the page. I did not
-recolour it (`design:check` still passes). Whether a teal or navy mark would look better is the owner's decision.
+**The grey mark beside the teal:** it reads cleanly and does not clash, but it is the one neutral element. I did not recolour it. Whether a teal mark would look better is the owner's decision.
 
 ## Checks
 
 - `npm ci`, `npm run css:build`, `npm run demo:build`: ran clean. `npm run design:check`: passed (tokens unchanged, the mark matches).
 - `npm run layout:check` (full): passed, 727 views at 360, 390, 820, 1024 and 1440 px.
-- `npm run printouts:render`: 13 of 13 rendered.
+- `npm run printouts:render`: 13 of 13 rendered (again after the correction).
 - Skeleton walkthrough on MariaDB 10.11 (installed with apt, the `ois` database and user as `.env.example` says): **104 passed, 0 failed, in 22 s**
   (fresh database). The new section checks, at 1440, 820 folded and 820 opened: the menu keeps its scroll place on a click, near the foot, and
   on a deep link; and the account menu: rows, dividers, 224 px, above the button, focus, arrow keys, Esc returns to the button, a click
@@ -70,14 +68,14 @@ recolour it (`design:check` still passes). Whether a teal or navy mark would loo
 - Demo (no demo test harness exists, so a scratch Playwright script, not committed): the scroll place holds after a click mid-menu (120 stays 120) and
   at the foot (598 stays 598), and the menu opens, moves and closes as above, at 1440 and 390 px, light and dark, with no page errors.
 - Screens looked at: the live and demo account menus at 1440 (light and dark) and 390 (light and dark): same width, rows, dividers,
-  icons and sheet; the four printouts above.
+  icons and sheet; the five printouts above (page 1).
 - CI: not run from here (nothing opens a pull request); the branch is pushed.
 
 ## Not verified
 
 - CI on the pushed branch (no pull request was opened, as the rules say).
 - The guide and handbook (G1, K1) are not on this branch, so no guide pictures were retaken; the account menu's chapter, when G1 merges, should describe the popover and show a new picture.
-- The sample PDFs were checked as images of page 1 of four printouts; the other nine render without error and take the same stylesheet.
+- The sample PDFs were checked as images of page 1 of five printouts; the other eight render without error and take the same stylesheet.
 - No live reproduction of the side-menu jump: see above.
 
 ## Files outside the package's own module
