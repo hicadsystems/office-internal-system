@@ -10,7 +10,7 @@ the report's "Rule changes" and "Not in the demo" sections.
 Common to both:
 - **Lists are 10 rows a page** (owner, 10/12/2026), from the shared constant; exports are not paged. **People are drawn
   with the shared avatar component** (WP1), photo when there is one, initials otherwise (grants, the offboarding
-  person, who rotated or revealed).
+  person, who rotated or revealed). A project's logo is its avatar wherever the vault shows a project.
 - **This is the highest-risk module.** `CONVENTIONS.md`, *The vault*, binds every line: one key provider, one access
   function, reveal only by its own route, nothing in logs, lists, URLs, browser storage or the audit trail.
 - **No real secret** is used anywhere in this wave: not in tests, demo data, screenshots or the report. Demo secrets are

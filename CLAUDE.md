@@ -82,7 +82,8 @@ brief it comes from). A report with none says **"Not in the demo: none"**.
   no column so narrow its text runs down the screen (`npm run layout:check`; walkthroughs call `t.layoutIssues(page)`).
 - **A person is drawn with the shared avatar component** (`public/js/ui/avatar.js`): their uploaded **photo** when they have
   one, their initials when not, the same size and shape (owner, 10/12/2026). It is built in WP1 (accounts); every screen
-  that shows a person uses it and never draws initials by hand.
+  that shows a person uses it and never draws initials by hand. **A project's logo is the project's avatar everywhere**,
+  through the same component, with the current project avatar as the fallback (owner, 10/12/2026; built in WP3).
 - **No inline scripts or `on*=` handlers** (the CSP forbids them). Put data on the page with `textContent` or the
   kit's `el()`, never `innerHTML`.
 - **No native npm modules** (shared hosting cannot build them) and **no in-process timers** for scheduled work (the

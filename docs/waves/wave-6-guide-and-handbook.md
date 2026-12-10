@@ -9,6 +9,8 @@ strict (owner, 10/12/2026): a rule change or a feature the demo does not show go
 the report's "Rule changes" and "Not in the demo" sections.
 
 Common to all three:
+- **A project's logo is its avatar everywhere** (WP3), shown by the shared avatar component; pictures use generated demo
+  logos or the fallback, and the chapters say how to add one on New Project and Edit Project.
 - **Photos replace avatars everywhere and lists are 10 a page** (owner, 10/12/2026). The guide's pictures show demo
   accounts without a real person's photo (a generated picture or the initials), and show 10-row pages; a chapter says
   how a person changes their photo (Getting Started and Administration) and the pages' size where it matters.
@@ -138,7 +140,7 @@ will be the final thing to do." WP12 builds the dashboard as the demo shows it (
   - **Administrators** also get Secrets Not Rotated, Last Restore Drill, Unbilled Hours, Outstanding Amount and Overdue
     Invoices. A Developer sees no administrators' card and no billing figure, as now.
 - Each card still opens its filtered list (10 a page), and every figure is still counted from its own tables. A person
-  shown on the dashboard uses the shared avatar component (the photo when there is one).
+  shown on the dashboard uses the shared avatar component (the photo when there is one), and a project its logo.
 
 ### Open question for the owner
 Whether **Recent Deployments** and **Renewals** stay side by side under the row, capped at 5 entries each with

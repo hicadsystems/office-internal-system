@@ -12,6 +12,9 @@ Common to all three:
   25 and stays as drawn. Exports are not paged: they hold the whole filtered list.
 - **People are drawn with the shared avatar component** (WP1), which shows the photo when there is one and the
   initials otherwise; responses carry a person as `personDto` (`{ id, fullName, photoUrl }`).
+- **A project's logo is its avatar everywhere** (owner, 10/12/2026; built in WP3, which owns projects): where a package
+  shows a project, use the shared avatar component with the project's logo when there is one; responses carry a project
+  as `projectDto` (`{ id, name, logoUrl }`).
 - **Read the category, never the name** (`CONVENTIONS.md`, *Database*). Works done is the completed category; Legacy
   is its own category, and lists, counts and reports leave it out unless a filter asks for it.
 - **Developers see every project** but edit only those they belong to; an Administrator or the project's lead manages
@@ -57,11 +60,37 @@ Common to all three:
    filters (year, client, type), 10 a page.
 9. **Printouts** (`projects.printouts.js`): Print on a project's record (`project-sheet`, without the environments
    section until WP4) and on Works Done (`works-done-report`, with the page's filters), in the preview.
-10. Seeds: `004_projects.sql` grants Developer view on all three screens and add and edit on `projects.list`;
+10. **Project logo** (owner, 10/12/2026: "when creating a new project add logo upload which serves as projects avatar
+    everywhere"; `CONVENTIONS.md`, *Project logos*). WP3 owns projects, so it builds it:
+    - New Project and Edit Project get an optional **Logo** field (a dialog, a sheet on a phone) with Choose, Replace and
+      Remove. **Not in the demo** (report it).
+    - JPEG, PNG or WebP, at most 2 MB, type from the bytes, **no SVG**; WP1's `src/shared/image.js` crops to a square,
+      resizes and strips metadata; errors `422 LOGO_TYPE`, `413 LOGO_TOO_LARGE`, `422 LOGO_UNREADABLE`.
+    - Stored in `storage/logos/` (gitignored), a random name; `projects.logo_file` and `projects.logo_updated_at` (block
+      `03`). Served only to signed-in users: `GET /api/projects/:id/logo` (`projects.list` view), `PUT` and `DELETE`
+      the same path (`projects.list` edit, and the service's rule for who may edit a project: an administrator, the lead
+      or a member). `Cache-Control: private`, `nosniff`, the version in the URL.
+    - Audited in the transaction: `LOGO_SET`, `LOGO_REMOVE` (never the image); the Activity tab says "changed the logo".
+    - `projectDto` and the avatar component's `project` option; WP3 puts it on the project list and the record's header,
+      Works Done, Clients' project lists, and the Members and Links tabs. Later packages use the component everywhere else.
+    - Checks: upload, replace, remove; a type refused (SVG, text named `.png`); over 2 MB refused; no metadata in the stored
+      file; 401 without a session; `/logos/...` not served; a non-member refused; audit rows; light and dark, desktop and phone.
+11. Seeds: `004_projects.sql` grants Developer view on all three screens and add and edit on `projects.list`;
    `demo/004_projects.sql`: clients, projects at every stage (a completed one, a Legacy stub linked to its
    replacement), members (`lead1` leading two projects, `dev1` a member of one).
-11. `README.md` and `CONVENTIONS.md`: what was built; how WP4, WP6 and WP8 read membership (one function in the
+12. `README.md` and `CONVENTIONS.md`: what was built; how WP4, WP6 and WP8 read membership (one function in the
     service, for example `projects.service.roleOf(userId, projectId)`).
+
+### Open questions for WP3 (project logos): choose conservatively, list each in the report for the owner to confirm
+1. **SVG**: not accepted. A safe way to sanitise it has not been stated (a sanitiser library, or rasterising it on the
+   server without a native module); the owner may ask for it later.
+2. **Who may change a logo**: whoever may edit the project (an administrator, the lead or a member). The owner may want
+   leads and administrators only.
+3. **Printouts**: the logo is **not** put on `project-sheet`, `works-done-report`, the invoice or any printout: their
+   designs are frozen. The owner decides whether it should appear.
+4. **Stored size and format**: as WP1's photos (256 px, JPEG), so a logo with transparency is flattened onto a neutral
+   grey; a PNG kept with transparency would need the owner's choice.
+5. **Backup**: `storage/logos/` is not in a database backup (a lost logo falls back to the avatar).
 
 ### Check
 `tests/e2e/projects-walkthrough.js` (within 5 minutes): the membership rules through the API (a member edits, a
@@ -70,7 +99,9 @@ rules, Legacy left out of the lists, Works Done, both printouts opening with pag
 Every existing walkthrough still passes. Look at every page at 1440 and 390 px, light and dark.
 
 ### Report
-`docs/reports/WP3.md`, then tell the owner. Say exactly how membership is read.
+`docs/reports/WP3.md`, then tell the owner. Say exactly how membership is read, and how a later package puts a project
+on a screen (`projectDto`, `avatar({ project })`). Include "Not in the demo" (the Logo field and logos drawn) and the open
+questions above.
 
 ---
 
@@ -138,7 +169,7 @@ at every page at 1440 and 390 px, light and dark.
 1. **Search**: `GET /api/search?q=` (2 characters at least) across projects, clients, repos (URL), environments
    (URL), domains and servers (name, IP), with MySQL `LIKE` (FULLTEXT if the lists grow). It returns only what the
    person may view, and never anything from the vault. Ctrl K shows the results grouped, each opening its record:
-   "what runs on this server?" in one search. A result that shows a person (a lead, an owner) uses the shared avatar.
+   "what runs on this server?" in one search. A result that shows a person (a lead, an owner) uses the shared avatar, and a project's result shows its logo when it has one (Ctrl K). Environments and deployments show the project's logo too.
 2. **Imports** (`imports.clients`, `imports.projects`, `imports.servers`, add; administrators only; the review's problem
    rows and the result lists are 10 a page): Download Template
    (Excel), Choose File, Review (every row read first; problem rows listed with row, field and problem), Import (the

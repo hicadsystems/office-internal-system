@@ -14,7 +14,9 @@ Common to all four:
   Exports are not paged. Boards (the task board's columns) are not paged lists and stay as the demo shows them; say in
   the report if a column needs paging.
 - **Every person shown is drawn with the shared avatar component** (WP1): the photo when there is one, the initials
-  otherwise; responses carry a person as `personDto` (`{ id, fullName, photoUrl }`).
+  otherwise; responses carry a person as `personDto` (`{ id, fullName, photoUrl }`). **A project's logo is its avatar
+  everywhere** (owner, 10/12/2026): task cards and the board, sprints, the backlog, time entries, Team Time, invoices and
+  their lines on screen use the same component with the project's logo when there is one (`projectDto`, WP3).
 
 ---
 

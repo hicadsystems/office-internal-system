@@ -98,13 +98,19 @@ pillClass('neutral');          // the class string
 `ui/avatar.js`
 
 ```js
-avatar({ person, name, initials, src, size })
+avatar({ person, project, name, initials, src, size })
+// project: { name, logoUrl } as the API returns a project (CONVENTIONS.md, API); shows the logo, else the project's current avatar
 // person: { fullName, photoUrl } as the API returns a person (CONVENTIONS.md, API); name, initials and src still work
 // size: 'xs' 32 px | 'sm' 36 | 'md' 40 | 'base' 44 (default) | 'lg' 48 | 'xl' 64 (56 on a phone) | '2xl' 80
 
 avatar({ person: { fullName: 'Okonkwo Chukwuemeka', photoUrl: null }, size: 'xl' });   // shows "OC"
 avatar({ person: { fullName: 'Okonkwo Chukwuemeka', photoUrl: '/api/profile/photo/7?v=1733830000' } });   // shows the photo
 ```
+
+**One component for people and projects.** **A project's logo is the project's avatar everywhere** (owner, 10/12/2026; not
+in the demo): `avatar({ project })` shows the uploaded logo when there is one and the current project avatar (initials or
+icon) otherwise, same size and shape, falling back if the image cannot be loaded. Served by `GET /api/projects/:id/logo`
+(`CONVENTIONS.md`, *Project logos*); WP3 builds it on WP1's component.
 
 **Photos replace avatars everywhere** (owner, 10/12/2026; not in the demo, which draws initials). The component shows the
 person's **photo when they have one** and their **initials when not**, at **the same size and in the same round shape**

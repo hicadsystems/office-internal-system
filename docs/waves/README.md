@@ -96,10 +96,13 @@ none". **No silent deviation**: work that departs from a rule without saying so 
 differently, your report has a section **"Not in the demo"**: each item, and why it was done anyway (the decision,
 rule or brief it comes from). A report with none says "Not in the demo: none".
 
-**Two owner decisions every package follows (10/12/2026):**
+**Three owner decisions every package follows (10/12/2026):**
 - **Photos replace avatars everywhere.** A user may upload a real photo (built in WP1, which owns accounts); once they
   have one it replaces their initials wherever a person is shown. Every package that shows a person uses the shared
   avatar component (`public/js/ui/avatar.js`), which shows the photo when there is one and the initials otherwise.
+- **A project's logo is its avatar everywhere.** A project may have an uploaded logo (built in WP3, which owns projects);
+  once it has one, the same shared avatar component draws it wherever a project is shown, and the current project avatar
+  otherwise. Every package that shows a project uses the component.
 - **10 rows a page everywhere.** Every paged list is 10 a page by default, on the server and in the browser. Exports
   are not paged: they hold the whole filtered list. The S0 skeleton's code and the demo still use 25: the next package
   that touches each place changes the code to 10 (the demo stays as drawn); each brief that does so says it.
@@ -232,5 +235,5 @@ below are in addition to section 3 and the brief's own checks; a branch that fai
 4. **The demo, the printout designs and `tokens.css` are untouched** (`git diff --stat origin/master` shows nothing in
    `docs/design/demo*`, `docs/design/printouts/` or `docs/design/tokens.css`), unless the owner asked and the report
    says so under "Rule changes".
-5. **Photos and pages.** Every place the package shows a person uses the shared avatar component (the photo when
-   there is one); every paged list is 10 rows a page from the shared constant, and exports are not paged.
+5. **Photos, logos and pages.** Every place the package shows a person or a project uses the shared avatar component (the
+   photo or logo when there is one); every paged list is 10 rows a page from the shared constant, and exports are not paged.

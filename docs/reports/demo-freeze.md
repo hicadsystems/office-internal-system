@@ -41,6 +41,15 @@ Documents only. The demo, the printout designs, `tokens.css` and all application
     people), D6 (the dashboard), WP7 (through the wave header), and G2/K1/G1 (pictures, chapters, handbook). X1 checks the
     worker never caches the photo route.
   - *Choices the plan did not answer* (the owner confirms; also in the brief, "Open questions for WP1"): see **Decisions**.
+- **6. A project's logo is the project's avatar everywhere** (added later the same day). Rule written in `CONVENTIONS.md`
+  (*Decisions*, *Changes from the plan*, *Frontend*, API's project shape `{ id, name, logoUrl }`, a new *Project logos*
+  section, the folder layout), `CLAUDE.md`, `docs/waves/README.md`, `docs/design/README.md` and `components.md` (one avatar
+  component for people and projects). **Built in WP3** (it owns projects; build item 10 of `wave-2-projects-and-hosting.md`,
+  checked in the brief): the optional Logo on New Project and Edit Project, replace and remove, JPEG/PNG/WebP at most
+  2 MB, **no SVG**, square crop and resize with metadata stripped through WP1's shared `src/shared/image.js`, `storage/logos/`
+  outside the web root, `GET /api/projects/:id/logo` for signed-in users (`projects.list` view), `PUT`/`DELETE` by the
+  edit rule, audited (`LOGO_SET`, `LOGO_REMOVE`), `projectDto`. Every later brief that shows projects (wave 2 header, WP4,
+  WP5, WP6, wave 4 header, WP12, D6, wave 6) says to use the shared component. Printouts do not carry the logo (open question).
 - **5. Pagination is 10 a page everywhere.** `CONVENTIONS.md` (*Decisions*: "Page size", *Changes from the plan*, *API*,
   *Frontend*), `CLAUDE.md`, `docs/waves/README.md`, `docs/design/components.md` (*List view*, the page table), and the
   briefs that build a list: WP1 (Users, Roles, Audit Trail), WP2 (each Static Table; Print List is not paged), P1 (the
@@ -92,6 +101,10 @@ reads the size from the API's `meta` (falling back to `pager.js`'s constant).
   module still has its own constant until the packages named above change them (I did not create a shared server file:
   WP1 and WP2 run at the same time and would collide on it).
 
+- **Project logos:** no SVG (no sanitiser stated; open question); who may change a logo = whoever may edit the project;
+  stored as WP1's photos (256 px JPEG); not on printouts (frozen). Reading a logo needs the `projects.list` view privilege,
+  so no rule is bent.
+
 ## Checks
 
 - `npm ci`: ran clean. `npm run design:check`: passed (68 tokens imported, none defined, the mark matches).
@@ -111,8 +124,8 @@ added.
 
 ## Not in the demo
 
-**Not in the demo: none built** (documents only). The two decisions that the demo does not show are recorded for the
-packages that build them: profile photos (WP1) and 10 rows a page (WP1, WP2 and every list), with the demo left as drawn
+**Not in the demo: none built** (documents only). The decisions that the demo does not show are recorded for the
+packages that build them: profile photos (WP1), project logos (WP3) and 10 rows a page (WP1, WP2 and every list), with the demo left as drawn
 (`docs/design/README.md`, *Owner decisions after the freeze*).
 
 ## Not verified
@@ -139,4 +152,6 @@ packages that build them: profile photos (WP1) and 10 rows a page (WP1, WP2 and 
 2. **Guide search:** keep its cap at 25 results, or 10?
 3. **Boards:** should a board's columns page at 10 too, or stay as the demo shows?
 4. **S0:** is it merged? The plan says branch `skeleton`; its report says `wave-zero`. Say when to mark it Done.
-5. **The design branches' merge date** (for "Merged on").
+5. **Project logos (WP3):** SVG (no safe sanitiser stated, so refused), who may change a logo, and whether the logo should
+   appear on the printouts (frozen, so not added).
+6. **The design branches' merge date** (for "Merged on").

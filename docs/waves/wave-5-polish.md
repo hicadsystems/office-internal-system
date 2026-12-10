@@ -35,7 +35,8 @@ the report's "Rule changes" and "Not in the demo" sections.
    placeholder 180), the date of the last restore drill, billable hours not yet invoiced, the amount outstanding and
    the overdue invoices. Every tile opens its filtered list (10 a page, like every list). Where a tile or list shows a
    person (recent deployments' "deployed by", my sprints, the people behind a figure), it uses the shared avatar
-   component (WP1: the photo when there is one).
+   component (WP1: the photo when there is one); a project shown on a tile or list uses the project's logo when it has one
+   (WP3).
 2. **Exports** (Excel and CSV) from the same filtered query as the list: projects, works done, clients, servers,
    domains, environments, tasks, time entries (My Time and Team Time), invoices and payments (administrators only).
    **Never a secret**: the vault exports only the offboarding checklist (WP6). **Exports are not paged** (owner,

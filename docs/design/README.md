@@ -11,7 +11,7 @@ demo differ the code is wrong. A design change goes into this folder first, the 
 > all done). Nobody changes them unless the owner asks, and any change is stated: a `Rule change:` line in the commit and
 > a "Rule changes" section in the report (`docs/waves/README.md`, section 4). A build package matches the demo and never
 > edits it. Two owner decisions of the same day are **not drawn in the demo** and are built anyway, each reported under
-> "Not in the demo": *Profile photos* and *Page size*, below.
+> "Not in the demo": *Profile photos* (with project logos) and *Page size*, below.
 
 Everything in the demo is invented, and nothing is saved: Save, Delete and the like close the dialog and show a
 toast. The exceptions are the two journeys in *The gaps closed (D5)*, which keep what they make in memory until the
@@ -33,6 +33,15 @@ place the demo draws an initials avatar (the demo's pages for projects, users, v
 only, and has no screen to choose, replace or remove a photo (the build adds a **My Photo** row in the account menu and
 a **Photo** row in Manage Users' dialogs, in the kit's existing style). `components.md`, *Avatar*, describes the
 component.
+
+### Project logos are the projects' avatars
+
+A project can have an uploaded logo (JPEG, PNG or WebP, at most 2 MB, square, resized, metadata stripped; no SVG; built in
+WP3). Once it has one, it replaces the project's initials or icon avatar **everywhere a project is shown**: the list and
+the project's header, Ctrl K, task cards and the board, sprints, the backlog, time entries and Team Time, invoices and their
+lines on screen, the dashboard, Works Done, environments and deployments, the audit trail and any other place. Without a
+logo the demo's avatar stays. The demo has no logo upload on New Project or Edit Project and draws no logos; the build adds
+an optional **Logo** field to those dialogs. The printouts do not carry the logo (frozen; an open question for the owner).
 
 ### Page size
 

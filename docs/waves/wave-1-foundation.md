@@ -85,10 +85,13 @@ Common to all four:
       `PUT` and `DELETE /api/profile/photo` (own) and `PUT` and `DELETE /api/users/:id/photo` (`admin.users`, `edit`).
     - **Audited**: `audit.record` in the same transaction for each set, replace and remove (action `PHOTO_SET`,
       `PHOTO_REMOVE`; table `users`; before and after hold only whether a photo exists, never the image or its path).
+    - **One image helper** (`src/shared/image.js`: `processSquare(buffer)` checks the type from the bytes and the 2 MB and
+      pixel limits, crops to the centre square, resizes and re-encodes) so that **WP3 reuses it for project logos**.
     - **One shape for a person**: a helper `src/shared/person.js` (`personDto(row)`) returns `{ id, fullName, photoUrl }`
       (`photoUrl` `null` without a photo); WP1 uses it for `/api/auth/me`, the users list and record, and the audit
       trail's "performed by", and every later package uses it for every person in its responses.
-    - **The shared avatar component** (`public/js/ui/avatar.js`): takes a person (`avatar({ person, size })`, with
+    - **The shared avatar component** (`public/js/ui/avatar.js`): written so WP3 can add `project` beside `person`
+      (`avatar({ project, size })` draws a project's logo or, without one, its current avatar). It takes a person (`avatar({ person, size })`, with
       `name` and `src` still accepted), draws the photo when there is one and the initials otherwise, **same size and same
       round shape**, and falls back to the initials if the image fails to load (a listener, never an `on*=` attribute).
       `list-view.js`'s card `avatar` option takes a person. WP1 puts it on: the side menu's account button and the account
