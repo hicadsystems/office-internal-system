@@ -105,7 +105,8 @@ office-internal-system/
 │  ├─ js/shell/                 # rail, module-tabs, phone, search-palette, session, lock, password, two-factor, guide-panel
 │  ├─ js/ui/                    # the component kit (docs/design/components.md), pdf-preview.js included
 │  ├─ js/sections/              # one file per screen
-│  ├─ vendor/pdfjs/             # PDF.js from our own origin (no CDN)
+│  ├─ (/vendor/pdfjs)           # PDF.js from our own origin (no CDN): served by src/app.js from the pdfjs-dist package
+│  │                            # at that address, as CIRERMS, not copied into public/ (P1)
 │  ├─ css/                      # tailwind input.css (the colour tokens) + compiled output.css
 │  └─ assets/                   # logo, icons.svg (built by scripts/build-icons.js), the app's icons (scripts/build-pwa-icons.js)
 ├─ scripts/
@@ -608,6 +609,42 @@ CIRERMS's printouts, unchanged in how they work (CIRERMS `CONVENTIONS.md`, *Fron
 - A PDF holds 3,000 lines at most (a 422 asks for narrower filters), as CIRERMS.
 - On shared hosting Chromium unpacks into `PDF_TEMP_DIR`, a folder inside the app; S0 checks that it runs within the
   host's memory limits. If it does not, the owner decides before P1 starts.
+
+### What P1 built, and how a module adds its printout
+
+- **The renderer** (`src/shared/printouts/`, copied from CIRERMS): `index.js` fills a template with Handlebars and
+  `browser.js` keeps one shared Chromium (a pool of `PDF_TAB_POOL_SIZE` tabs, closed after `PDF_BROWSER_IDLE_MS` idle,
+  restarted after `PDF_BROWSER_MAX_PAGES` PDFs or a crash, a timeout on every PDF). The page's files come only from
+  `src/templates/printouts/` and the mark from `public/assets/logo.svg` (request interception; every other request is
+  refused). It exports `renderPdf(name, data, { landscape })`, `checkLines(total)` (422 `TOO_MANY_LINES` above 3,000),
+  `sendPdf(res, { buffer, fileName })` (inline, `application/pdf`, `nosniff`, `Cache-Control: private, no-store`),
+  and `today()` / `todayIso()` (the date in `system.time_zone`).
+- **The templates** in `src/templates/printouts/` are byte-for-byte D3's and D4's in `docs/design/printouts/` (the
+  `.hbs` files, partials, `printout.css`, `helpers.js` and fonts; not the samples or `render.js`). A design change goes
+  into `docs/design/printouts/` first, with the owner's approval, and is then copied across.
+- **The footer's time** is written in `system.time_zone`: `generatedAt` defaults to now; a `Date` or an ISO time with a
+  zone is converted, a `yyyy-mm-ddThh:mm` string is printed as it is.
+- **The preview**: `openPdfPreview({ url, title, filename })` (`js/ui/pdf-preview.js`, also exported by
+  `js/ui/index.js`) fetches the PDF through the api client and shows it; an error (a 403, the 422 over the line limit)
+  shows its message in the preview and a toast.
+- **Adding one, step by step** (WP3 to WP11):
+  1. In the service, a function that returns the rows the screen's filters match, **not paged**, after
+     `printouts.checkLines(total)` on the filtered count (count first, so a list that is too long is refused before it
+     is read). It takes the same query values as the list.
+  2. `<module>.printouts.js`: turn that into the template's shape (its `.sample.json`), with `generatedBy`, a
+     `subtitle` such as `"12 entries | Printed " + await printouts.today()`, the `filters` the list used, and return
+     `{ buffer: await printouts.renderPdf('<template>', data), fileName: 'OIS_<what>.pdf' }`. Never a secret.
+  3. The route, before any `/:id` route, with the screen's view privilege:
+     `router.get('/print', requirePrivilege(screen, 'view'), async (req, res) => sendPdf(res, await printX(query, req.user.fullName)))`.
+     Read `req.query` values as strings (Express 5).
+  4. The screen: a **Print** button (`variant: 'blue'`, icon `printer`, as the demo) that calls
+     `openPdfPreview({ url: '<route>?<the filters on screen>', title: '<the demo's preview title>', filename })`.
+  5. The walkthrough: the PDF answers (`%PDF-`, inline, nosniff), its text holds the rows and the footer (read with
+     `pdfjs-dist`, as `tests/e2e/printouts-walkthrough.js` does), the 403 without the privilege, and Print opening the
+     preview with pages at 1440 and 390 px, light and dark.
+- **Print List** (Static Tables): `GET /api/tables/<slug>/print?q=&status=` (`tables.<slug>` view), the
+  `static-table-list` template, from `tables.service.js` `printRows` and `tables.printouts.js`. Its columns follow the
+  table's config (No, Name, Code, the other listed columns, Colour, System, Active), so a new table needs no change.
 
 ## CI and deployment
 

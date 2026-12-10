@@ -1,0 +1,11 @@
+<header class="doc-header">
+  <img src="assets/logo.svg" alt="">
+  <div class="who">
+    <div class="org">HICAD SYSTEMS LIMITED</div>
+    <div class="sys">Office Internal System</div>
+  </div>
+  {{#if ref}}<div class="ref">{{ref}}</div>{{/if}}
+  <div class="title">{{title}}</div>
+  {{#if subtitle}}<div class="subtitle">{{subtitle}}</div>{{/if}}
+  {{#if filters}}<div class="filters">{{#each filters}}<span><b>{{label}}:</b> {{#if value}}{{value}}{{else}}All{{/if}}</span>{{/each}}</div>{{/if}}
+</header>

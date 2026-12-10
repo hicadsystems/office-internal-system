@@ -6,6 +6,8 @@
  *
  *   GET    /api/tables/<slug>/meta   the columns and dropdown rows the dialog needs      (view)
  *   GET    /api/tables/<slug>        ?q=&status=&page=   10 rows a page                  (view)
+ *   GET    /api/tables/<slug>/print  ?q=&status=   Print List: the whole filtered list as  (view)
+ *                                    a PDF (P1); 422 TOO_MANY_LINES over 3,000 lines
  *   GET    /api/tables/<slug>/:id    one row, and where it is used                       (view)
  *   POST   /api/tables/<slug>                                                            (add)
  *   PUT    /api/tables/<slug>/:id                                                        (edit)
@@ -15,6 +17,8 @@
  */
 const express = require('express');
 const service = require('./tables.service');
+const { printList } = require('./tables.printouts');
+const { sendPdf } = require('../../shared/printouts');
 const { TABLES } = require('./tables.config');
 const { requireAuth } = require('../../middleware/auth');
 const { requirePrivilege } = require('../../middleware/access');
@@ -28,6 +32,13 @@ for (const t of TABLES) {
 
   router.get(`${base}/meta`, requirePrivilege(screen, 'view'), async (_req, res) => {
     res.json({ data: await service.getMeta(t.slug) });
+  });
+
+  // the list as a PDF (Print List), following the search and status filter; before `/:id`
+  router.get(`${base}/print`, requirePrivilege(screen, 'view'), async (req, res) => {
+    const q = typeof req.query.q === 'string' ? req.query.q : '';
+    const status = typeof req.query.status === 'string' ? req.query.status : '';
+    sendPdf(res, await printList(t.slug, { q, status }, req.user.fullName || req.user.username));
   });
 
   router.get(base, requirePrivilege(screen, 'view'), async (req, res) => {

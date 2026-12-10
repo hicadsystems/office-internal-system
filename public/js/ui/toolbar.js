@@ -132,7 +132,7 @@ export function toolbar({ search = { placeholder: 'Search' }, filters = [], onCh
       const keep = values[name];
       const fresh = selectInput({ name, options, value: keep, placeholder: f.placeholder || `All ${f.label}` });
       syncing = true;
-      s.innerHTML = fresh.innerHTML;
+      s.replaceChildren(...fresh.childNodes);
       s.value = keep;
       syncing = false;
     },

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+{{> head orientation=orientation}}
+</head>
+<body>
+{{#if stamp}}<div class="stamp{{#if (eq stamp "DRAFT")}} draft{{/if}}" aria-hidden="true">{{stamp}}</div>{{/if}}
+{{> header}}
+<div class="inv-top">
+  <div class="box"><h3>Bill To</h3><div class="billto">{{billTo}}</div></div>
+  <div class="box"><h3>Invoice</h3>{{> facts items=facts cols=1}}</div>
+</div>
+{{#if voidReason}}<p class="note warn"><b>Void on {{date voidedOn}}.</b> {{voidReason}} This invoice is kept with its number; it is not to be paid.</p>{{/if}}
+{{> datatable lines}}
+<table class="totals">
+  <tr><td>Subtotal</td><td>{{currency}} {{money totals.subtotal}}</td></tr>
+  <tr><td>{{taxLabel}}</td><td>{{currency}} {{money totals.tax}}</td></tr>
+  <tr class="grand"><td>Total</td><td>{{currency}} {{money totals.total}}</td></tr>
+  {{#if totals.paid}}<tr><td>Paid</td><td>{{currency}} {{money totals.paid}}</td></tr>
+  <tr class="due"><td>Balance Due</td><td>{{currency}} {{money totals.balance}}</td></tr>{{/if}}
+</table>
+<div class="pay">
+{{#if payments}}{{> datatable payments}}{{/if}}
+<h2 class="sec">How to Pay</h2>
+{{> facts items=payTo cols=2}}
+{{#if note}}<p class="note">{{note}}</p>{{/if}}
+</div>
+{{#if appendix}}
+<div class="page-break"></div>
+{{> datatable appendix}}
+{{/if}}
+</body>
+</html>
