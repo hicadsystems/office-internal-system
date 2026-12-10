@@ -82,7 +82,7 @@ function select(name, opts, chosen = '', placeholder = '-- Select --') {
 const toggle = (name, on, label) => `<label class="flex items-center gap-3 text-sm"><input type="checkbox" name="${name}" class="peer sr-only"${on ? ' checked' : ''} /><span class="relative h-6 w-11 flex-none rounded-full bg-muted ring-1 ring-input transition-colors after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-background after:shadow after:transition-transform peer-checked:bg-primary peer-checked:after:translate-x-5 peer-focus-visible:ring-4 peer-focus-visible:ring-ring/20"></span><span>${esc(label)}</span></label>`;
 
 /* ---- details: label and value on one row with a divider (ui/facts.js), "N/A" when empty ---- */
-const facts = (rows) => `<dl class="divide-y divide-border/70">${rows.filter(Boolean).map(([k, v, raw]) => `<div class="flex items-start gap-4 py-2.5 text-sm phone:flex-col phone:gap-0.5"><dt class="w-40 flex-none text-muted-foreground phone:w-auto phone:text-xs">${esc(k)}</dt><dd class="min-w-0 flex-1 break-words font-medium">${raw ? v : (v === null || v === undefined || v === '' ? '<span class="font-normal text-muted-foreground">N/A</span>' : esc(v))}</dd></div>`).join('')}</dl>`;
+const facts = (rows) => `<dl class="divide-y divide-border/70">${rows.filter(Boolean).map(([k, v, raw]) => `<div class="flex items-start gap-4 py-2.5 text-sm phone:flex-col phone:gap-0.5"><dt class="w-[38%] max-w-40 flex-none text-muted-foreground phone:w-auto phone:max-w-none phone:text-xs">${esc(k)}</dt><dd class="min-w-0 flex-1 break-words font-medium">${raw ? v : (v === null || v === undefined || v === '' ? '<span class="font-normal text-muted-foreground">N/A</span>' : esc(v))}</dd></div>`).join('')}</dl>`;
 
 /* ---- avatars (ui/avatar.js) ---- */
 const avatar = (name, size = 'h-9 w-9 text-xs') => `<span class="flex ${size} flex-none items-center justify-center rounded-full bg-gradient-to-br from-brand-fill to-brand-deep font-semibold text-on-fill shadow-sm ring-2 ring-background">${esc(initials(name))}</span>`;
@@ -157,22 +157,32 @@ function closeConfirm(ok) {
   if (ok && f) f();
 }
 
-/* ---- lists (ui/list-view.js): about four columns on desktop, a row opens the record in a dialog; cards on a phone;
-       25 a page from the server; never a sideways scroll ---- */
+/* ---- lists (ui/list-view.js): about four columns on desktop, a row opens the record in a dialog; 25 a page from the
+       server; never a sideways scroll. With a `card` renderer a phone gets cards. With none the list is table-only:
+       the table is drawn at every width, and a column marked `phone: false` hides below 760 px (a column's `w`
+       may carry a `phone:w-[..]` or a `[@media(min-width:761px)_and_(max-width:1100px)]:w-[..]` too; `narrow: false` hides it below 1100 px, where the rail
+       leaves a desktop about 760 px). Table-only is for lists whose rows are short and money-like (billing). ---- */
 function listView({ columns, rows, act, idKey = 'id', card: cardOf, empty, total, page = 1 }) {
   const n = total ?? rows.length;
+  const only = !cardOf;                                           // table-only mode
+  const hide = (c) => `${c.phone === false ? 'phone:hidden' : ''} ${c.narrow === false ? '[@media(max-width:1100px)]:hidden' : ''}`;   // narrow: false hides the column below 1100 px
+  const cellPad = only ? 'px-4 [@media(min-width:761px)_and_(max-width:1100px)]:px-3 phone:px-1.5 phone:first:pl-3' : 'px-4';
   const body = dataState(`
-    <table class="w-full table-fixed text-sm phone:hidden">
-      <thead><tr>${columns.map((c) => `<th class="${TH} ${c.w || ''} ${c.right ? 'text-right' : ''}">${esc(c.label)}</th>`).join('')}<th class="${TH} w-10"><span class="sr-only">Open</span></th></tr></thead>
-      <tbody>${rows.map((r) => `<tr class="group cursor-pointer border-t border-border transition-colors hover:bg-subtle" data-act="${act}" data-id="${esc(r[idKey])}" tabindex="0" title="View Details">${columns.map((c) => `<td class="truncate px-4 py-3 ${c.cls || ''} ${c.right ? 'text-right' : ''}">${c.render ? c.render(r) : esc(r[c.key])}</td>`).join('')}<td class="px-2 text-muted-foreground">${ic('chevron-right', 'icon opacity-0 transition-opacity group-hover:opacity-100')}</td></tr>`).join('')}</tbody>
+    <table class="w-full table-fixed text-sm ${only ? '' : 'phone:hidden'}">
+      <thead><tr>${columns.map((c) => `<th class="${TH} ${only ? '[@media(min-width:761px)_and_(max-width:1100px)]:px-3 phone:px-1.5 phone:first:pl-3' : ''} ${c.w || ''} ${hide(c)} ${c.right ? 'text-right' : ''}">${esc(c.label)}</th>`).join('')}<th class="${TH} w-10 ${only ? 'phone:w-4 phone:px-0' : ''}"><span class="sr-only">Open</span></th></tr></thead>
+      <tbody>${rows.map((r) => `<tr class="group cursor-pointer border-t border-border transition-colors hover:bg-subtle" data-act="${act}" data-id="${esc(r[idKey])}" tabindex="0" title="View Details">${columns.map((c) => `<td class="truncate ${cellPad} py-3 ${c.cls || ''} ${hide(c)} ${c.right ? 'text-right' : ''}">${c.render ? c.render(r) : esc(r[c.key])}</td>`).join('')}<td class="px-2 text-muted-foreground ${only ? 'phone:px-0' : ''}">${ic('chevron-right', `icon ${only ? 'phone:-ml-1 phone:h-4 phone:w-4 phone:opacity-100' : ''} opacity-0 transition-opacity group-hover:opacity-100`)}</td></tr>`).join('')}</tbody>
     </table>
-    <div class="grid gap-2.5 p-3 desk:hidden">${rows.map((r) => { const k = cardOf(r); return `<button type="button" class="flex w-full items-center gap-3 rounded-card border border-border/60 bg-background/70 p-3 text-left shadow-sm active:bg-subtle" data-act="${act}" data-id="${esc(r[idKey])}">${k.lead || ''}<span class="min-w-0 flex-1"><b class="block truncate text-sm font-semibold">${esc(k.title)}</b><span class="block truncate text-xs text-muted-foreground">${esc(k.sub)}</span>${k.aside ? `<span class="mt-1.5 flex flex-wrap gap-1">${k.aside}</span>` : ''}</span>${ic('chevron-right', 'icon flex-none text-muted-foreground')}</button>`; }).join('')}</div>
+    ${only ? '' : `<div class="grid gap-2.5 p-3 desk:hidden">${rows.map((r) => { const k = cardOf(r); return `<button type="button" class="flex w-full min-w-0 items-center gap-3 rounded-card border border-border/60 bg-background/70 p-3 text-left shadow-sm active:bg-subtle" data-act="${act}" data-id="${esc(r[idKey])}">${k.lead || ''}<span class="min-w-0 flex-1"><b class="block truncate text-sm font-semibold">${esc(k.title)}</b><span class="block truncate text-xs text-muted-foreground">${esc(k.sub)}</span>${k.aside ? `<span class="mt-1.5 flex flex-wrap gap-1">${k.aside}</span>` : ''}</span>${ic('chevron-right', 'icon flex-none text-muted-foreground')}</button>`; }).join('')}</div>`}
     <div class="flex items-center gap-3 border-t border-border/60 px-4 py-3 text-sm text-muted-foreground">
       <span>${n ? `1-${Math.min(25, n)} of ${n}` : '0'}</span>
       <span class="ml-auto flex items-center gap-1.5">${button('', { icon: 'chevron-left', aria: 'Previous page', disabled: true })}<span>Page ${page} of ${Math.max(1, Math.ceil(n / 25))}</span>${button('', { icon: 'chevron-right', aria: 'Next page', disabled: n <= 25 })}</span>
     </div>`, empty);
   return `<section class="${CARD} overflow-hidden">${body}</section>`;
 }
+
+/* ---- the summary strip (ui/summary-strip.js): a few figures on one surface. Side by side on a desktop; on a phone
+       each is a label and value row inside the same surface (never stacked cards). tone: a token class on the value ---- */
+const summaryStrip = (items) => `<section class="${CARD} mb-4 grid grid-cols-3 divide-x divide-border/60 phone:mb-3 phone:grid-cols-1 phone:divide-x-0 phone:divide-y" aria-label="Summary">${items.map(({ label, value, tone = '' }) => `<div class="flex min-w-0 flex-col gap-1 px-4 py-3 phone:flex-row phone:items-baseline phone:justify-between phone:gap-3 phone:py-2.5"><p class="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">${esc(label)}</p><p class="min-w-0 truncate text-xl font-bold phone:text-base ${tone}">${value}</p></div>`).join('')}</section>`;
 
 /* ---- the toolbar (ui/toolbar.js): search and filters; on a phone the filters go in a sheet behind Filter ---- */
 function toolbar({ search = 'Search', filters = [], count = '' }) {

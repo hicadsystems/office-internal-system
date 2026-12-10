@@ -30,7 +30,7 @@ Layouts: `phone` means 760 px and below, `desktop` means 761 px and up, and `wid
 
 ```js
 button({ label, icon, iconAfter, variant, href, onClick, type, ariaLabel, className, disabled, attrs })
-// variant: 'primary' (the brand teal, main action) | 'blue' (the slate second action: Print, Export) | 'danger' | 'outline' | 'ghost'
+// variant: 'primary' (the main action, brand slate) | 'blue' (the slate second action: Print, Export) | 'danger' | 'outline' | 'ghost'
 buttonClass('outline')                       // the class string, for templates
 actionGroup([btnA, btnB], { stackOnPhone })  // a wrapping row; stackOnPhone stacks the buttons full width on a phone
 
@@ -271,6 +271,54 @@ list.el; list.reload({ resetPage: true }); list.setPage(2); list.rows(); list.me
 - Defaults: the first column is muted and the second is bold. On a card, the second column is the title and the first is the subtitle.
 - It loads page 1 straight away; pass `autoLoad: false` to wait for `list.reload()`.
 
+### Table-only mode (owner, 09/12/2026)
+
+Pass **no `card`** and the list is a table at every width: no cards on a phone. A column marked `phone: false`
+hides below 760 px, and a column's `w` may carry a `phone:w-[..]` of its own. A row still opens the record's dialog.
+This is the mode for lists of short, money-like rows (billing: Invoices, Rates and Billing Details) and any list where
+a stack of cards would only repeat the table. On a phone keep two or three columns: the main one (with the detail a
+person needs as small text under it), a status or pill, and the figure. Phone cells take `px-1.5` and the table
+`text-sm` or `text-xs` for the figures, so `NGN 1,768,000.00` is never cut off at 360 px.
+
+```js
+listView({
+  columns: [
+    { key: 'number', label: 'Invoice', w: 'w-[15%] phone:w-[34%]', render: (x) => `${x.number}<span class="block text-xs desk:hidden">${x.client}</span>` },
+    { key: 'client', label: 'Client', w: 'w-[21%]', phone: false },
+    { key: 'total', label: 'Total', w: 'w-[16%] phone:w-[37%]', right: true, render: (x) => money(x.total) },
+  ],
+  load, rowKey, onPick: openInvoice, empty,           // no `card`: table-only
+});
+```
+
+### Lists and tables on a phone (the layout rule)
+
+**Text never stretches vertically.** A word is never broken across lines, and a column never gets so narrow that its
+text runs down the screen one syllable a line ("Trac / ker / Ifeo / ma"). To keep it so:
+- the main text column of a table gets at least about 10 characters of room at every width; a table inside a dialog
+  or sheet counts the dialog's width, not the screen's;
+- on a phone hide the secondary columns (`phone:hidden`) and fold what they said under the main cell as small text
+  (`desk:hidden`), or move it into a label-and-value row (`facts`);
+- never use `break-words`, `break-all` or `overflow-wrap:anywhere` to make a narrow column fit: widen it or drop a
+  column instead; an ellipsis (`truncate`) is only for text that is repeated elsewhere (a client's name under a number);
+- a footer row with a `colspan` over columns that a phone hides gets a phone-only cell of its own;
+- money, pills and buttons are never cut off: they keep `whitespace-nowrap` and their column is wide enough.
+
+`npm run layout:check` opens every demo page and every record's dialog at 360, 390, 820 and 1440 px and fails on a
+broken word, text in a sliver, anything cut off or any sideways scroll (`scripts/checks/layout-rules.js`). Every
+walkthrough runs the same rules against the real screens (`t.layoutIssues(page)` in `tests/e2e/helpers.js`).
+
+## Summary strip
+
+`ui/summary-strip.js` (built with WP11): a few figures on one surface, never separate cards.
+
+```js
+summaryStrip([{ label: 'Outstanding', value: money(6068000) }, { label: 'Overdue', value: money(4500000), tone: 'text-error' }, { label: 'Paid This Month', value: money(1000000), tone: 'text-success' }])
+```
+
+Side by side on a desktop (`grid-cols-3`, a hairline between); on a phone each figure is a label-and-value row inside
+the same surface. Use it where a page opens with two to four totals (Invoices). A dashboard's tiles stay `statTile`.
+
 ## Pager
 
 `ui/pager.js`: used by the list view; standalone use:
@@ -373,6 +421,8 @@ Not a screen part: the printouts are Handlebars templates in `docs/design/printo
 | Page | Parts |
 |---|---|
 | Sign In, 2FA step, first sign-in, Forgot Password | The sign-in page's own classes (`login-*` tokens); `toast` |
+| Invoices | `pageHeader`, `summaryStrip`, `toolbar`, `listView` in table-only mode (seven columns on desktop; Invoice, Status and Total on a phone), `pill`; a row opens the invoice's dialog: `facts`, a lines table, a payments table, a History table |
+| Rates and Billing Details | `pageHeader`, `listView` in table-only mode (a table of every client); a row opens a dialog with `facts` and the rates table (applies to, rate per hour, from, to, Current or Ended) |
 | Every list (Projects, Clients, Works Done, Servers, Domains, Users, Roles, Audit Trail, each Static Table) | `pageHeader`, `toolbar` (search, filters, the Filter sheet on a phone), `listView` (four columns, cards on a phone, 25 a page), `pill`, `emptyState` (empty, loading, error), `rowTip` |
 | A record (project, server) | `pageHeader`-like head row, `tabs` (chips on a phone), `card`, `facts`, `pill`, `avatar` |
 | Every add and edit | `openDialog` (a bottom sheet on a phone), `field`, `textInput`, `selectInput` (searchable through `choices.js`), `setFieldErrors`, `toast` |

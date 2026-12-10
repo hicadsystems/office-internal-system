@@ -130,6 +130,8 @@ invoices) are **settings** in the database, changed on the Settings page, not va
 | `npm run css:build` | Rebuild `public/css/output.css` after adding classes |
 | `npm run icons:build` / `npm run icons:pwa` | Rebuild the icon sprite; rebuild the installable app's icons from the logo |
 | `npm run demo:build` | Rebuild the design demo (`docs/design/demo.html`) |
+| `npm run design:check` | Fail if `public/css/input.css` defines a colour or does not import `docs/design/tokens.css`, or if the mark differs from the design's |
+| `npm run layout:check` | Open every demo page and dialog at 360, 390, 820 and 1440 px; fail on a broken word, text in a sliver, anything cut off or a sideways scroll (needs Playwright and a built demo) |
 | `npm run printouts:render` | Render D3's sample printouts to `docs/design/printouts/pdf/` |
 | `npm run guide:shots [-- --stale]` / `npm run guide:check` | Retake the user guide's pictures; check the chapters against the screens |
 | `npm run docs:book` | Rebuild the technical handbook (Word and PDF) |

@@ -198,9 +198,25 @@ pages; audit rows. Every existing walkthrough still passes. Look at every page a
    names the address; audited (who, when, to which address). A failure to send changes nothing and says so.
 8. **The daily job** `billing.overdue` e-mails the administrators the invoices that became overdue that day, once a
    day.
-9. **Pages**: Invoices (`billing.invoices`: filters client, status, year; 25 a page; the invoice's dialog); Rates and
-   Billing Details (`billing.rates`: each client's bill-to text, invoice e-mail and rates; each project's rates and
-   per-person rates; each with its history).
+9. **Pages**, built to the demo as redesigned on 09/12/2026 (tables, no stacked cards), and **the table-only list**:
+   add it to `public/js/ui/list-view.js` (a `listView` with no `card` renderer draws the table at every width; a column
+   with `phone: false` hides below 760 px; a column's `w` may carry `phone:w-[..]`), and a `summary-strip.js` part
+   (`docs/design/components.md`).
+   - **Invoices** (`billing.invoices`; filters client, status, year; 25 a page): one summary strip (Outstanding,
+     Overdue, Paid This Month) and a table. Desktop columns: Invoice (number, monospace), Client, Issued, Due, Status,
+     Total, Balance. Phone: Invoice (the client in small text under it), Status, Total. A row opens the invoice's dialog.
+   - **The invoice's dialog**: `facts` rows (client, project, period, issued, due, total, paid, balance, bill-to,
+     invoice e-mail), the lines table, the payments table (date, method, reference, amount), and a **History** table
+     (created, issued, e-mailed and to whom, payments recorded, voided: who and when, from the audit trail). A draft
+     keeps Add Time, Add Fixed Line, Preview, Issue and Delete Draft. **Add Time** is one table: a header row per
+     person (tick, name, hours × rate, amount) with their entries under it.
+   - **Rates and Billing Details** (`billing.rates`): a table of every client: Client, Invoice E-mail, Client Rate
+     (current), Project and Person Rates (how many in force), Changed (the latest rate's start date); "Not set" where a
+     client has no details. Phone: Client and Client Rate. A row opens a dialog with the bill-to text and e-mail as
+     facts and every rate in one table with its history (applies to, rate per hour, from, to, Current or Ended), with
+     Edit Details (Add Details when none) and Add Rate.
+   - Money right-aligned with the currency code, two decimals and thousands separators; tokens only. The layout rules
+     hold (no broken words; `t.layoutIssues(page)` in the walkthrough, at 390 px for every page and dialog).
 10. **Printouts**: `invoice` (the company's details and payment details from the settings, the bill-to text, the lines,
     the totals, and an optional appendix of the time entries) and `billing-report` (the invoices of a period by
     client: issued, paid, outstanding, overdue), in the preview.

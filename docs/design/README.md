@@ -1,8 +1,9 @@
 # The design (approved look and pages)
 
 `docs/design/demo.html` is the Office Internal System's design demo: one file that opens offline in any browser,
-built by `npm run demo:build` from `demo-src.html`, the scripts in `demo/` and the palette in `tokens.css`. A build
-package makes its screens match it; anything the demo lacks is raised in the package's report, not invented
+built by `npm run demo:build` from `demo-src.html`, the scripts in `demo/` and the colours in `tokens.css`. **The demo
+is the design standard** (owner, 09/12/2026): a build package makes its screens match it, and where the code and the
+demo differ the code is wrong. A design change goes into this folder first, the owner approves it, and then it is built; anything the demo lacks is raised in the package's report, not invented
 (`docs/waves/README.md`, *Design first*). `components.md` names the kit part each page uses.
 
 Everything in the demo is invented, and nothing is saved: Save, Delete and the like close the dialog and show a
@@ -23,44 +24,50 @@ toast.
   someone chooses.
 - On a desktop, **Ctrl K** opens search and **Ctrl H** opens the guide's panel beside the page.
 
-## The look (D1)
+## The look (approved by the owner, 09/12/2026)
 
-### The palette: "HICAD Teal"
+### The palette: slate grey
 
-Drawn from the company logo's teal, `#176b88`, as CIRERMS's tokens in `tokens.css`. Light mode is "Cool Paper" (an
-off-white `#f8fafa` with teal-cast ink); dark mode is "Deep Water" (dark teal surfaces, never black). Every text pair
-is WCAG AA or better, with its ratio written beside it in `tokens.css`.
+`tokens.css` holds the approved colours, the only place a colour is defined. `public/css/input.css` imports it
+(`@import "../../docs/design/tokens.css";`, which the Tailwind CLI follows) and defines none, and `npm run
+demo:build` compiles `input.css` as it is, so the app and the demo share one set of values and can never differ.
+`npm run design:check` fails if `input.css` defines a colour token or loses the import. The Dockerfile's build stage
+copies `tokens.css` so `npm run css:build` works there too.
+
+Light mode is a neutral off-white (`#f8f8f6`) with near-black ink (`#1f2328`) on a soft grey page gradient; dark mode
+is deep grey surfaces (`#1c1e22`, never black) with off-white ink. Every text pair is WCAG AA or better, with its ratio
+written beside it in `tokens.css`.
 
 | Role | Light | Dark | Notes |
 |---|---|---|---|
-| Primary (Save, Add, Sign In) | `#176b88`, text `#f8fafa` 5.74:1 | `#4fb3d6`, dark text 7.80:1 | The logo teal |
-| Secondary (Print, Export) | `#3a5560` 7.57:1 | `#8fb3c0` 8.36:1 | A slate teal, so Print never competes with Save |
-| Destructive | `#b93838` 5.44:1 | `#e46d6d` 5.98:1 | Delete, Wipe, Reset 2FA |
-| Sidebar | `#0f4a5f` to `#0a3443` | `#0a1d24` to `#06141a` | Deep teal; its labels 5.57:1 and 7.80:1 |
-| Text on surfaces | `#142a33` 14.23:1 | `#e6eef0` 13.90:1 | Muted text 6.13:1 and 7.52:1 |
-| Status | success, warning, info, error on soft fills, 5.89:1 to 6.28:1 | 6.57:1 to 8.45:1 | Pills, banners, notes |
+| Primary (Save, Add, Sign In) | `#374151`, text `#f8f8f6` 9.69:1 | `#d1d5db`, dark text 12.63:1 | Slate |
+| Secondary (Print, Export) | `#4b5563` 7.11:1 | `#9ca3af` 7.33:1 | A lighter slate, so Print never competes with Save |
+| Destructive | `#d9534f` | `#e0625d` | Delete, Wipe, Reset 2FA |
+| Sidebar | `#333c49` to `#1f2630` | `#16181c` to `#0f1114` | Its labels 5.52:1 and 6.43:1 |
+| Text on surfaces | `#1f2328` 14.86:1 | `#e8e8e4` 13.59:1 | Muted text 5.88:1 and 6.74:1 |
+| Status | success, warning, info, error on soft fills, 4.53:1 to 4.57:1 | 6.41:1 to 8.16:1 | Pills, banners, notes |
 
 No white anywhere, and no colour outside the tokens. A lookup row's `color` is one of the token names `success`,
 `warning`, `info`, `error`, `brand` and `muted`, picked from swatches in Static Tables.
 
-The brief asked for two palettes if no brand colours were given. The owner gave the logo, so there is one palette,
-from its teal. A second can still be drawn if the owner wants a comparison.
+D1 had proposed a teal palette (from the company logo) and a teal mark; the owner chose the slate look the live
+application already had, and the demo follows it.
 
 ### The mark
 
-`assets/logo.svg`: the logo's framed box around the initials **OIS**, off-white on the HICAD teal in a rounded
-square, so it reads on the light pages and on the dark teal sidebar alike. The HICAD logo itself is the company's
-and is not changed. The mark is the system's. The sign-in page shows the mark with "Office Internal System".
+`assets/logo.svg`: the grey "OIS" square, the system's own mark. `public/assets/logo.svg` and the printouts' copy
+(`printouts/assets/logo.svg`) are identical copies, which `npm run design:check` enforces. The HICAD logo itself is the
+company's and is not changed. The sign-in page shows the mark with "Office Internal System".
 
-### Adopting the look (the package after approval)
+### Adopting the look (done)
 
-Once the owner approves:
-- copy the two blocks of `tokens.css` into `public/css/input.css` in place of S0's neutral values;
-- copy `assets/logo.svg` to `public/assets/logo.svg`;
-- run `npm run css:build`.
+The live code follows the demo by import: `input.css` imports `tokens.css`, and the mark is the same file in both
+places. Nothing is copied by hand any more. To change a colour: change `tokens.css`, get the owner's approval, run
+`npm run css:build` and `npm run demo:build` (and `npm run printouts:render` if a print colour moves), and commit the
+outputs.
 
-The mark's two colours are the only literal colours outside `input.css`. C1's colour check should allow
-`public/assets/logo.svg` as it allows the manifest.
+The mark's two copies, the manifest's two colours and the printouts' print colours (`printouts/printout.css`, which
+mirror the tokens) are the only literal colours outside `tokens.css`.
 
 ## The shell
 
@@ -158,7 +165,7 @@ it inactive instead. **Print** is the table's Print List (D3's `static-table-lis
 - **Export** (Excel) is on Projects and Works Done, and follows the filters (WP12).
 - **The offline banner**: amber, under the top bar: "You are offline. Changes cannot be saved until the connection
   returns", with Retry.
-- **The update banner**: teal, across the top: "A new version is ready", with Reload and Later. The app never reloads
+- **The update banner**: brand-coloured, across the top: "A new version is ready", with Reload and Later. The app never reloads
   itself.
 - **The offline page** (`offline.html`): the mark, "You Are Offline" and Try Again.
 - **The guide's Ctrl+H panel** (desktop): the chapter for the page in view beside it, with a search and Open Full
@@ -169,8 +176,8 @@ it inactive instead. **Print** is the table's Print List (D3's `static-table-lis
 
 ## Questions the plan did not answer (what the demo assumes)
 
-1. **The palette**: one, from the HICAD logo's teal (the owner sent the logo as guidance).
-2. **The mark**: an OIS mark of our own echoing the logo's framed box. The HICAD logo is not used inside the app.
+1. **The palette**: one, the slate look the owner approved on 09/12/2026 (D1's teal proposal was not taken).
+2. **The mark**: the grey OIS square the owner approved. The HICAD logo is not used inside the app.
 3. **Admin pages in the rail**: each of Users, Roles, Audit Trail, Static Tables and Settings is its own rail item (as
    the brief lists them), not one Administration module with tabs as in CIRERMS.
 4. **Static Tables' first page**: Project Statuses. The six tables shown are the plan's lists that are tables;
@@ -268,12 +275,12 @@ internet.
 - **Header**:
   - the mark, "HICAD SYSTEMS LIMITED" and "Office Internal System";
   - a reference at the right where there is one (FLT, SRV-2);
-  - the title in deep teal, a subtitle, and the **filters** as "Label: value" ("All" when not set);
-  - a teal rule under it.
+  - the title in deep slate, a subtitle, and the **filters** as "Label: value" ("All" when not set);
+  - a slate rule under it.
 - **Facts**: label and value on one row with a hairline, two or three columns; "N/A" when empty.
-- **Summary strip**: totals between two teal rules; red for what is overdue or must change, amber for what is due soon.
+- **Summary strip**: totals between two slate rules; red for what is overdue or must change, amber for what is due soon.
 - **Tables**:
-  - the teal header band repeats on every page, rows never split, and rows are striped;
+  - the slate header band repeats on every page, rows never split, and rows are striped;
   - group rows are tinted (by year, month or project);
   - codes and dates are in a fixed-width font, and "-" marks an empty cell;
   - a cell can be red, amber or green.
@@ -340,12 +347,19 @@ Time shows as `h:mm` everywhere (it is whole minutes underneath).
 
 ### Billing (administrators only)
 
+Billing is tables and label-and-value rows: no stacked cards, on a desktop or a phone (owner, 09/12/2026).
+
 | Page | What it shows |
 |---|---|
-| **Invoices** | Outstanding, Overdue and Paid This Month; filters (client, status, year); each invoice's number (or Draft and its period), client and project, a **status pill** (Draft grey, Issued blue, Part Paid amber, Paid green, Overdue red, Void red and struck through) and its total, with the balance due when part paid and the due date. New Invoice (client, project or all, period) makes a draft. Print is the billing report |
-| A **draft**'s dialog | "Draft (no number yet)", bill-to and invoice e-mail, the lines (description; time or fixed; quantity; rate or price; amount) with remove, subtotal, VAT and total. **Add Time**: the client's billable entries on no invoice, **grouped by person** with each group's minutes × rate and amount, every entry ticked; a person with no rate is named. **Add Fixed Line**: description, quantity, unit price. **Preview** is the invoice printout marked DRAFT; **Issue** confirms the number, total, date and due date and says it never changes after; Delete Draft releases its entries |
-| An **issued** invoice's dialog | The same, read only, with Issued, Due, Paid and Balance. **Payments** (date, method, reference, amount; remove only with a reason). **Record Payment**: date, amount (the balance at most), method (a Static Table), reference. **E-mail Invoice** confirms the address it goes to. **Void** asks for a reason; a void invoice keeps its number, shows the reason, takes no payment and releases its entries |
-| **Rates and Billing Details** | One card a client: the **bill-to text** (printed as written) and **invoice e-mail** (Edit Details), the client's rate with its history (old rates struck through with their dates), each project's rate, and per-person rates on a project. Add Rate: what it applies to, the hourly rate, valid from |
+| **Invoices** | One **summary strip** (Outstanding, Overdue, Paid This Month: three cells side by side on a desktop; three label-and-value rows inside the same surface on a phone), filters (client, status, year) and a **table**. Desktop columns: Invoice (the number in monospace, or Draft), Client, Issued, Due, Status pill, Total, Balance (Draft grey, Issued blue, Part Paid amber, Paid green, Overdue red, Void red with the total struck through; an overdue due date and balance are red). Single-line rows. Phone: Invoice (the client in small text under it), Status, Total. A row opens the invoice's dialog. New Invoice (client, project or all, period) makes a draft. Print is the billing report |
+| The **invoice's dialog** | The number and status pill, then **facts** in two columns on a desktop (one on a phone): client, project, period, issued, due, total, paid, balance, bill-to text and invoice e-mail. Then the **lines** table (description; time or fixed; quantity; rate or price; amount; subtotal, VAT and total), the **payments** table (date, method, reference, amount; a phone folds method and reference under the date) and the **History** table, newest first: created, issued, e-mailed (to which address), each payment recorded, voided, each with who and when |
+| A **draft** | "Draft (no number yet)". Lines can be removed. **Add Time**, **Add Fixed Line**, **Preview** (the invoice printout marked DRAFT), **Issue** (confirms the number, total, date and due date and says it never changes after) and Delete Draft (releases its entries) |
+| **Add Time** | One table: a **header row per person** (tick box, name with hours × rate, total time, amount) and that person's entries under it (tick box, date with task and note, time). Every entry is ticked; a person with no rate is named in red and no amount is shown |
+| **Add Fixed Line** | Description, quantity, unit price |
+| An **issued** invoice | The same, read only, with Record Payment (date, amount: the balance at most, method from a Static Table, reference), E-mail Invoice (confirms the address it goes to), Print, and Void (asks for a reason; a void invoice keeps its number, shows the reason, takes no payment and releases its entries). Remove a payment only with a reason |
+| **Rates and Billing Details** | A **table of every client**: Client, Invoice E-mail, Client Rate (the rate in force today), Project and Person Rates (how many are in force), Changed (the start date of the client's latest rate); "Not set" for a client with no details or no client rate. Phone: Client and Client Rate. A row opens the client's dialog: the **bill-to text** and **invoice e-mail** as facts, and **every rate in one table with its history** (applies to, rate per hour, from, to, Current or Ended). **Edit Details** (Add Details when the client has none) and **Add Rate** (what it applies to, the hourly rate, valid from) |
+
+The table-only list (`listView` with no `card`) and the summary strip are in `components.md`.
 
 Money is right-aligned with the currency code, two decimals and thousands separators (`NGN 1,768,000.00`), in tabular
 figures. It is whole kobo underneath.
@@ -390,3 +404,9 @@ Nothing existing changed.
 12. The invoice's bank details come from the Billing settings; the sample's are invented (`Example Bank Plc`,
     `0000000000`).
 13. The billing report's aging is as at the day it is printed.
+14. **An invoice's History** is shown newest first, as the Audit Trail and a deployment history are. It is drawn from
+    the audit trail; the demo's entries are invented.
+15. **Rates and Billing Details** lists every client, including one with no details yet ("Not set"). "Changed" is the
+    latest start date among all of the client's rates (its own, its projects' and the people's).
+16. **Layout rule** (owner, 09/12/2026): text never stretches vertically; on a phone a table keeps two or three
+    columns and folds the rest under the main cell. `npm run layout:check` enforces it over this demo.

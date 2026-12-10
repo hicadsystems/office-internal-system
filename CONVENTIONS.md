@@ -19,7 +19,7 @@ file wins; the differences are listed under *Changes from the plan*.
 | Hosting | Shared cPanel for now; a VPS is possible later, so nothing in the code depends on cPanel (see *Hosting*) |
 | Database | MySQL 8 (or the host's MariaDB 10.11+). All SQL stays in `*.repo.js`. No stored procedures, functions, triggers or views: logic is code in `*.service.js` |
 | Organisation | Module-first: one folder per sidebar menu |
-| Look and feel | The company's own look, set by the design package D1 in `docs/design/demo.html` and held as colour tokens. CIRERMS's rules apply: tokens only, no white, light and dark mode, rounded corners, soft shadows, Lucide icons |
+| Look and feel | **The approved slate look and the grey OIS mark (owner, 09/12/2026).** The design demo (`docs/design/demo.html`, built from `docs/design/demo-src.html` and `docs/design/demo/`) is the design standard: a screen is built to match it, and where the two differ the code is wrong, not the demo. Its colours live in `docs/design/tokens.css`, the only place a colour is defined; `public/css/input.css` imports that file and defines none, and `npm run design:check` fails if it does. A design change goes into `docs/design` first, the owner approves it, and then it is built. CIRERMS's rules apply: tokens only, no white, light and dark mode, rounded corners, soft shadows, Lucide icons. Text never stretches vertically (see *Frontend*) |
 | Auth | As CIRERMS: a JWT in an HttpOnly cookie naming a `user_sessions` row, so a session can be signed out, locked and refused; sessions live in MySQL, so a restart signs nobody out. **Plus 2FA (TOTP) for every user from the first release**, with recovery codes, and CIRERMS's Forgot Password by e-mailed code. Cookies are `HttpOnly`, `Secure` in production and `SameSite=Strict` |
 | Accounts | Accounts stand alone: `users.username` (unique), `users.full_name`, `users.email`. Each user has one role; a role holds privileges, each one action on one screen. Seeded roles: Administrator (full access) and Developer |
 | Vault | Built in-house with the full feature set from the start, so a move to a VPS needs no vault rework (see *The vault*) |
@@ -46,6 +46,7 @@ The plan (Revision 2) was written before CIRERMS was named the standard. These p
 | Tasks: build or adopt, decided at phase 4 | Built (WP8) | The owner's decision, 03/12/2026 |
 | Exports only (phase 5) | Exports, and printouts from P1 on | Brought into scope by the owner, 03/12/2026, with CI, the installable app, the user guide and the handbook |
 | A task board is enough: no sprints, time tracking or billing (section 10) | Sprints (WP9), time tracking (WP10) and billing (WP11), designed by D4 | Brought into scope by the owner, 03/12/2026 |
+| D1's teal palette and mark were proposed, the live code kept S0's slate grey until approval, and the demo was built from the code | The slate look and the grey OIS mark are approved, and the demo is the standard: `docs/design/tokens.css` holds the colours, `input.css` imports them, and the code follows the demo (never the other way round) | The owner's decision, 09/12/2026 |
 
 ## Folder layout
 
@@ -271,12 +272,27 @@ CIRERMS's frontend rules apply in full (`CONVENTIONS.md` of CIRERMS, *Frontend*)
   anything that removes, closes or wipes, and a toast after. Toasts never cover a dialog's buttons.
 - **Details** read as label and value on one row with a divider (`facts`, `factPanels`), "N/A" when empty.
 - **Wide tables never scroll sideways**: about four key columns, a row opens the full record in a dialog, a "View
-  Details" tooltip on desktop, cards on a phone. 25 rows a page, paged by the server.
+  Details" tooltip on desktop, cards on a phone. 25 rows a page, paged by the server. A list of short, money-like rows
+  (Invoices, Rates and Billing Details) is **table-only**: no `card` renderer, the table at every width, a column
+  marked `phone: false` hides below 760 px, and a row still opens the record's dialog (owner, 09/12/2026). Figures that
+  open a page are one **summary strip** (one surface, side by side on a desktop, label-and-value rows on a phone), never
+  stacked cards. A dialog's details are `facts` rows, never boxed cards; its lists are tables.
+- **Text never stretches vertically** (owner, 09/12/2026). A word is never broken across lines and no column is so narrow
+  that its text runs down the screen. The main column keeps at least about 10 characters at every width, a phone hides
+  secondary columns and folds their detail under the main cell, and `break-words`, `break-all` and
+  `overflow-wrap:anywhere` are not used to squeeze a column in. Money, pills and buttons are never cut off.
+  `npm run layout:check` runs the rules over the demo and every walkthrough runs them over the real screens
+  (`scripts/checks/layout-rules.js`, `t.layoutIssues(page)`).
 - **A page's picker** sits on the page without a card, label above, `desk:w-96`, full width on a phone.
-- **Colours are tokens** in `public/css/input.css`, named by role in `tailwind.config.js`; no hex, no `rgb()`, no
-  Tailwind palette colour, no `bg-white` or `text-white` in the app. The only hex allowed outside `input.css` is the
-  manifest's two colours, which mirror the tokens. Light and dark mode, following the device until the person
-  chooses. D1 sets the values; the token names are CIRERMS's.
+- **Colours are tokens** in `docs/design/tokens.css` (the approved slate look; `public/css/input.css` imports it and
+  defines no colour, and the Dockerfile's build stage copies it), named by role in `tailwind.config.js`; no hex, no
+  `rgb()`, no Tailwind palette colour, no `bg-white` or `text-white` in the app. The only hex allowed outside
+  `tokens.css` is the manifest's two colours and the two copies of the mark (`public/assets/logo.svg`, the printouts'
+  logo), which mirror the design's. Light and dark mode, following the device until the person chooses. The token
+  names are CIRERMS's. `npm run design:check` keeps the import, the tokens and the mark honest.
+- **The demo is the standard** (owner, 09/12/2026). A screen matches `docs/design/demo.html`; where the code and the
+  demo differ, the code is wrong. Only a design package changes `docs/design/`, and only after the owner approves
+  the change there.
 - **Type scales with the screen** (CIRERMS's fluid type scale); two layouts, `phone:` (760 px and below) and `desk:`
   (761 px and up).
 - **Icons** are Lucide from the sprite (`npm run icons:build` after adding a name).
@@ -495,7 +511,6 @@ CIRERMS's printouts, unchanged in how they work (CIRERMS `CONVENTIONS.md`, *Fron
 
 ## Open items
 
-- The palette and logo (D1 proposes; the owner approves).
 - The plan's open questions: the access gate, the interim vault policy, the two key custodians, the host's limits
   (all in `docs/PLAN.md`, section 10).
 - Whether Chromium runs on the shared host, and how the deploy workflow reaches it (S0 finds out).
