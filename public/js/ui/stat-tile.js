@@ -2,7 +2,7 @@
  * stat tile: a dashboard number with a label, a coloured icon and a foot line.
  *
  *   statTile({ label, value, icon, tone, foot, href })
- *     tone   'primary' (teal) | 'destructive' (red) | 'secondary' (blue) | 'brand' (the brand colour)
+ *     tone   'primary' (the main action colour) | 'destructive' (red) | 'secondary' (blue) | 'brand' (the brand colour)
  *     foot   node(s) under a divider ("12 current  3 former" links)
  *   Returns the tile; tile.setValue(v) updates the number.
  *

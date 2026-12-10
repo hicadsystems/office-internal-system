@@ -19,10 +19,10 @@ function viewUsers() {
       act: 'open-user',
       rows: USERS,
       columns: [
-        { label: 'Name', w: 'w-[32%]', render: (u) => `<span class="flex items-center gap-2.5">${avatar(u.fullName, 'h-8 w-8 text-2xs')}<span class="min-w-0"><b class="block truncate font-semibold">${esc(u.fullName)}</b><span class="block truncate text-xs text-muted-foreground">${esc(u.username)}</span></span></span>` },
-        { label: 'Role', w: 'w-[22%]', render: (u) => pill(u.role, u.role === 'Administrator' ? 'warning' : 'info') },
-        { label: '2FA', w: 'w-[18%]', render: (u) => (u.twoFa ? pill('On', 'success', 'shield-check') : pill(u.mustChange ? 'Not enrolled yet' : 'Off', 'error', 'shield-alert')) },
-        { label: 'Status', w: 'w-[18%]', render: (u) => (u.active ? pill('Active', 'success') : pill('Inactive', 'muted')) },
+        { label: 'Name', w: 'w-[30%]', render: (u) => `<span class="flex items-center gap-2.5">${avatar(u.fullName, 'h-8 w-8 text-2xs')}<span class="min-w-0"><b class="block truncate font-semibold">${esc(u.fullName)}</b><span class="block truncate text-xs text-muted-foreground">${esc(u.username)}</span></span></span>` },
+        { label: 'Role', w: 'w-[20%]', render: (u) => pill(u.role, u.role === 'Administrator' ? 'warning' : 'info') },
+        { label: '2FA', w: 'w-[28%]', render: (u) => (u.twoFa ? pill('On', 'success', 'shield-check') : pill(u.mustChange ? 'Not enrolled yet' : 'Off', 'error', 'shield-alert')) },
+        { label: 'Status', w: 'w-[22%]', render: (u) => (u.active ? pill('Active', 'success') : pill('Inactive', 'muted')) },
       ],
       card: (u) => ({ lead: avatar(u.fullName), title: u.fullName, sub: `${u.username} · ${u.role}`, aside: u.active ? pill(u.twoFa ? '2FA' : 'No 2FA', u.twoFa ? 'success' : 'error') : pill('Inactive', 'muted') }),
       empty: emptyState('users', 'No Accounts Found', 'Change the search or the filters.'),
@@ -115,7 +115,7 @@ function openAudit(i) {
   const a = AUDIT[Number(i)];
   openDialog({ title: 'Audit Entry', size: 'lg', body: `${facts([['Time', fmtTime(a.at)], ['Action', pill(a.action, AUDIT_TONE[a.action]), true], ['Table', a.table], ['Record', a.record], ['Performed By', a.user], ['From', '102.89.33.10 · Chrome on Windows']])}
     <h3 class="mb-2 mt-4 text-sm font-semibold">What Changed</h3>
-    <div class="overflow-hidden rounded-card border border-border/70"><table class="w-full table-fixed text-sm"><thead><tr><th class="${TH} w-1/4">Field</th><th class="${TH}">Before</th><th class="${TH}">After</th></tr></thead><tbody>${a.changes.map(([f, b, af]) => `<tr class="border-t border-border/70"><td class="truncate px-4 py-2 font-mono text-xs">${esc(f)}</td><td class="break-words px-4 py-2 text-muted-foreground">${b === null ? '-' : esc(b)}</td><td class="break-words px-4 py-2 font-medium">${af === null ? '-' : esc(af)}</td></tr>`).join('')}</tbody></table></div>`, foot: button('Close', { act: 'close' }) });
+    <div class="overflow-hidden rounded-card border border-border/70"><table class="w-full table-fixed text-sm"><thead><tr><th class="${TH} w-1/4 phone:w-[34%] phone:px-2.5">Field</th><th class="${TH} phone:hidden">Before</th><th class="${TH} phone:hidden">After</th><th class="${TH} px-2.5 desk:hidden">Change</th></tr></thead><tbody>${a.changes.map(([f, b, af]) => `<tr class="border-t border-border/70 align-top"><td class="px-4 py-2 font-mono text-xs phone:px-2.5"><span class="block truncate">${esc(f)}</span></td><td class="break-words px-4 py-2 text-muted-foreground phone:hidden">${b === null ? '-' : esc(b)}</td><td class="break-words px-4 py-2 font-medium phone:hidden">${af === null ? '-' : esc(af)}</td><td class="px-2.5 py-2 desk:hidden"><span class="block text-muted-foreground">Before: ${b === null ? '-' : esc(b)}</span><span class="block font-medium">After: ${af === null ? '-' : esc(af)}</span></td></tr>`).join('')}</tbody></table></div>`, foot: button('Close', { act: 'close' }) });
 }
 
 /* ---- Static Tables ---- */

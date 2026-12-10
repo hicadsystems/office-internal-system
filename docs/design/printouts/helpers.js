@@ -68,12 +68,12 @@ module.exports = function register(Handlebars) {
     const W = 640; const H = 130; const L = 34; const R = 12; const T = 10; const B = 24;
     const n = labels.length - 1; const max = Math.max(...burn, 1);
     const x = (i) => L + ((W - L - R) * i) / n; const y = (v) => T + (H - T - B) * (1 - v / max);
-    const grid = [0, Math.round(max / 2), max].map((v) => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#d2dfe4" stroke-width="0.8"/><text x="${L - 6}" y="${y(v) + 3}" text-anchor="end" font-size="8" fill="#4d626a">${v}</text>`).join('');
-    const xl = labels.map((l, i) => (i % 2 === 0 || i === n ? `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="8" fill="#4d626a">${esc(l)}</text>` : '')).join('');
-    const ideal = `<line x1="${x(0)}" y1="${y(max)}" x2="${x(n)}" y2="${y(0)}" stroke="#4d626a" stroke-width="1" stroke-dasharray="4 3"/>`;
+    const grid = [0, Math.round(max / 2), max].map((v) => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#d6d8dc" stroke-width="0.8"/><text x="${L - 6}" y="${y(v) + 3}" text-anchor="end" font-size="8" fill="#5b6169">${v}</text>`).join('');
+    const xl = labels.map((l, i) => (i % 2 === 0 || i === n ? `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="8" fill="#5b6169">${esc(l)}</text>` : '')).join('');
+    const ideal = `<line x1="${x(0)}" y1="${y(max)}" x2="${x(n)}" y2="${y(0)}" stroke="#5b6169" stroke-width="1" stroke-dasharray="4 3"/>`;
     const pts = burn.map((v, i) => `${x(i)},${y(v)}`).join(' ');
-    const dots = burn.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="2.2" fill="#176b88"/>`).join('');
-    return new SafeString(`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Burndown">${grid}${xl}${ideal}<polyline points="${pts}" fill="none" stroke="#176b88" stroke-width="2"/>${dots}</svg>`);
+    const dots = burn.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="2.2" fill="#374151"/>`).join('');
+    return new SafeString(`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Burndown">${grid}${xl}${ideal}<polyline points="${pts}" fill="none" stroke="#374151" stroke-width="2"/>${dots}</svg>`);
   });
 
   /* a fact's value: "N/A" when empty */

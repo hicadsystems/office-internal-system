@@ -49,12 +49,14 @@ function grantsCard(p) {
   const rows = GRANTS.filter((g) => { const sec = g.secretId ? secretById(g.secretId) : null; const env = g.envId ? envById(g.envId) : envById(sec.scope.id); return env && env.projectId === p.id; });
   const manage = canManageProject(p);
   return card(rows.length ? `<ul class="divide-y divide-border/70">${rows.map((g) => { const u = userById(g.userId); const what = g.secretId ? secretById(g.secretId).label : `Every secret of ${ref('environment-types', envById(g.envId).type).name}`; const expired = g.expires && g.expires < TODAY; return `<li class="flex items-center gap-3 px-4 py-3 text-sm">${avatar(u.fullName, 'h-8 w-8 text-2xs')}<span class="min-w-0 flex-1"><b class="block truncate font-medium">${esc(u.fullName)}</b><span class="block truncate text-xs text-muted-foreground">${esc(what)} · granted by ${esc(userName(g.by))} on ${fmt(g.at)}</span></span>${g.expires ? pill(expired ? 'Expired' : `Until ${fmt(g.expires)}`, expired ? 'muted' : 'warning', 'clock') : pill('No expiry', 'neutral')}${manage ? button('Revoke', { icon: 'x', variant: 'ghost', act: 'grant-revoke', data: { name: u.fullName } }) : ''}</li>`; }).join('')}</ul>` : emptyState('shield-check', 'No Grants', 'Members reach production secrets only through a grant.'),
-    { title: 'Production Grants', padded: false, actions: manage ? button('Grant Access', { icon: 'shield-plus', act: 'grant-form', data: { project: p.id } }) : '' });
+    { title: 'Production Grants', padded: false, actions: `${can('vault.offboarding') ? button('Offboarding Report', { icon: 'user-round-x', variant: 'ghost', href: '#vault/offboarding' }) : ''}${manage ? button('Grant Access', { icon: 'shield-plus', act: 'grant-form', data: { project: p.id } }) : ''}` });
 }
 
 /* ---- the Vault module: what I reach, Company Secrets, the offboarding report ---- */
 function viewVault() {
-  const mine = SECRETS.filter((x) => x.scope.kind !== 'company');
+  // the Dashboard's tile (administrators): every secret older than the rotation setting, company ones too
+  const stale = activeFilter('vault') === 'rotation';
+  const mine = stale ? SECRETS.filter((x) => !x.wiped && Math.floor((TODAY - x.rotated) / 86400000) > 180) : SECRETS.filter((x) => x.scope.kind !== 'company');
   const filters = [
     { name: 'scope', label: 'Scope', options: ['Project', 'Environment', 'Server'], placeholder: 'All Scopes' },
     { name: 'type', label: 'Type', options: Object.values(TEMPLATES).map((t) => t.label), placeholder: 'All Types' },
@@ -146,7 +148,7 @@ function openSecretForm(id, scopeJson) {
       ${fieldsHtml}
       ${field('Notes', textarea('notes', '', 2), { optional: true, span: 'col-span-2 phone:col-span-1', hint: 'Encrypted with the values.' })}
     </form>`,
-    foot: saveFoot(sec ? 'Save' : 'Add Secret', { act: 'demo-save' }),
+    foot: saveFoot(sec ? 'Save' : 'Add Secret', { act: sec ? 'demo-save' : 'secret-create' }),
   });
 }
 function openGrantForm(projectId) {
@@ -159,7 +161,7 @@ function openGrantForm(projectId) {
       ${field('Access To *', select('what', [...prodEnvs.map((e) => ({ value: `env:${e.id}`, label: `Every secret of ${ref('environment-types', e.type).name} (${e.url.replace(/^https?:\/\//, '')})` })), ...SECRETS.filter((x) => isProdSecret(x) && projectOfSecret(x) === p).map((x) => ({ value: `secret:${x.id}`, label: x.label }))]))}
       ${field('Expires On', input('expires', '', { placeholder: 'dd/mm/yyyy' }), { optional: true, hint: 'Leave empty for no expiry. It can be revoked at any time.' })}
     </form>`,
-    foot: saveFoot('Grant Access', { icon: 'shield-plus', act: 'demo-save' }),
+    foot: saveFoot('Grant Access', { icon: 'shield-plus', act: 'grant-add' }),
   });
 }
 

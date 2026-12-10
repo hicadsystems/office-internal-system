@@ -148,6 +148,8 @@ async function looks(browser) {
       await page.waitForSelector('#app-main h1');
       await page.waitForLoadState('networkidle');
       if (!(await t.noSideScroll(page))) check(false, `${route} ${name}: no sideways scroll`);
+      const broken = await t.layoutIssues(page);
+      if (broken.length) check(false, `${route} ${name}: the layout rules hold`, broken.join(' | '));
     }
     check(true, `the shell's pages at ${name} draw without scrolling sideways`);
     const chrome = viewport.width < 700 ? '#phone-header' : '#rail';
@@ -165,6 +167,63 @@ async function looks(browser) {
     check(s.errors.length === 0, `no browser errors at ${name}`, s.errors.join(' | '));
     await s.context.close();
   }
+}
+
+// ---- 3b. The menu folds by itself below 1000 px (owner, 10/12/2026): 820, 1024 and 1440 px ----
+async function menuFolding(browser) {
+  section('The menu: folded below 1000 px, opened over the page, remembered when wide');
+  const width = async (page, sel) => { await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => null)))); return page.evaluate((q) => { const e = document.querySelector(q); return e ? Math.round(e.getBoundingClientRect().width) : null; }, sel); };
+  const panel = '#rail [data-rail-panel]';
+  for (const theme of ['light', 'dark']) {
+    const s = await t.open(browser, { viewport: { width: 820, height: 1000 }, theme });
+    await t.useTheme(s.context, theme);
+    const { page } = s;
+    const name = `820-${theme}`;
+    await t.signIn(page, ADMIN);
+    await page.goto(`${BASE}/app.html#dashboard`);
+    await page.waitForSelector('#app-main h1');
+    check((await width(page, panel)) === 66, `the menu is folded to icons at ${name}`);
+    check(await t.noSideScroll(page), `the shell at ${name} does not scroll sideways`);
+    const mainBefore = await width(page, '#page');
+    await page.locator('#rail-toggle').click();
+    await page.waitForSelector('#rail [data-rail-scrim]');
+    check((await width(page, `${panel}.absolute`)) === 240, `the toggle opens the full menu at ${name}`);
+    check((await width(page, '#page')) === mainBefore, `opening it lays it over the page and does not squeeze it at ${name}`);
+    check(await t.noSideScroll(page), `the opened menu at ${name} does not scroll sideways`);
+    await t.shot(page, `menu-open-${name}`);
+    await page.keyboard.press('Escape');
+    check((await width(page, `${panel}.absolute`)) === null, `Esc closes the opened menu at ${name}`);
+    await page.locator('#rail-toggle').click();
+    await page.locator('#rail a[href="#admin/users"]').click();
+    await page.waitForSelector('#app-main h1');
+    check((await width(page, `${panel}.absolute`)) === null && /admin\/users/.test(page.url()), `choosing a page closes the opened menu at ${name}`);
+    await page.reload();
+    await page.waitForSelector('#app-main h1');
+    check((await width(page, panel)) === 66, `an opening is not remembered at ${name}: folded again after a reload`);
+    await t.shot(page, `menu-folded-${name}`);
+    check(s.errors.length === 0, `no browser errors at ${name}`, s.errors.join(' | '));
+    await s.context.close();
+  }
+  // 1000 px and wider: open, and the person's own fold is remembered
+  const s = await t.open(browser, { viewport: { width: 1024, height: 900 }, theme: 'light' });
+  const { page } = s;
+  await t.signIn(page, ADMIN);
+  await page.goto(`${BASE}/app.html#dashboard`);
+  await page.waitForSelector('#app-main h1');
+  check((await width(page, '#rail')) === 240, 'the menu is open at 1024 px');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.locator('#rail-toggle').click();
+  check((await width(page, '#rail')) === 66, 'the toggle folds it at 1440 px');
+  await page.reload();
+  await page.waitForSelector('#app-main h1');
+  check((await width(page, '#rail')) === 66, 'the fold is remembered after a reload');
+  await page.setViewportSize({ width: 820, height: 1000 });
+  check((await width(page, '#rail')) === 66, 'folded at 820 px whatever the choice');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.locator('#rail-toggle').click();
+  check((await width(page, '#rail')) === 240, 'the toggle unfolds it again, and back at 1440 px the choice is kept');
+  check(s.errors.length === 0, 'no browser errors folding and unfolding', s.errors.join(' | '));
+  await s.context.close();
 }
 
 // ---- 4. The audit trail: sign in and sign out rows, and no password anywhere ----
@@ -215,6 +274,7 @@ async function main() {
     dev = await apiChecks(browser);
     if (dev.password) await developerJourney(browser, dev);
     await looks(browser);
+    await menuFolding(browser);
     await auditChecks(db, dev);
     await productionSeeds(db);
   } finally {

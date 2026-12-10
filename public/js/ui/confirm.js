@@ -2,7 +2,7 @@
  * confirm: asks before something that cannot be undone.
  *
  *   const ok = await confirmDialog({ title, message, confirmLabel, cancelLabel, danger, icon })
- *     danger   true makes the confirm button red (Delete); default teal
+ *     danger   true makes the confirm button red (Delete); default the primary colour
  *   Resolves true on confirm, false on Cancel, Esc or the scrim.
  *
  * Phones: a small bottom sheet, the confirm button full width above Cancel.

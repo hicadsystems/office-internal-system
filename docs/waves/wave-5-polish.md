@@ -15,7 +15,10 @@ Read `docs/waves/README.md` first: its rules, checks and report note are binding
 
 ### Read first
 - `docs/PLAN.md`: section 9 (phase 5).
-- D1's demo (the dashboard) and every report note so far.
+- D1's demo (the dashboard) and every report note so far. **D5's demo** (`docs/design/README.md`, *The gaps closed (D5)*)
+  is the design for this package: the Dashboard's tiles and the filtered list each opens, the Developer's view without
+  the administrators' surface, the Export dialog and the lists that carry its button; the Invoices page's **Export** and
+  **Export Payments** (administrators only, `docs/reports/D5.md`, follow-up of 10/12/2026).
 - CIRERMS: `src/modules/dashboard/` (tiles counted from their own tables) and an export (Excel and CSV from the list's
   filters).
 

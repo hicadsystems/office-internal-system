@@ -1,12 +1,14 @@
 # The design (approved look and pages)
 
 `docs/design/demo.html` is the Office Internal System's design demo: one file that opens offline in any browser,
-built by `npm run demo:build` from `demo-src.html`, the scripts in `demo/` and the palette in `tokens.css`. A build
-package makes its screens match it; anything the demo lacks is raised in the package's report, not invented
+built by `npm run demo:build` from `demo-src.html`, the scripts in `demo/` and the colours in `tokens.css`. **The demo
+is the design standard** (owner, 09/12/2026): a build package makes its screens match it, and where the code and the
+demo differ the code is wrong. A design change goes into this folder first, the owner approves it, and then it is built; anything the demo lacks is raised in the package's report, not invented
 (`docs/waves/README.md`, *Design first*). `components.md` names the kit part each page uses.
 
 Everything in the demo is invented, and nothing is saved: Save, Delete and the like close the dialog and show a
-toast.
+toast. The exceptions are the two journeys in *The gaps closed (D5)*, which keep what they make in memory until the
+page is reloaded.
 
 ## Using the demo
 
@@ -17,50 +19,56 @@ toast.
   - **As Administrator / As Developer** switches who is signed in: the rail, buttons and tabs follow the role.
   - **Data** cycles a page's data through Normal, Empty, Loading and Error.
   - **Show** opens what is not a page: sign in and its other steps, first sign-in, Forgot Password, the session lock,
-    the offline and update banners, the offline page, the guide's panel and the toasts.
+    the offline and update banners, the offline page, the guide's panel, the toasts and the e-mails the system sends.
   - **Phone Preview** opens the page in a 390 px frame.
 - The **theme** button (sun or moon) switches light and dark, as the app's does. The device's setting decides until
   someone chooses.
 - On a desktop, **Ctrl K** opens search and **Ctrl H** opens the guide's panel beside the page.
 
-## The look (D1)
+## The look (approved by the owner, 09/12/2026)
 
-### The palette: "HICAD Teal"
+### The palette: slate grey
 
-Drawn from the company logo's teal, `#176b88`, as CIRERMS's tokens in `tokens.css`. Light mode is "Cool Paper" (an
-off-white `#f8fafa` with teal-cast ink); dark mode is "Deep Water" (dark teal surfaces, never black). Every text pair
-is WCAG AA or better, with its ratio written beside it in `tokens.css`.
+`tokens.css` holds the approved colours, the only place a colour is defined. `public/css/input.css` imports it
+(`@import "../../docs/design/tokens.css";`, which the Tailwind CLI follows) and defines none, and `npm run
+demo:build` compiles `input.css` as it is, so the app and the demo share one set of values and can never differ.
+`npm run design:check` fails if `input.css` defines a colour token or loses the import. The Dockerfile's build stage
+copies `tokens.css` so `npm run css:build` works there too.
+
+Light mode is a neutral off-white (`#f8f8f6`) with near-black ink (`#1f2328`) on a soft grey page gradient; dark mode
+is deep grey surfaces (`#1c1e22`, never black) with off-white ink. Every text pair is WCAG AA or better, with its ratio
+written beside it in `tokens.css`.
 
 | Role | Light | Dark | Notes |
 |---|---|---|---|
-| Primary (Save, Add, Sign In) | `#176b88`, text `#f8fafa` 5.74:1 | `#4fb3d6`, dark text 7.80:1 | The logo teal |
-| Secondary (Print, Export) | `#3a5560` 7.57:1 | `#8fb3c0` 8.36:1 | A slate teal, so Print never competes with Save |
-| Destructive | `#b93838` 5.44:1 | `#e46d6d` 5.98:1 | Delete, Wipe, Reset 2FA |
-| Sidebar | `#0f4a5f` to `#0a3443` | `#0a1d24` to `#06141a` | Deep teal; its labels 5.57:1 and 7.80:1 |
-| Text on surfaces | `#142a33` 14.23:1 | `#e6eef0` 13.90:1 | Muted text 6.13:1 and 7.52:1 |
-| Status | success, warning, info, error on soft fills, 5.89:1 to 6.28:1 | 6.57:1 to 8.45:1 | Pills, banners, notes |
+| Primary (Save, Add, Sign In) | `#374151`, text `#f8f8f6` 9.69:1 | `#d1d5db`, dark text 12.63:1 | Slate |
+| Secondary (Print, Export) | `#4b5563` 7.11:1 | `#9ca3af` 7.33:1 | A lighter slate, so Print never competes with Save |
+| Destructive | `#d9534f` | `#e0625d` | Delete, Wipe, Reset 2FA |
+| Sidebar | `#333c49` to `#1f2630` | `#16181c` to `#0f1114` | Its labels 5.52:1 and 6.43:1 |
+| Text on surfaces | `#1f2328` 14.86:1 | `#e8e8e4` 13.59:1 | Muted text 5.88:1 and 6.74:1 |
+| Status | success, warning, info, error on soft fills, 4.53:1 to 4.57:1 | 6.41:1 to 8.16:1 | Pills, banners, notes |
 
 No white anywhere, and no colour outside the tokens. A lookup row's `color` is one of the token names `success`,
 `warning`, `info`, `error`, `brand` and `muted`, picked from swatches in Static Tables.
 
-The brief asked for two palettes if no brand colours were given. The owner gave the logo, so there is one palette,
-from its teal. A second can still be drawn if the owner wants a comparison.
+D1 had proposed a teal palette (from the company logo) and a teal mark; the owner chose the slate look the live
+application already had, and the demo follows it.
 
 ### The mark
 
-`assets/logo.svg`: the logo's framed box around the initials **OIS**, off-white on the HICAD teal in a rounded
-square, so it reads on the light pages and on the dark teal sidebar alike. The HICAD logo itself is the company's
-and is not changed. The mark is the system's. The sign-in page shows the mark with "Office Internal System".
+`assets/logo.svg`: the grey "OIS" square, the system's own mark. `public/assets/logo.svg` and the printouts' copy
+(`printouts/assets/logo.svg`) are identical copies, which `npm run design:check` enforces. The HICAD logo itself is the
+company's and is not changed. The sign-in page shows the mark with "Office Internal System".
 
-### Adopting the look (the package after approval)
+### Adopting the look (done)
 
-Once the owner approves:
-- copy the two blocks of `tokens.css` into `public/css/input.css` in place of S0's neutral values;
-- copy `assets/logo.svg` to `public/assets/logo.svg`;
-- run `npm run css:build`.
+The live code follows the demo by import: `input.css` imports `tokens.css`, and the mark is the same file in both
+places. Nothing is copied by hand any more. To change a colour: change `tokens.css`, get the owner's approval, run
+`npm run css:build` and `npm run demo:build` (and `npm run printouts:render` if a print colour moves), and commit the
+outputs.
 
-The mark's two colours are the only literal colours outside `input.css`. C1's colour check should allow
-`public/assets/logo.svg` as it allows the manifest.
+The mark's two copies, the manifest's two colours and the printouts' print colours (`printouts/printout.css`, which
+mirror the tokens) are the only literal colours outside `tokens.css`.
 
 ## The shell
 
@@ -72,7 +80,7 @@ The mark's two colours are the only literal colours outside `input.css`. C1's co
 
   A module another package designs shows a **Soon** pill (Tasks and Vault: D2). A role sees only the modules it may
   open; a Developer has no Administration group. The account at the foot opens the account menu. The rail folds to
-  icons (the button left of search).
+  icons (the button left of search); see *The menu folds by itself* below.
 - **Top bar**: fold, then **search** (Ctrl K) across screens and records (projects, clients, repos, URLs, domains,
   server IPs; WP5 makes the record search real), then light and dark.
 - **Phone** (760 px and below): a header with the mark or a back arrow, the page title, search and the account. The
@@ -158,7 +166,7 @@ it inactive instead. **Print** is the table's Print List (D3's `static-table-lis
 - **Export** (Excel) is on Projects and Works Done, and follows the filters (WP12).
 - **The offline banner**: amber, under the top bar: "You are offline. Changes cannot be saved until the connection
   returns", with Retry.
-- **The update banner**: teal, across the top: "A new version is ready", with Reload and Later. The app never reloads
+- **The update banner**: brand-coloured, across the top: "A new version is ready", with Reload and Later. The app never reloads
   itself.
 - **The offline page** (`offline.html`): the mark, "You Are Offline" and Try Again.
 - **The guide's Ctrl+H panel** (desktop): the chapter for the page in view beside it, with a search and Open Full
@@ -169,8 +177,8 @@ it inactive instead. **Print** is the table's Print List (D3's `static-table-lis
 
 ## Questions the plan did not answer (what the demo assumes)
 
-1. **The palette**: one, from the HICAD logo's teal (the owner sent the logo as guidance).
-2. **The mark**: an OIS mark of our own echoing the logo's framed box. The HICAD logo is not used inside the app.
+1. **The palette**: one, the slate look the owner approved on 09/12/2026 (D1's teal proposal was not taken).
+2. **The mark**: the grey OIS square the owner approved. The HICAD logo is not used inside the app.
 3. **Admin pages in the rail**: each of Users, Roles, Audit Trail, Static Tables and Settings is its own rail item (as
    the brief lists them), not one Administration module with tabs as in CIRERMS.
 4. **Static Tables' first page**: Project Statuses. The six tables shown are the plan's lists that are tables;
@@ -268,12 +276,12 @@ internet.
 - **Header**:
   - the mark, "HICAD SYSTEMS LIMITED" and "Office Internal System";
   - a reference at the right where there is one (FLT, SRV-2);
-  - the title in deep teal, a subtitle, and the **filters** as "Label: value" ("All" when not set);
-  - a teal rule under it.
+  - the title in deep slate, a subtitle, and the **filters** as "Label: value" ("All" when not set);
+  - a slate rule under it.
 - **Facts**: label and value on one row with a hairline, two or three columns; "N/A" when empty.
-- **Summary strip**: totals between two teal rules; red for what is overdue or must change, amber for what is due soon.
+- **Summary strip**: totals between two slate rules; red for what is overdue or must change, amber for what is due soon.
 - **Tables**:
-  - the teal header band repeats on every page, rows never split, and rows are striped;
+  - the slate header band repeats on every page, rows never split, and rows are striped;
   - group rows are tinted (by year, month or project);
   - codes and dates are in a fixed-width font, and "-" marks an empty cell;
   - a cell can be red, amber or green.
@@ -340,12 +348,19 @@ Time shows as `h:mm` everywhere (it is whole minutes underneath).
 
 ### Billing (administrators only)
 
+Billing is tables and label-and-value rows: no stacked cards, on a desktop or a phone (owner, 09/12/2026).
+
 | Page | What it shows |
 |---|---|
-| **Invoices** | Outstanding, Overdue and Paid This Month; filters (client, status, year); each invoice's number (or Draft and its period), client and project, a **status pill** (Draft grey, Issued blue, Part Paid amber, Paid green, Overdue red, Void red and struck through) and its total, with the balance due when part paid and the due date. New Invoice (client, project or all, period) makes a draft. Print is the billing report |
-| A **draft**'s dialog | "Draft (no number yet)", bill-to and invoice e-mail, the lines (description; time or fixed; quantity; rate or price; amount) with remove, subtotal, VAT and total. **Add Time**: the client's billable entries on no invoice, **grouped by person** with each group's minutes × rate and amount, every entry ticked; a person with no rate is named. **Add Fixed Line**: description, quantity, unit price. **Preview** is the invoice printout marked DRAFT; **Issue** confirms the number, total, date and due date and says it never changes after; Delete Draft releases its entries |
-| An **issued** invoice's dialog | The same, read only, with Issued, Due, Paid and Balance. **Payments** (date, method, reference, amount; remove only with a reason). **Record Payment**: date, amount (the balance at most), method (a Static Table), reference. **E-mail Invoice** confirms the address it goes to. **Void** asks for a reason; a void invoice keeps its number, shows the reason, takes no payment and releases its entries |
-| **Rates and Billing Details** | One card a client: the **bill-to text** (printed as written) and **invoice e-mail** (Edit Details), the client's rate with its history (old rates struck through with their dates), each project's rate, and per-person rates on a project. Add Rate: what it applies to, the hourly rate, valid from |
+| **Invoices** | One **summary strip** (Outstanding, Overdue, Paid This Month: three cells side by side on a desktop; three label-and-value rows inside the same surface on a phone), filters (client, status, year) and a **table**. Desktop columns: Invoice (the number in monospace, or Draft), Client, Issued, Due, Status pill, Total, Balance (Draft grey, Issued blue, Part Paid amber, Paid green, Overdue red, Void red with the total struck through; an overdue due date and balance are red). Single-line rows. Phone: Invoice (the client in small text under it), Status, Total. A row opens the invoice's dialog. New Invoice (client, project or all, period) makes a draft. Print is the billing report |
+| The **invoice's dialog** | The number and status pill, then **facts** in two columns on a desktop (one on a phone): client, project, period, issued, due, total, paid, balance, bill-to text and invoice e-mail. Then the **lines** table (description; time or fixed; quantity; rate or price; amount; subtotal, VAT and total), the **payments** table (date, method, reference, amount; a phone folds method and reference under the date) and the **History** table, newest first: created, issued, e-mailed (to which address), each payment recorded, voided, each with who and when |
+| A **draft** | "Draft (no number yet)". Lines can be removed. **Add Time**, **Add Fixed Line**, **Preview** (the invoice printout marked DRAFT), **Issue** (confirms the number, total, date and due date and says it never changes after) and Delete Draft (releases its entries) |
+| **Add Time** | One table: a **header row per person** (tick box, name with hours × rate, total time, amount) and that person's entries under it (tick box, date with task and note, time). Every entry is ticked; a person with no rate is named in red and no amount is shown |
+| **Add Fixed Line** | Description, quantity, unit price |
+| An **issued** invoice | The same, read only, with Record Payment (date, amount: the balance at most, method from a Static Table, reference), E-mail Invoice (confirms the address it goes to), Print, and Void (asks for a reason; a void invoice keeps its number, shows the reason, takes no payment and releases its entries). Remove a payment only with a reason |
+| **Rates and Billing Details** | A **table of every client**: Client, Invoice E-mail, Client Rate (the rate in force today), Project and Person Rates (how many are in force), Changed (the start date of the client's latest rate); "Not set" for a client with no details or no client rate. Phone: Client and Client Rate. A row opens the client's dialog: the **bill-to text** and **invoice e-mail** as facts, and **every rate in one table with its history** (applies to, rate per hour, from, to, Current or Ended). **Edit Details** (Add Details when the client has none) and **Add Rate** (what it applies to, the hourly rate, valid from) |
+
+The table-only list (`listView` with no `card`) and the summary strip are in `components.md`.
 
 Money is right-aligned with the currency code, two decimals and thousands separators (`NGN 1,768,000.00`), in tabular
 figures. It is whole kobo underneath.
@@ -390,3 +405,181 @@ Nothing existing changed.
 12. The invoice's bank details come from the Billing settings; the sample's are invented (`Example Bank Plc`,
     `0000000000`).
 13. The billing report's aging is as at the day it is printed.
+14. **An invoice's History** is shown newest first, as the Audit Trail and a deployment history are. It is drawn from
+    the audit trail; the demo's entries are invented.
+15. **Rates and Billing Details** lists every client, including one with no details yet ("Not set"). "Changed" is the
+    latest start date among all of the client's rates (its own, its projects' and the people's).
+16. **Layout rule** (owner, 09/12/2026): text never stretches vertically; on a phone a table keeps two or three
+    columns and folds the rest under the main cell. `npm run layout:check` enforces it over this demo.
+
+## The gaps closed (D5)
+
+D5 measured the demo against the plan and the wave briefs and added what was missing. It adds files (`demo/00d`,
+`25` to `27`, `35`, `55`, `86`, `88`) and edits the other demo files only where a list gains a button or a link; it does
+not touch the files the palette and billing branch changed (`tokens.css`, `demo/01-kit.js`, `demo/85-billing.js`); the
+follow-up of 10/12/2026 (`docs/reports/D5.md`) adds the two billing Export buttons to `85-billing.js` after that branch
+merged.
+
+### Imports (WP5)
+
+**Administration → Imports** (`#admin/imports`; privileges `imports.clients`, `imports.projects`, `imports.servers`,
+`add`; administrators only). It sits in Administration, not under Work, because it loads records for three modules and is
+the administrators' alone, as Billing is: a Developer never sees it in the rail, and the page refuses a direct visit.
+
+1. **Choose the type**: Clients, Projects or Servers. Each shows its template's columns, required or optional.
+2. **Download Template** (Excel) and **Choose File**.
+3. **Review**: every row is read first. Rows read, ready and problem rows are counted; problem rows are listed by
+   row, field and problem (a duplicate, an unknown client, a bad date, an unknown status, a lead who is not a user, an
+   end before a start); the ready rows are previewed. **Download** gives the problem rows as a file.
+4. **Import N**: after a confirmation the ready rows go in one transaction. The **result** says how many were
+   imported and how many left out, with a link to the list, and the file is already gone from the server.
+
+Empty, loading and error states are the page's own: a data state with no file chosen shows an empty state with Choose File.
+
+### Vault operations (WP7)
+
+Three pages in the Vault's tabs, for administrators; **never a secret value on any of them**.
+
+- **Import Passwords** (`#vault/import`; `imports.secrets`): 1 pick a **template** (VPS, cPanel, Database or Generic) and
+  the file; 2 **map the columns**: each column of the spreadsheet to Label, Scope (named in the file), a template field,
+  Notes or Ignore, with the matching names chosen for you; 3 **preview with every value masked**, the rows ready and the
+  problem rows (an unknown scope, an empty label, an empty password, a duplicate label) by row and field; 4 **import**,
+  then the **closing checklist**: change each imported password, delete the spreadsheet, delete the chat and e-mail
+  copies. The checklist ticks and counts; it names each secret by its label only. The file is read in memory and never
+  saved.
+- **Restore Drill and Keys** (`#vault/operations`; `vault.operations`, `view` and `add`): the **drill history** (date,
+  who, result Passed, Partly or Failed, notes) and **Record Drill** (date, who, result, notes: "never a password or a
+  key"). A **banner** warns when the last drill is older than `vault.drill_days` (a new setting, 90) or none is
+  recorded, and turns green with the next due date once a drill is recorded. The **key custodians** are the two
+  administrators who each hold an offline copy: **names and dates only** (the date each took the copy and the date it
+  was last checked), with a check recorded from the row.
+
+### The dashboard (WP12)
+
+Every tile of the WP12 brief, each opening its filtered list (a `?filter=` on the page's address; the list shows a
+strip naming the filter, with **Clear Filter**). It is two dense surfaces, not a stack of cards: **At a Glance** for
+everyone (active projects, renewals due, deployments in 7 days, my open tasks, my overdue tasks, my hours this week)
+and **Administrators** (secrets not rotated in 180 days, the last restore drill, billable hours not invoiced, the amount
+outstanding, the overdue invoices). Both are six or five tiles across on a desktop, three on a tablet and **two across
+on a phone**; a tile that does not fit shortens its label. Under them are short lists (my sprints with days left and
+points done against committed, renewals due, recent deployments, my tasks due soon). A tile shows only to a person who
+may open what it counts, so a **Developer's dashboard has no administrators' surface** and no billing tile.
+
+| Tile | Opens |
+|---|---|
+| Active Projects | Projects, filtered to the Active category |
+| Renewals Due | Domains, due within 30 days (the strip links Servers, filtered the same way) |
+| Deployments | Projects deployed in the last 7 days |
+| My Open Tasks, My Overdue Tasks | My Tasks, open or overdue |
+| My Hours This Week | My Time |
+| My Sprints (list) | Backlog and Sprints |
+| Secrets Not Rotated | Vault, secrets older than the rotation setting (company secrets too) |
+| Last Restore Drill | Restore Drill and Keys |
+| Billable, Not Invoiced | Team Time, billable and not on an invoice |
+| Outstanding, Overdue Invoices | Invoices, outstanding or overdue |
+
+### The menu folds by itself (owner, 10/12/2026)
+
+The 240 px menu left about 580 px at 820 px, which squeezed some 60 layouts. So **below 1000 px** the menu folds on its
+own to the icon rail (66 px; the name shows as a tooltip), and the page keeps the rest. The phone layout (760 px and
+below) is unchanged: it has no rail, only the bottom bar and the More sheet.
+
+| Screen | The menu |
+|---|---|
+| 1000 px and wider | Open (240 px). The button left of search folds it to icons and unfolds it again; **the choice is remembered** in the browser |
+| 761 to 999 px | An icon rail, whatever was chosen wider. The same button **opens the full menu over the page**: the rail keeps its 66 px in the row, so the page neither moves nor squeezes. A choice of page, **Esc**, a click on the page behind or the button again closes it. This opening is **not remembered**: the next visit starts folded |
+| 760 px and below | The phone's header, bottom bar and More sheet |
+
+Why 1000 px: the open menu leaves the page 760 px there, the width at which the phone layout takes over, so no desktop
+layout is ever asked to work in less than the phone's own limit; 1024 px (an iPad on its side, a small laptop) keeps the
+open menu, and 820 px (an iPad upright) gets the folded one. Auto-fold never fights the person: it is only the starting
+state below 1000 px, and their own toggle always works. Resizing across 1000 px redraws the menu in the state that width
+calls for and closes an opened one. The demo's own bar (the tag, Phone Preview's label) shortens below 1100 px so the
+search keeps its room. `npm run layout:check` runs 820 and 1024 px and checks the fold, the opening over the page and Esc.
+
+### Exports (WP12)
+
+An **Export** button on every list the brief names: Projects and Works Done (already there), **Clients, Servers,
+Domains**, a project's **Environments** tab, **Tasks** (the board, list and My Tasks headers), **My Time** and **Team
+Time**. It opens one small dialog (a sheet on a phone): **Excel (.xlsx)** or **CSV (.csv)**, the rows "as filtered" (every
+page, not the 25 on screen), the columns named, and the note that an export is the list's own query and never holds a
+secret. **Invoices and Payments** exports are for administrators and sit on the Invoices page, in the header beside
+Print: **Export** (the invoices: number, client, project, status, issued, due, total, paid, balance) and **Export
+Payments** (every payment of the invoices the list holds: invoice, date, amount, method, reference). The dialog is the
+same (`demo/27-exports.js`), and a Developer, who never sees Billing, is refused a billing export.
+
+### The e-mails (Show → E-mails the System Sends, `#emails`)
+
+A page that is not part of the app: every message the system sends, as the recipient sees it, with who gets it, when and
+how often. **Plain HTML that works in a mail client**: one 600 px column, tables for layout, no script, no web font, no
+background image, one hosted logo, a text part beside the HTML. (The real templates use inline styles with the
+palette's values, since a mail client reads no tokens; the demo draws the same structure with its token classes.)
+
+| Message | To | Sent |
+|---|---|---|
+| Forgot Password code | the account | on request; the code is in the body, never the subject |
+| Task assigned | the assignee | after the change is saved |
+| Mentioned in a comment | the person mentioned | after the comment is saved |
+| Tasks due and overdue | each person with some | daily job `tasks.due`, once a day |
+| Renewal in 30 days, in 7 days | administrators and the project leads | daily job `hosting.renewals`, once per item and day |
+| Invoice became overdue | administrators only | daily job `billing.overdue` |
+| The daily jobs ran | administrators | daily job `system.heartbeat` |
+| Invoice | the client's billing address | an administrator's E-mail Invoice, with the PDF |
+
+**A secret, a password or a code is never in a subject line**, and no message carries a vault value.
+
+### The two journeys
+
+Both were walked end to end, as an administrator and as a developer, at 1440 and 390 px; every step now leads to the next.
+
+1. **A project**: New Project (made in memory, and the demo lands on its Members tab with a **Set Up This Project**
+   strip that ticks) → Add Member → Add Environment → Log Deployment → Add Secret on the environment (only its label
+   and type are kept; a typed value is never read) → Reveal with re-authentication, recorded as a reveal → Grant Access →
+   **Offboarding Report**, reached from the grants card and from Remove Member, which offers it and opens it for that
+   person. A Developer has no billing and no offboarding link, and ends at the reveal.
+2. **A task**: New Task (opens its dialog) → **Work on This Task**: Move to Sprint, Start Timer, Log Time → the timer on
+   My Time and in the top bar → Stop opens Log Time with the task → Team Time, with a note that billable time is not on
+   an invoice and **Draft an Invoice** (administrators) → the draft takes that time, one line per person, project and
+   rate → Issue (a real number) → Record Payment → the invoice is Part Paid in the list.
+
+### Ctrl K
+
+Search finds an **environment by its URL** and a **server by its IP** (or name), and a server's result says what runs on
+it. Two characters at least. It never finds a secret.
+
+### Questions the plan did not answer (what the demo assumes)
+
+1. **Where Imports live**: Administration, as one page with a type chooser, rather than a button on each list, so the
+   template, the review and the result are one pattern in one place. Importing passwords is in the Vault, because its
+   closing checklist is the vault's.
+2. **Privilege names**: `imports.clients`, `imports.projects`, `imports.servers`, `imports.secrets` (each `add`, from the
+   WP5 and WP7 briefs) and `vault.operations` (`view`, `add`) for the drill and the custodians, which the brief does not
+   name. None is granted to the Developer role.
+3. **An import reads the whole file first** and imports only the ready rows; a problem row never blocks the rest, and
+   nothing is saved until Import is confirmed. A file is limited to 5 MB (a placeholder).
+4. **A secret import has one template per file**, and a column the template lacks is Ignored. A duplicate label in one
+   scope is a problem row.
+5. **The restore drill's warning age is a setting**, `vault.drill_days`, 90 (the plan says quarterly); the demo shows
+   the warning on the day it is built. A drill's result is Passed, Partly or Failed.
+6. **The custodians' page records a check**: a date a custodian confirmed the copy, beside the date it was taken. The
+   brief says "names and dates only" and a check is a date; where the copies are kept stays in the runbook.
+7. **My sprints**: an administrator reaches every project, so the tile counts every active sprint; a developer's are the
+   projects they lead or belong to.
+8. **Renewals due** counts domains, hand-renewed SSL and servers due in 30 days or already past.
+9. **A tile's filter** is a `?filter=` on the page: the lists the dashboard opens show the filter and let the person
+   clear it. On the invoices page the demo cuts the rows after drawing them (`demo/26-filters.js`), because that file is
+   another branch's; the built page applies the filter in its query.
+10. **My hours this week** is Monday to Sunday, as My Time; **Billable, Not Invoiced** is every billable entry on no
+    invoice, whatever its date.
+11. **An export is the list's query**, every page, by the same rules that show the list: a developer's export holds what
+    their list holds. Excel and CSV share the columns named in the dialog.
+12. **E-mails**: sent from `ois@hicad.example` (the cPanel mailbox) except an invoice, which goes from the company
+    mailbox to the client's billing address. The due-tasks e-mail goes only on days a person has something overdue or due
+    within 2 days; a renewal reminder goes once per item and day, to the administrators and the leads of the projects
+    served. The code in the Forgot Password message is invented in the demo.
+13. **Remove Member** offers the Offboarding Report to an administrator; a lead who is not an administrator is told to
+    ask one.
+14. **The timer** is one for the whole demo and moves to whoever starts it; Start Timer on a task names it. A reload
+    forgets what the journeys made.
+15. **Two demo tasks are late** (WHP-13, OIS-3), so the overdue tile and My Tasks show a late task to both roles.
+

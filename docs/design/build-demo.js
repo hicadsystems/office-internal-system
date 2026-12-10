@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /*
  * Builds docs/design/demo.html, the design demo, from demo-src.html and the scripts in docs/design/demo/
- * (inlined in file-name order). The CSS is compiled with the project's own Tailwind config: the app's
- * public/css/input.css with D1's palette (docs/design/tokens.css) laid over its placeholder values. The icon
+ * (inlined in file-name order). The CSS is compiled with the project's own Tailwind config from the app's
+ * public/css/input.css as it is: that file imports docs/design/tokens.css, the approved look and the only place a
+ * colour is defined, so the demo and the app share one set of values. The demo is the design standard. The icon
  * sprite (the app's, plus every icon the demo names that the app does not use yet, from lucide-static), the
  * mark (docs/design/assets/logo.svg) and js/core/choices.js are inlined too, so the one file opens offline in
  * any browser. From CIRERMS.
@@ -28,11 +29,9 @@ const demoDir = path.join(HERE, 'demo');
 const scriptFiles = fs.existsSync(demoDir) ? fs.readdirSync(demoDir).filter((f) => f.endsWith('.js')).sort() : [];
 const scripts = scriptFiles.map((f) => `/* ---- demo/${f} ---- */\n${fs.readFileSync(path.join(demoDir, f), 'utf8')}`).join('\n');
 
-// the app's tokens, then the palette over them (a custom property defined later wins)
+// the app's input.css as it is (it imports docs/design/tokens.css); the compiled CSS goes to a temporary folder
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ois-demo-'));
-const tokensFile = path.join(HERE, 'tokens.css');
-const input = path.join(tmp, 'input.css');
-fs.writeFileSync(input, `${fs.readFileSync(at('public', 'css', 'input.css'), 'utf8')}\n${fs.existsSync(tokensFile) ? `@layer base {\n${fs.readFileSync(tokensFile, 'utf8')}\n}\n` : ''}`);
+const input = at('public', 'css', 'input.css');
 const cssOut = path.join(tmp, 'demo.css');
 execFileSync(process.execPath, [tailwindCli,
   '-c', at('tailwind.config.js'),

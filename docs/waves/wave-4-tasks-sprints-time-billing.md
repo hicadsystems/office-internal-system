@@ -19,6 +19,8 @@ Read `docs/waves/README.md` first: its rules, checks and report note are binding
 - `CONVENTIONS.md`: *Database* (task keys, soft delete), *Access, audit and modules*.
 - D2's demo (board, list, My Tasks, the task's dialog) and `docs/reports/D2.md`; D3's `task-report` template;
   `docs/reports/WP3.md` (membership and the task prefix) and `docs/reports/WP5.md` (search).
+- D5's demo (`docs/design/README.md`, *The gaps closed (D5)*): the task's **Work on This Task** buttons (Move to Sprint,
+  Start Timer, Log Time), the assignment, mention and due-tasks e-mails (`#emails`) and the Export button on Tasks.
 
 ### Build (as the demo shows)
 1. **Tables**: `tasks` (project, number, title, description, type, status, priority, assignee, reporter, due date,
@@ -67,6 +69,8 @@ at 1440 and 390 px, light and dark.
 - D4's demo (the backlog, the sprint's dialog, Start and Complete, the board's Sprint filter, the burndown) and
   `docs/reports/D4.md`; D4's `sprint-report` template; `docs/reports/WP8.md` (the board, task numbers, the done
   category).
+- D5's demo: Move to Sprint from the task's dialog, and the dashboard's **My Sprints** (days left, points done against
+  committed; `docs/design/README.md`, *The gaps closed (D5)*).
 
 ### Build (as the demo shows)
 1. **Tables**: `sprints` (project, name, goal, start date, end date, status: planned, active or closed, a code enum;
@@ -120,6 +124,8 @@ and 390 px, light and dark.
 - `CONVENTIONS.md`: *Sprints, time and billing*, *Database*, *Access, audit and modules*.
 - D4's demo (My Time, the timer, Log Time, the task's Time tab, Team Time) and `docs/reports/D4.md`; D4's
   `timesheet` template; `docs/reports/WP3.md` (membership and leads) and `docs/reports/WP8.md` (the task's dialog).
+- D5's demo: Start Timer and Log Time from a task, Stop opening Log Time with the task, the Export button on My Time
+  and Team Time, and Team Time's note of billable time not yet invoiced (`docs/design/README.md`, *The gaps closed (D5)*).
 
 ### Build (as the demo shows)
 1. **Tables**: `time_entries` (person, project, task or none, work date, minutes, note, billable, and `invoice_id`, a
@@ -168,6 +174,9 @@ pages; audit rows. Every existing walkthrough still passes. Look at every page a
 - D4's demo (Rates and Billing Details, Invoices, the invoice's dialog as a draft and once issued, Add Time, Issue,
   Void, Record Payment, E-mail Invoice) and `docs/reports/D4.md`; D4's `invoice` and `billing-report` templates;
   `docs/reports/WP10.md` (time entries and their lock).
+- D5's demo: the journey from Team Time (Draft an Invoice with that time) through Issue to Record Payment; the
+  invoice e-mail and the overdue-invoices note (`#emails`); the dashboard's invoice tiles. The Invoices page carries
+  **Export** (invoices) and **Export Payments**, administrators only (`docs/reports/D5.md`, follow-up of 10/12/2026).
 
 ### Build (as the demo shows)
 1. **Tables**: `billing_clients` (client, bill-to text, invoice e-mail); `billing_rates` (a client, a project, or a
@@ -198,9 +207,25 @@ pages; audit rows. Every existing walkthrough still passes. Look at every page a
    names the address; audited (who, when, to which address). A failure to send changes nothing and says so.
 8. **The daily job** `billing.overdue` e-mails the administrators the invoices that became overdue that day, once a
    day.
-9. **Pages**: Invoices (`billing.invoices`: filters client, status, year; 25 a page; the invoice's dialog); Rates and
-   Billing Details (`billing.rates`: each client's bill-to text, invoice e-mail and rates; each project's rates and
-   per-person rates; each with its history).
+9. **Pages**, built to the demo as redesigned on 09/12/2026 (tables, no stacked cards), and **the table-only list**:
+   add it to `public/js/ui/list-view.js` (a `listView` with no `card` renderer draws the table at every width; a column
+   with `phone: false` hides below 760 px; a column's `w` may carry `phone:w-[..]`), and a `summary-strip.js` part
+   (`docs/design/components.md`).
+   - **Invoices** (`billing.invoices`; filters client, status, year; 25 a page): one summary strip (Outstanding,
+     Overdue, Paid This Month) and a table. Desktop columns: Invoice (number, monospace), Client, Issued, Due, Status,
+     Total, Balance. Phone: Invoice (the client in small text under it), Status, Total. A row opens the invoice's dialog.
+   - **The invoice's dialog**: `facts` rows (client, project, period, issued, due, total, paid, balance, bill-to,
+     invoice e-mail), the lines table, the payments table (date, method, reference, amount), and a **History** table
+     (created, issued, e-mailed and to whom, payments recorded, voided: who and when, from the audit trail). A draft
+     keeps Add Time, Add Fixed Line, Preview, Issue and Delete Draft. **Add Time** is one table: a header row per
+     person (tick, name, hours × rate, amount) with their entries under it.
+   - **Rates and Billing Details** (`billing.rates`): a table of every client: Client, Invoice E-mail, Client Rate
+     (current), Project and Person Rates (how many in force), Changed (the latest rate's start date); "Not set" where a
+     client has no details. Phone: Client and Client Rate. A row opens a dialog with the bill-to text and e-mail as
+     facts and every rate in one table with its history (applies to, rate per hour, from, to, Current or Ended), with
+     Edit Details (Add Details when none) and Add Rate.
+   - Money right-aligned with the currency code, two decimals and thousands separators; tokens only. The layout rules
+     hold (no broken words; `t.layoutIssues(page)` in the walkthrough, at 390 px for every page and dialog).
 10. **Printouts**: `invoice` (the company's details and payment details from the settings, the bill-to text, the lines,
     the totals, and an optional appendix of the time entries) and `billing-report` (the invoices of a period by
     client: issued, paid, outstanding, overdue), in the preview.

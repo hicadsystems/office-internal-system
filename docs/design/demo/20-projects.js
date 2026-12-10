@@ -1,5 +1,5 @@
 /*
- * Work: the dashboard's placeholder, Projects (the list, New Project, the record and its seven tabs, reopening a
+ * Work: Projects (the list, New Project, the record and its seven tabs, reopening a
  * completed project, a Legacy stub), Clients and their contacts, and Works Done. Print and Export sit where D3's
  * printouts and the exports belong.
  */
@@ -27,29 +27,6 @@ function openPrintPreview(what) {
   });
 }
 
-/* ---- the dashboard: WP12 designs its tiles; D1 shows where they sit ---- */
-function viewDashboard() {
-  const active = PROJECTS.filter((p) => statusOf(p).category === 'active').length;
-  const due = DOMAINS.filter((x) => daysUntil(x.expiry) <= 30).length + SERVERS.filter((s) => daysUntil(s.renewal) <= 30).length;
-  const tile = (label, value, icon, foot, href) => `<a href="#${href}" class="${CARD} relative block overflow-hidden p-4 transition-all hover:-translate-y-0.5 hover:shadow-card-hover">
-    <span class="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-fill to-brand-deep text-on-fill shadow-md">${ic(icon, 'icon h-5 w-5')}</span>
-    <span class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">${esc(label)}</span>
-    <b class="mt-1 block text-3xl font-bold">${state.data === 'normal' ? value : state.data === 'empty' ? '0' : '--'}</b>
-    <span class="mt-2 block text-xs text-muted-foreground">${esc(foot)}</span></a>`;
-  return pageHeader(`Good morning, ${me().fullName.split(' ')[0]}`, `${fmt(TODAY)} · The office at a glance`, can('projects.list', 'add') ? button('New Project', { icon: 'plus', variant: 'primary', href: '#projects/new' }) : '')
-    + `<div class="grid grid-cols-4 gap-4 phone:grid-cols-2 phone:gap-3">
-      ${tile('Active Projects', String(active), 'folder-kanban', `${PROJECTS.length} projects in all`, 'projects')}
-      ${tile('Renewals Due', String(due), 'calendar-clock', 'Domains, SSL and servers in 30 days', 'domains')}
-      ${tile('Deployments', String(DEPLOYS.filter((x) => TODAY - x.at < 7 * 86400000).length), 'rocket', 'In the last 7 days', 'projects/1/environments')}
-      ${tile('Works Done', String(PROJECTS.filter((p) => statusOf(p).category === 'completed').length), 'circle-check', 'Completed projects', 'works-done')}
-    </div>`
-    + `<div class="mt-4 grid grid-cols-5 gap-4 phone:grid-cols-1">
-      ${card(dataState(`<ul class="divide-y divide-border/70">${DEPLOYS.slice().sort((a, b) => b.at - a.at).slice(0, 5).map((x) => { const e = envById(x.envId); const p = projectById(e.projectId); const st = ref('deployment-statuses', x.status); return `<li class="flex items-center gap-3 px-4 py-2.5 text-sm"><span class="flex h-8 w-8 flex-none items-center justify-center rounded-ctl bg-muted text-muted-foreground">${ic('rocket')}</span><span class="min-w-0 flex-1"><a href="#projects/${p.id}/environments" class="block truncate font-medium hover:underline">${esc(p.name)} · ${esc(ref('environment-types', e.type).name)}</a><span class="block truncate text-xs text-muted-foreground">${esc(x.version)} · ${fmtTime(x.at)} · ${esc(userName(x.by))}</span></span>${pill(st.name, st.color)}</li>`; }).join('')}</ul>`, emptyState('rocket', 'No Deployments Yet')), { title: 'Recent Deployments', padded: false, cls: 'col-span-3 phone:col-span-1' })}
-      ${card(dataState(`<ul class="divide-y divide-border/70">${[...DOMAINS.map((x) => [x.name, 'Domain', x.expiry]), ...DOMAINS.filter((x) => x.ssl).map((x) => [x.name, 'SSL (by hand)', x.ssl]), ...SERVERS.map((s) => [s.name, 'Server', s.renewal])].sort((a, b) => a[2] - b[2]).slice(0, 5).map(([n, k, dt]) => `<li class="flex items-center gap-3 px-4 py-2.5 text-sm"><span class="min-w-0 flex-1"><b class="block truncate font-medium">${esc(n)}</b><span class="block text-xs text-muted-foreground">${esc(k)}</span></span>${expiryPill(dt)}</li>`).join('')}</ul>`, emptyState('calendar-check', 'Nothing Due')), { title: 'Renewals', padded: false, cls: 'col-span-2 phone:col-span-1', actions: button('All Domains', { variant: 'ghost', href: '#domains' }) })}
-    </div>
-    <p class="mt-4 text-xs text-muted-foreground">The dashboard's tiles are WP12's; this shows the shell around them with D1's look.</p>`;
-}
-
 /* ---- Projects ---- */
 function viewProjects() {
   const opts = (slug) => STATIC.find((t) => t.slug === slug).rows.filter((r) => r.active).map((r) => ({ value: r.code, label: r.name }));
@@ -60,7 +37,9 @@ function viewProjects() {
     { name: 'lead', label: 'Lead', options: USERS.filter((u) => u.active).map((u) => ({ value: u.id, label: u.fullName })), placeholder: 'All Leads' },
   ];
   window.currentFilters = filters;
-  const rows = PROJECTS.filter((p) => statusOf(p).category !== 'legacy');
+  const f = activeFilter('projects');
+  const rows = PROJECTS.filter((p) => statusOf(p).category !== 'legacy')
+    .filter((p) => (f === 'active' ? statusOf(p).category === 'active' : f === 'deployed7' ? DEPLOYS.some((x) => envById(x.envId).projectId === p.id && TODAY - x.at < 7 * 86400000) : true));
   const actions = [can('projects.list', 'add') ? `<span class="phone:hidden">${button('New Project', { icon: 'plus', variant: 'primary', act: 'new-project' })}</span>` : '', exportBtn('Projects')].join('');
   return pageHeader('Projects', 'Every project from planned to delivered; Works Done lists the completed ones', actions)
     + toolbar({ search: 'Search projects', filters, count: `${rows.length} projects` })
@@ -95,7 +74,7 @@ function projectForm(p = null) {
   </form>`;
 }
 function openNewProject() {
-  openDialog({ title: 'New Project', size: 'lg', body: projectForm(), foot: saveFoot('Add Project', { icon: 'plus' }), onClose: () => { if (currentPath() === 'projects/new') location.hash = '#projects'; } });
+  openDialog({ title: 'New Project', size: 'lg', body: projectForm(), foot: saveFoot('Add Project', { icon: 'plus', act: 'project-create' }), onClose: () => { if (currentPath() === 'projects/new') location.hash = '#projects'; } });
 }
 
 const PROJECT_TABS = [['overview', 'Overview'], ['members', 'Members'], ['repos', 'Repos'], ['stack', 'Stack'], ['environments', 'Environments and Deployments'], ['secrets', 'Secrets'], ['tasks', 'Tasks'], ['links', 'Links'], ['activity', 'Activity']];
@@ -119,7 +98,7 @@ function viewProject({ id, tab = 'overview' }) {
   const counts = { members: p.memberIds.length + 1, repos: REPOS.filter((r) => r.projectId === p.id).length, stack: (STACK[p.id] || []).length, environments: envs.length, secrets: SECRETS.filter((x) => projectOfSecret(x) === p).length, tasks: TASKS.filter((t) => t.projectId === p.id).length, links: LINKS.filter((l) => l.from === p.id || l.to === p.id).length };
   const tabs = tabsBar(PROJECT_TABS.map(([k, l]) => [k, l, counts[k]]), tab, `projects/${p.id}`);
   const body = ({ overview: projectOverview, members: projectMembers, repos: projectRepos, stack: projectStack, environments: projectEnvironments, secrets: projectSecrets, tasks: projectTasks, links: projectLinks, activity: projectActivity }[tab] || projectOverview)(p);
-  return { title: p.name, back: 'projects', html: head + (legacy ? `<div class="mb-4 flex items-start gap-2 rounded-card border border-border bg-subtle px-4 py-3 text-sm text-muted-foreground">${ic('archive', 'icon mt-0.5 flex-none')}<span>A legacy stub: an old system kept on record for its server, files and secrets. Reports ignore it; it has no tasks or dates.</span></div>` : '') + tabs + body };
+  return { title: p.name, back: 'projects', html: head + (legacy ? `<div class="mb-4 flex items-start gap-2 rounded-card border border-border bg-subtle px-4 py-3 text-sm text-muted-foreground">${ic('archive', 'icon mt-0.5 flex-none')}<span>A legacy stub: an old system kept on record for its server, files and secrets. Reports ignore it; it has no tasks or dates.</span></div>` : '') + (p.fresh ? projectNextSteps(p) : '') + tabs + body };
 }
 
 function projectOverview(p) {
@@ -135,9 +114,9 @@ function projectOverview(p) {
 }
 function projectMembers(p) {
   const rows = [{ id: p.leadId, role: 'Lead' }, ...p.memberIds.map((id) => ({ id, role: 'Member' }))];
-  return card(`<ul class="divide-y divide-border/70">${rows.map((r) => { const u = userById(r.id); return `<li class="flex items-center gap-3 px-4 py-3">${avatar(u.fullName)}<span class="min-w-0 flex-1"><b class="block truncate text-sm font-medium">${esc(u.fullName)}</b><span class="block truncate text-xs text-muted-foreground">${esc(u.username)} · ${esc(u.role)}</span></span>${pill(r.role, r.role === 'Lead' ? 'brand' : 'neutral')}${canManageProject(p) && r.role !== 'Lead' ? button('', { icon: 'trash-2', variant: 'ghost', aria: `Remove ${u.fullName}`, act: 'remove-member', data: { name: u.fullName } }) : ''}</li>`; }).join('')}</ul>`,
+  return card(`<ul class="divide-y divide-border/70">${rows.map((r) => { const u = userById(r.id); return `<li class="flex items-center gap-3 px-4 py-3">${avatar(u.fullName)}<span class="min-w-0 flex-1"><b class="block truncate text-sm font-medium">${esc(u.fullName)}</b><span class="block truncate text-xs text-muted-foreground">${esc(u.username)} · ${esc(u.role)}</span></span>${pill(r.role, r.role === 'Lead' ? 'brand' : 'neutral')}${canManageProject(p) && r.role !== 'Lead' ? button('', { icon: 'trash-2', variant: 'ghost', aria: `Remove ${u.fullName}`, act: 'remove-member', data: { name: u.fullName, id: u.id } }) : ''}</li>`; }).join('')}</ul>`,
     { title: 'Members', padded: false, actions: canManageProject(p) ? button('Add Member', { icon: 'user-plus', variant: 'primary', act: 'add-member' }) : '' })
-    + `<p class="mt-3 text-sm text-muted-foreground">${ic('info', 'icon mr-1 inline')}Only an administrator or the project's lead manages members. A member reaches the project's dev and staging secrets; production needs a grant (the vault, D2).</p>`;
+    + `<p class="mt-3 text-sm text-muted-foreground">${ic('info', 'icon mr-1 inline')}Only an administrator or the project's lead manages members. A member reaches the project's dev and staging secrets; production needs a grant (the vault, D2).${can('vault.offboarding') ? ' When someone leaves, the <a href="#vault/offboarding" class="font-medium text-brand hover:underline">Offboarding Report</a> lists every secret they revealed.' : ''}</p>`;
 }
 function projectRepos(p) {
   const rows = REPOS.filter((r) => r.projectId === p.id);
@@ -163,7 +142,7 @@ function projectEnvironments(p) {
       ${hist.length ? `<ol class="divide-y divide-border/70">${hist.map((x, i) => { const st = ref('deployment-statuses', x.status); return `<li class="flex items-start gap-3 px-4 py-2.5 text-sm"><span class="mt-1.5 h-2 w-2 flex-none rounded-full ${i === 0 ? 'bg-brand' : 'bg-border'}"></span><span class="min-w-0 flex-1"><b class="font-medium">${esc(x.version)}</b>${i === 0 ? ` <span class="text-xs text-muted-foreground">(last deployment)</span>` : ''}<span class="block text-xs text-muted-foreground">${fmtTime(x.at)} · ${esc(userName(x.by))}${x.notes ? ` · ${esc(x.notes)}` : ''}</span></span>${pill(st.name, st.color)}</li>`; }).join('')}</ol>` : `<p class="px-4 py-4 text-sm text-muted-foreground">Never deployed.</p>`}
     </section>`;
   };
-  return `<div class="mb-3 flex flex-wrap items-center gap-2"><p class="min-w-0 flex-1 text-sm text-muted-foreground">Type, lifecycle and last deployment are three things: the type says live or staging, the lifecycle active or decommissioned, and the last deployment is the newest row of its history (append-only).</p>${canManageProject(p) ? button('Add Environment', { icon: 'plus', act: 'add-env' }) : ''}</div>`
+  return `<div class="mb-3 flex flex-wrap items-center gap-2"><p class="min-w-[16rem] flex-1 text-sm text-muted-foreground">Type, lifecycle and last deployment are three things: the type says live or staging, the lifecycle active or decommissioned, and the last deployment is the newest row of its history (append-only).</p>${exportBtn('Environments')}${canManageProject(p) ? button('Add Environment', { icon: 'plus', variant: 'primary', act: 'add-env' }) : ''}</div>`
     + (envs.length ? `<div class="grid gap-4">${envs.map(envCard).join('')}</div>` : card(emptyState('layers', 'No Environments Yet', 'Add where this project runs: production, staging, development.'), { padded: false }));
 }
 function projectLinks(p) {
@@ -187,6 +166,7 @@ function openLogDeployment(envId) {
   const e = envById(Number(envId));
   const p = projectById(e.projectId);
   const t = ref('environment-types', e.type);
+  window.deployEnv = e.id;
   openDialog({
     title: 'Log Deployment',
     body: `<div class="mb-4 rounded-card bg-subtle px-3.5 py-2.5 text-sm"><b>${esc(p.name)}</b> · ${esc(t.name)}<span class="block truncate text-xs text-muted-foreground">${esc(e.url)}</span></div>
@@ -197,13 +177,13 @@ function openLogDeployment(envId) {
         ${field('Notes', textarea('notes', '', 2), { optional: true, span: 'col-span-2 phone:col-span-1' })}
       </form>
       <p class="mt-3 text-xs text-muted-foreground">Deployed by ${esc(me().fullName)}. The history is append-only: a mistake is corrected by logging another row.</p>`,
-    foot: saveFoot('Log Deployment', { icon: 'rocket', act: 'demo-save' }),
+    foot: saveFoot('Log Deployment', { icon: 'rocket', act: 'deploy-add' }),
   });
 }
 
 /* ---- Clients ---- */
 function viewClients() {
-  return pageHeader('Clients', 'The companies we build for, and who to talk to there', can('projects.clients', 'add') ? button('New Client', { icon: 'plus', variant: 'primary', act: 'edit-client' }) : '')
+  return pageHeader('Clients', 'The companies we build for, and who to talk to there', `${exportBtn('Clients')}${can('projects.clients', 'add') ? button('New Client', { icon: 'plus', variant: 'primary', act: 'edit-client' }) : ''}`)
     + toolbar({ search: 'Search clients', count: `${CLIENTS.length} clients` })
     + listView({
       act: 'open-client',

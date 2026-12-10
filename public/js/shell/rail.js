@@ -5,8 +5,18 @@
  * in a tooltip just below the pointer. Redrawing keeps its scroll place and
  * brings the current item into view if it is not.
  *
+ * The menu folds by itself below FOLD_BELOW px (owner, 10/12/2026; docs/design/
+ * demo/02-shell.js is the standard). Wider, the person's own toggle decides and
+ * is remembered. Narrower, it is an icon rail unless they open it, and opening
+ * it lays it over the page (the rail keeps its icon width in the row, so the
+ * page neither moves nor squeezes); a choice, Esc or a click on the page closes
+ * it, and that opening is not remembered. 1000 px = the 240 px menu leaves the
+ * page 760 px, the width the phone layout stops at. The phone has its own drawer.
+ *
  *   renderRail(info)      draw for a page (info from nav.describe)
- *   isFolded()  setFolded(bool)
+ *   isFolded()            what is drawn now (folded icons, not overlay)
+ *   toggleRail()          the person's toggle: fold/unfold wide, open/close narrow
+ *   closeRailOverlay()    close the opened menu (narrow only)
  */
 import { AREAS } from '../core/nav.js';
 import { moduleVisible, moduleHref, homeHref } from '../core/access.js';
@@ -17,18 +27,41 @@ import { photoAvatar } from '../ui/avatar.js';
 import { accountItems, getUser, roleLabel } from './session.js';
 
 const KEY = 'ois.rail.folded';
-let folded = false;
+export const FOLD_BELOW = 1000;
+const media = window.matchMedia(`(max-width: ${FOLD_BELOW - 1}px)`);
+let folded = false;          // the person's own choice, remembered, for wide screens
+let open = false;            // narrow screens: opened over the page, not remembered
 try { folded = window.localStorage.getItem(KEY) === '1'; } catch (_) { folded = false; }
 let lastInfo = null;
+let drawn = false;           // the first draw does not animate the width
+const listeners = new Set();
 
-export const isFolded = () => folded;
-
-export function setFolded(v) {
-  folded = !!v;
-  try { window.localStorage.setItem(KEY, folded ? '1' : '0'); } catch (_) { /* private mode: not remembered */ }
+const narrow = () => media.matches;
+/** What is drawn now: icons only, or the whole menu. */
+export const isFolded = () => (narrow() ? !open : folded);
+/** Called when the drawn state changes (the toggle button's label follows it). */
+export const onRailChange = (fn) => { listeners.add(fn); };
+function changed() {
   hideTip();
   if (lastInfo) renderRail(lastInfo);
+  listeners.forEach((fn) => fn());
 }
+
+export function toggleRail() {
+  if (narrow()) open = !open;
+  else {
+    folded = !folded;
+    try { window.localStorage.setItem(KEY, folded ? '1' : '0'); } catch (_) { /* private mode: not remembered */ }
+  }
+  changed();
+}
+
+export function closeRailOverlay() {
+  if (narrow() && open) { open = false; changed(); }
+}
+
+media.addEventListener('change', () => { open = false; changed(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && narrow() && open && !e.defaultPrevented) closeRailOverlay(); });
 
 // ---- tooltip just below the pointer (folded rail only) ----
 let tip = null;
@@ -57,13 +90,13 @@ function bindTips(rail) {
   if (rail.dataset.tips) return;
   rail.dataset.tips = '1';
   rail.addEventListener('pointermove', (e) => {
-    const item = folded && e.target.closest('[data-tip]');
+    const item = isFolded() && e.target.closest('[data-tip]');
     if (item) showTip(item.dataset.tip, e.clientX, e.clientY);
     else hideTip();
   });
   rail.addEventListener('pointerleave', hideTip);
   rail.addEventListener('focusin', (e) => {
-    const item = folded && e.target.closest('[data-tip]');
+    const item = isFolded() && e.target.closest('[data-tip]');
     if (!item) return;
     const r = item.getBoundingClientRect();
     showTip(item.dataset.tip, r.left + r.width / 2, r.top + r.height / 2);
@@ -76,13 +109,16 @@ export function renderRail(info) {
   lastInfo = info;
   const rail = document.getElementById('rail');
   if (!rail) return;
-  const c = folded;
+  const c = isFolded();
+  const overlay = narrow() && open;
   const current = info && info.module ? info.module.key : null;
   const before = rail.querySelector('[data-rail-scroll]');
   const kept = before ? before.scrollTop : 0;
   const user = getUser() || {};
 
-  rail.className = cx('flex flex-none flex-col bg-gradient-to-b from-sidebar to-sidebar-deep text-sidebar-foreground transition-all phone:hidden', c ? 'w-rail-collapsed' : 'w-rail');
+  // the aside holds the row's width (icons when narrow); the panel inside is the menu, laid over the page when opened
+  rail.className = cx('relative flex-none phone:hidden', drawn && 'transition-all', narrow() || c ? 'w-rail-collapsed' : 'w-rail');
+  drawn = true;
 
   const brand = h('a', { href: `#${homeHref() || 'dashboard'}`, className: cx('flex flex-none items-center gap-2.5 pb-3 pt-4', c ? 'justify-center px-0' : 'px-3.5'), 'aria-label': 'OIS Home', dataset: { tip: 'Dashboard' } }, [
     h('img', { src: '/assets/logo.svg', alt: '', className: 'h-11 w-11 flex-none drop-shadow-md' }),
@@ -134,7 +170,14 @@ export function renderRail(info) {
   ]);
   attachMenu(accountBtn, accountItems, { variant: 'account', placement: 'top', align: 'start', width: 'w-56', title: user.fullName || 'Account', subtitle: `${user.username || ''} · ${roleLabel(user)}` });
 
-  rail.replaceChildren(brand, scroll, h('div', { className: 'relative flex-none border-t border-sidebar-border p-2.5' }, accountBtn));
+  const scrim = overlay ? h('div', { className: 'fixed inset-0 z-30 bg-scrim', dataset: { railScrim: '' } }) : null;
+  scrim?.addEventListener('click', closeRailOverlay);
+  const panel = h('div', { className: cx('flex h-full flex-col bg-gradient-to-b from-sidebar to-sidebar-deep text-sidebar-foreground', overlay ? 'absolute inset-y-0 left-0 z-40 w-rail shadow-pop' : 'w-full'), dataset: { railPanel: '' } }, [
+    brand, scroll, h('div', { className: 'relative flex-none border-t border-sidebar-border p-2.5' }, accountBtn),
+  ]);
+  // a choice in the opened menu closes it (the same page chosen again fires no route change)
+  panel.addEventListener('click', (e) => { if (overlay && e.target.closest('a[href]')) setTimeout(closeRailOverlay, 0); });
+  rail.replaceChildren(...(scrim ? [scrim, panel] : [panel]));
   bindTips(rail);
 
   // keep the scroll place, then bring the current item into view if it is not

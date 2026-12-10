@@ -25,7 +25,7 @@ function taskCard(t, { draggable = true } = {}) {
 }
 
 function tasksHeader(title, subtitle) {
-  return pageHeader(title, subtitle, `${printBtn('Task Report')}${can('tasks.board', 'add') ? button('New Task', { icon: 'plus', variant: 'primary', act: 'task-form' }) : ''}`);
+  return pageHeader(title, subtitle, `${printBtn('Task Report')}${exportBtn('Tasks')}${can('tasks.board', 'add') ? button('New Task', { icon: 'plus', variant: 'primary', act: 'task-form' }) : ''}`);
 }
 
 /* ---- the board ---- */
@@ -38,7 +38,7 @@ function viewBoard() {
   const tasks = TASKS.filter((t) => t.projectId === boardProject && (!chosen || t.sprintId === Number(chosen)));
   const cats = ['todo', 'in_progress', 'done'];
   const picker = `<div class="mb-4 flex flex-wrap items-end gap-3">${field('Project', select('board-project', PROJECTS.filter((p) => TASKS.some((t) => t.projectId === p.id)).map((p) => ({ value: p.id, label: `${p.name} (${p.prefix})` })), boardProject, null), { span: 'desk:w-96 w-full' })}${sprints.length ? `<div class="w-56 phone:w-full">${select('board-sprint', sprints.map((x) => ({ value: x.id, label: `${x.name}${x.status === 'active' ? ' (active)' : ''}` })), chosen, 'Every Task')}</div>` : ''}${active && String(chosen) === String(active.id) ? `<span class="text-sm text-muted-foreground phone:hidden">${active.name}: ${daysLeft(active)} days left · ${ptsOf(tasks.filter((t) => taskStatus(t).category === 'done'))} of ${ptsOf(tasks)} points done</span>` : ''}<div class="w-48 phone:hidden">${select('assignee', USERS.filter((u) => u.active).map((u) => ({ value: u.id, label: u.fullName })), '', 'Everyone')}</div></div>`;
-  const desk = `<div class="grid gap-4 phone:hidden" style="grid-template-columns: repeat(${cats.reduce((n, c) => n + statusesIn(c).length, 0)}, minmax(0, 1fr));">
+  const desk = `<div class="grid gap-4 phone:hidden" style="grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));">
     ${cats.map((c) => statusesIn(c).map((s, i) => `<section class="flex min-w-0 flex-col rounded-card bg-muted/50 ring-1 ring-border/60" data-drop="${s.code}">
       <header class="px-3 pb-2 pt-2.5">${i === 0 ? `<p class="text-2xs font-semibold uppercase tracking-widest text-muted-foreground">${CATEGORY_LABEL[c]}</p>` : '<p class="text-2xs">&nbsp;</p>'}<div class="mt-1 flex items-center gap-2">${pill(s.name, s.color)}<span class="text-xs text-muted-foreground">${tasks.filter((t) => t.status === s.code).length}</span></div></header>
       <div class="flex min-h-24 flex-1 flex-col gap-2 p-2 pt-0">${tasks.filter((t) => t.status === s.code).map((t) => taskCard(t)).join('') || '<p class="rounded-ctl border border-dashed border-border px-3 py-6 text-center text-xs text-muted-foreground">Nothing here</p>'}</div>
@@ -76,14 +76,15 @@ function viewTaskList() {
   return tasksHeader('Tasks', 'Every task, 25 a page, filtered your way') + `<div class="[&_.w-48]:w-40">${toolbar({ search: 'Search tasks by key or title', filters, count: `${TASKS.length} tasks` })}</div>` + taskListView(TASKS);
 }
 function viewMyTasks() {
-  const mine = TASKS.filter((t) => t.assigneeId === me().id && taskStatus(t).category !== 'done').sort((a, b) => (a.due || Infinity) - (b.due || Infinity));
+  const f = activeFilter('tasks/mine');
+  const mine = TASKS.filter((t) => t.assigneeId === me().id && taskStatus(t).category !== 'done' && (f !== 'overdue' || (t.due && daysUntil(t.due) < 0))).sort((a, b) => (a.due || Infinity) - (b.due || Infinity));
   const groups = [['Overdue', (t) => t.due && daysUntil(t.due) < 0], ['Due This Week', (t) => t.due && daysUntil(t.due) >= 0 && daysUntil(t.due) <= 7], ['Later', (t) => !t.due || daysUntil(t.due) > 7]];
   return tasksHeader('My Tasks', `Assigned to ${me().fullName} and not done, soonest first`)
     + dataState(mine.length ? `<div class="grid gap-4">${groups.map(([label, test]) => { const list = mine.filter(test); return list.length ? `<section><h2 class="mb-2 text-2xs font-semibold uppercase tracking-widest text-muted-foreground">${label} · ${list.length}</h2><div class="grid grid-cols-3 gap-3 phone:grid-cols-1">${list.map((t) => taskCard(t, { draggable: false })).join('')}</div></section>` : ''; }).join('')}</div>` : card(emptyState('circle-check', 'Nothing Assigned to You', 'Tasks assigned to you show here.'), { padded: false }), card(emptyState('circle-check', 'Nothing Assigned to You', 'Tasks assigned to you show here.'), { padded: false }));
 }
 function projectTasks(p) {
   const rows = TASKS.filter((t) => t.projectId === p.id);
-  return `<div class="mb-3 flex flex-wrap items-center gap-2"><p class="min-w-0 flex-1 text-sm text-muted-foreground">Keys start with ${esc(p.prefix)}: the next task is ${esc(p.prefix)}-${Math.max(0, ...rows.map((t) => t.n), ...rows.flatMap((t) => (t.subtasks || []).map((s) => Number(s.id.split('-')[1])))) + 1}.</p>${button('Open the Board', { icon: 'kanban', act: 'board-of', data: { id: p.id } })}${can('tasks.board', 'add') ? button('New Task', { icon: 'plus', variant: 'primary', act: 'task-form', data: { project: p.id } }) : ''}</div>` + taskListView(rows);
+  return `<div class="mb-3 flex flex-wrap items-center gap-2"><p class="min-w-0 flex-1 basis-56 text-sm text-muted-foreground">Keys start with ${esc(p.prefix)}: the next task is ${esc(p.prefix)}-${Math.max(0, ...rows.map((t) => t.n), ...rows.flatMap((t) => (t.subtasks || []).map((s) => Number(s.id.split('-')[1])))) + 1}.</p>${button('Open the Board', { icon: 'kanban', act: 'board-of', data: { id: p.id } })}${can('tasks.board', 'add') ? button('New Task', { icon: 'plus', variant: 'primary', act: 'task-form', data: { project: p.id } }) : ''}</div>` + taskListView(rows);
 }
 
 /* ---- the task's dialog ---- */
@@ -124,12 +125,13 @@ function openTask(id) {
         ['Sprint', t.sprintId ? sprintById(t.sprintId).name : 'Backlog'],
         ['Points', t.points === null || t.points === undefined ? null : String(t.points)],
         ['Parent', null],
-      ])}</aside></div>`,
+      ])}${canEdit ? taskWork(t) : ''}</aside></div>`,
     foot: `${canEdit && can('tasks.board', 'delete') ? button('Delete', { icon: 'trash-2', variant: 'ghost', cls: 'mr-auto text-destructive phone:mr-0', act: 'task-delete', data: { id: t.id } }) : ''}${button('Close', { act: 'close' })}${canEdit ? button('Edit', { icon: 'pencil', variant: 'primary', act: 'task-form', data: { id: t.id } }) : ''}`,
   });
 }
 function openTaskForm(id, projectId) {
   const t = id ? taskById(id) : null;
+  window.editingTask = t ? t.id : null; // which task the form saves (demo/86-flows.js)
   const pid = t ? t.projectId : Number(projectId) || boardProject;
   const o = (slug) => STATIC.find((x) => x.slug === slug).rows.filter((r) => r.active).map((r) => ({ value: r.code, label: r.name }));
   openDialog({
@@ -148,7 +150,7 @@ function openTaskForm(id, projectId) {
       ${field('Points', input('points', t && t.points !== null && t.points !== undefined ? t.points : '', { type: 'number', attrs: 'min="0" max="100"' }), { optional: true, hint: 'A whole number from 0 to 100.' })}
       ${field('Parent Task', select('parent', TASKS.filter((x) => x.projectId === pid && x.id !== (t && t.id)).map((x) => ({ value: x.id, label: `${x.id} ${x.title}` })), '', 'None (a task, not a subtask)'), { optional: true, span: 'col-span-2 phone:col-span-1', hint: 'A subtask belongs to a task; a subtask cannot have subtasks.' })}
     </form>`,
-    foot: saveFoot(t ? 'Save' : 'Add Task', { icon: t ? 'check' : 'plus' }),
+    foot: saveFoot(t ? 'Save' : 'Add Task', { icon: t ? 'check' : 'plus', act: 'task-save' }),
   });
 }
 /** Moving a task without dragging: a Move menu (a sheet on a phone). */

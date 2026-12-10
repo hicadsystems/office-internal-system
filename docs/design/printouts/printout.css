@@ -1,7 +1,9 @@
 /* The Office Internal System's printouts: the one shared stylesheet (D3).
-   CIRERMS's layout (header, facts, tables, signatures) in the company's look: the HICAD teal for rules and headings,
-   teal-cast ink, a light paper page. Everything is a local file: nothing is fetched when a PDF is made.
-   Printouts are paper, so these are print colours, not the app's tokens; the teal is the same #176b88. */
+   CIRERMS's layout (header, facts, tables, signatures) in the approved look (owner, 09/12/2026): slate grey for rules
+   and headings, neutral ink, a light paper page. Everything is a local file: nothing is fetched when a PDF is made.
+   Printouts are paper, so these are print colours, not the app's tokens; they are the slate values of
+   docs/design/tokens.css (brand and primary #374151, primary-hover #1f2937, foreground #1f2328, muted-foreground
+   #5b6169, border #d6d8dc, subtle and muted for the stripe and the tint). */
 
 @font-face { font-family: 'Inter'; font-weight: 400; src: url('fonts/inter-latin-400-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Inter'; font-weight: 500; src: url('fonts/inter-latin-500-normal.woff2') format('woff2'); }
@@ -9,13 +11,13 @@
 @font-face { font-family: 'Inter'; font-weight: 700; src: url('fonts/inter-latin-700-normal.woff2') format('woff2'); }
 
 :root {
-  --brand: #176b88;        /* the logo teal: rules, headings, the table band */
-  --deep: #0f4a5f;         /* the title */
-  --ink: #142a33;          /* text: 14.2:1 on the page */
-  --muted: #4d626a;        /* labels: 6.1:1 */
-  --border: #d2dfe4;
-  --stripe: #f1f6f8;
-  --tint: #e4eff3;         /* group and total rows */
+  --brand: #374151;        /* the brand slate: rules, headings, the table band */
+  --deep: #1f2937;         /* the title */
+  --ink: #1f2328;          /* text: 14.9:1 on the page */
+  --muted: #5b6169;        /* labels: 5.9:1 */
+  --border: #d6d8dc;
+  --stripe: #f0f1f2;       /* the app's subtle */
+  --tint: #e8e9eb;         /* group and total rows: the app's muted */
   --warn: #8a5a00;         /* "not rotated", "due soon" */
   --bad: #9a2f2f;          /* "expired", "overdue" */
   --good: #2b6436;
@@ -34,7 +36,7 @@ body::before {
   opacity: 0.025; z-index: -1; pointer-events: none;
 }
 
-/* ---- header (first page): the mark, the company, the system, the title, filters; a teal rule ---- */
+/* ---- header (first page): the mark, the company, the system, the title, filters; a slate rule ---- */
 .doc-header { position: relative; display: grid; grid-template-columns: 13mm 1fr auto; column-gap: 3.5mm; align-items: center; padding-bottom: 2.5mm; border-bottom: 1.4pt solid var(--brand); margin-bottom: 4mm; }
 .doc-header img { width: 13mm; height: 13mm; display: block; grid-row: 1; }
 .doc-header .who { grid-column: 2; }
