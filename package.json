@@ -21,6 +21,7 @@
     "css:watch": "tailwindcss -i ./public/css/input.css -o ./public/css/output.css --watch",
     "icons:build": "node scripts/build-icons.js",
     "demo:build": "node docs/design/build-demo.js",
+    "design:check": "node scripts/checks/design.js",
     "admin:create": "node scripts/admin-create.js",
     "vault:keygen": "node scripts/vault/keygen.js",
     "check:host": "node scripts/check-host.js",
