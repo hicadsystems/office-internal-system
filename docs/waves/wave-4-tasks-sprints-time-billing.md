@@ -5,7 +5,16 @@ Four packages. **Tasks are built in-house** (owner, 03/12/2026), not adopted fro
 enough" no longer holds). WP8 comes first; WP9 and WP10 then run at the same time, by two developers; WP11 follows
 WP10. The vault comes first (plan, section 9): the owner may hold WP8 until WP6 is merged.
 
-Read `docs/waves/README.md` first: its rules, checks and report note are binding.
+Read `docs/waves/README.md` first: its rules, checks and report note are binding. The demo is frozen and the rules are
+strict (owner, 10/12/2026): a rule change or a feature the demo does not show goes in the commit (`Rule change:`) and in
+the report's "Rule changes" and "Not in the demo" sections.
+
+Common to all four:
+- **Lists are 10 rows a page** (owner, 10/12/2026), from the shared constant; the demo draws 25 and stays as drawn.
+  Exports are not paged. Boards (the task board's columns) are not paged lists and stay as the demo shows them; say in
+  the report if a column needs paging.
+- **Every person shown is drawn with the shared avatar component** (WP1): the photo when there is one, the initials
+  otherwise; responses carry a person as `personDto` (`{ id, fullName, photoUrl }`).
 
 ---
 
@@ -30,10 +39,11 @@ Read `docs/waves/README.md` first: its rules, checks and report note are binding
 3. **Board** (`tasks.board`): columns by status in `sort_order`, grouped by category; a card shows key, title,
    assignee, priority and due date; on desktop a card can be dragged to another column, and on a phone (and from the
    keyboard) it moves through a Move menu. Filters: project, assignee, type, priority.
-4. **List** (`tasks.list`): 25 a page from the server, the same filters plus status, the key columns only, a row
+4. **List** (`tasks.list`): **10 a page** from the server, the same filters plus status, the key columns only, a row
    opening the task's dialog. **My Tasks** is the list filtered to the signed-in person.
 5. **The task's dialog**: every field; subtasks one level deep (a subtask cannot have its own); comments with
-   `@username` mentions; the Activity tab (the audit trail for the task and its comments).
+   `@username` mentions; the Activity tab (the audit trail for the task and its comments). **Assignees on cards and in
+   the list, reporters, comment authors, mentions and the Activity tab's people** use the shared avatar component.
 6. **Rules in the service**: members of the project add tasks and edit them; anyone may comment on a task they can
    see; only the author edits their comment; administrators and leads delete (soft). A done task is the done category,
    never a status name.
@@ -89,7 +99,8 @@ at 1440 and 390 px, light and dark.
 4. **The daily job** `sprints.snapshot` writes each active sprint's snapshot once a day (a second run the same day
    writes nothing).
 5. **The backlog page** (`sprints.backlog`): pick a project; its active sprint, planned sprints and backlog (tasks in
-   no sprint and not done), each with its task count and points; tasks move through a Move to Sprint menu (and by
+   no sprint and not done), each with its task count and points (each section's task list **10 a page**; assignees with
+   the shared avatar); tasks move through a Move to Sprint menu (and by
    dragging on a desktop, if the demo shows it); New Sprint, Edit, Start, Complete.
 6. **The board** (WP8's) gains a Sprint filter, set to the project's active sprint when one project is chosen; a card
    shows its points. The task's dialog gains Sprint and Points.
@@ -144,7 +155,8 @@ and 390 px, light and dark.
    start date and the minutes elapsed, rounded up, for the person to check and save. One timer a person.
 5. **The task's dialog** (WP8's) gains a Time tab: the time logged on the task, by person, and Log Time.
 6. **Team Time** (`time.team`): administrators see everyone's entries, a lead those on the projects they lead, anyone
-   else none; filters: person, project, dates, billable; totals by person and by project; 25 a page.
+   else none; filters: person, project, dates, billable; totals by person and by project; **10 a page**; each person
+   with the shared avatar (the totals by person included; so is the task's Time tab).
 7. **Printout**: Print on My Time and Team Time (`timesheet`: a person or a project over a period, the entries by
    date, daily and total hours, billable and not), in the preview.
 8. Seeds: `009_time.sql` (grants to Developer: `time.mine` view, add, edit, delete; `time.team` view; the
@@ -211,7 +223,8 @@ pages; audit rows. Every existing walkthrough still passes. Look at every page a
    add it to `public/js/ui/list-view.js` (a `listView` with no `card` renderer draws the table at every width; a column
    with `phone: false` hides below 760 px; a column's `w` may carry `phone:w-[..]`), and a `summary-strip.js` part
    (`docs/design/components.md`).
-   - **Invoices** (`billing.invoices`; filters client, status, year; 25 a page): one summary strip (Outstanding,
+   - **Invoices** (`billing.invoices`; filters client, status, year; **10 a page**; the payments, rates and Add Time
+     lists too; the Add Time picker's person header rows and the History table's people use the shared avatar): one summary strip (Outstanding,
      Overdue, Paid This Month) and a table. Desktop columns: Invoice (number, monospace), Client, Issued, Due, Status,
      Total, Balance. Phone: Invoice (the client in small text under it), Status, Total. A row opens the invoice's dialog.
    - **The invoice's dialog**: `facts` rows (client, project, period, issued, due, total, paid, balance, bill-to,

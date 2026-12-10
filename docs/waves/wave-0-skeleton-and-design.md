@@ -6,6 +6,13 @@ the later waves and needs nothing more merged.
 
 Read `docs/waves/README.md` first: its rules, checks and report note are binding.
 
+> **D1 to D5 are done and the demo is frozen (owner, 10/12/2026)**, as are the design standard and the design touches
+> (`docs/reports/design-standard.md`, `docs/reports/design-touches.md`). The briefs below are kept as the record of what
+> each package was asked to do; they are not to be run again unless the owner asks. They describe lists of 25 a page and
+> avatars with initials only: the owner's later decisions (10 rows a page, and profile photos replacing avatars) are in
+> `CONVENTIONS.md` and the build briefs, and the demo stays as drawn. S0's skeleton also pages at 25 until the packages
+> named in `docs/waves/wave-1-foundation.md` change it.
+
 Common to all six:
 - **CIRERMS is the standard.** Clone it (`hicadsystems/cirerms`, latest `master`) beside this repository and read its
   `CONVENTIONS.md` and `README.md`. Copy from it; do not reinvent what it already has.
