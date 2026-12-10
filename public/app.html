@@ -15,7 +15,7 @@
   <!-- The shell: js/sections/app-shell.js fills these slots (js/shell/*) -->
   <div id="shell" data-shell class="flex h-dvh min-h-0">
     <!-- desktop sidebar (js/shell/rail.js) -->
-    <aside id="rail" aria-label="Main" class="flex w-rail flex-none flex-col bg-gradient-to-b from-sidebar to-sidebar-deep text-sidebar-foreground phone:hidden"></aside>
+    <aside id="rail" aria-label="Main" class="relative w-rail-collapsed flex-none phone:hidden [@media(min-width:1000px)]:w-rail"></aside>
 
     <div class="flex min-h-0 min-w-0 flex-1 flex-col">
       <!-- desktop top bar -->
