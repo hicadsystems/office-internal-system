@@ -1,9 +1,12 @@
 /* The Office Internal System's printouts: the one shared stylesheet (D3).
-   CIRERMS's layout (header, facts, tables, signatures) in the approved look (owner, 09/12/2026): slate grey for rules
-   and headings, neutral ink, a light paper page. Everything is a local file: nothing is fetched when a PDF is made.
-   Printouts are paper, so these are print colours, not the app's tokens; they are the slate values of
-   docs/design/tokens.css (brand and primary #374151, primary-hover #1f2937, foreground #1f2328, muted-foreground
-   #5b6169, border #d6d8dc, subtle and muted for the stripe and the tint). */
+   CIRERMS's layout (header, facts, tables, signatures) in the printouts' own look: teal, deep navy and dark teal
+   (owner, 10/12/2026; the app and the demo keep the slate look and docs/design/tokens.css is unchanged). Printouts
+   are paper, so these are print colours, not the app's tokens. Everything is a local file: nothing is fetched when a
+   PDF is made.
+
+   The rule for the teal: #5fd0c6 on white is 1.85:1, far too light for text, so it is used only for fills, bands,
+   rules and accents, and any text on it is deep navy (#0b1824, 9.68:1). Headings, the brand line and every other
+   coloured text on white are dark teal #0f333d (13.45:1); body text is navy (17.94:1); labels are #4a5a63 (7.16:1). */
 
 @font-face { font-family: 'Inter'; font-weight: 400; src: url('fonts/inter-latin-400-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Inter'; font-weight: 500; src: url('fonts/inter-latin-500-normal.woff2') format('woff2'); }
@@ -11,16 +14,17 @@
 @font-face { font-family: 'Inter'; font-weight: 700; src: url('fonts/inter-latin-700-normal.woff2') format('woff2'); }
 
 :root {
-  --brand: #374151;        /* the brand slate: rules, headings, the table band */
-  --deep: #1f2937;         /* the title */
-  --ink: #1f2328;          /* text: 14.9:1 on the page */
-  --muted: #5b6169;        /* labels: 5.9:1 */
-  --border: #d6d8dc;
-  --stripe: #f0f1f2;       /* the app's subtle */
-  --tint: #e8e9eb;         /* group and total rows: the app's muted */
-  --warn: #8a5a00;         /* "not rotated", "due soon" */
-  --bad: #9a2f2f;          /* "expired", "overdue" */
-  --good: #2b6436;
+  --teal: #5fd0c6;         /* fills, bands, rules, accents: never text on white (1.85:1); navy text on it is 9.68:1 */
+  --brand: #0f333d;        /* dark teal: headings, the brand line, coloured text on white (13.45:1) */
+  --deep: #0b1824;         /* deep navy: the title (17.94:1) */
+  --ink: #0b1824;          /* text: 17.94:1 on the page, 9.68:1 on the teal band */
+  --muted: #4a5a63;        /* labels: 7.16:1 on white, 6.66:1 on the stripe, 6.15:1 on the tint */
+  --border: #cfdedc;        /* hairlines (not text) */
+  --stripe: #eef9f8;       /* a light teal for the stripe and the notes */
+  --tint: #d9f3f0;         /* group and total rows (navy on it 15.40:1) */
+  --warn: #8a5a00;         /* "not rotated", "due soon": 5.93:1 on white, 5.52:1 on the stripe */
+  --bad: #9a2f2f;          /* "expired", "overdue": 6.93:1 on the stripe, 6.39:1 on the tint */
+  --good: #2b6436;         /* 6.56:1 on the stripe */
   --font-text: 'Inter', Helvetica, Arial, sans-serif;
   --font-mono: 'Courier New', Courier, monospace;
 }
@@ -37,10 +41,10 @@ body::before {
 }
 
 /* ---- header (first page): the mark, the company, the system, the title, filters; a slate rule ---- */
-.doc-header { position: relative; display: grid; grid-template-columns: 13mm 1fr auto; column-gap: 3.5mm; align-items: center; padding-bottom: 2.5mm; border-bottom: 1.4pt solid var(--brand); margin-bottom: 4mm; }
+.doc-header { position: relative; display: grid; grid-template-columns: 13mm 1fr auto; column-gap: 3.5mm; align-items: center; padding-bottom: 2.5mm; border-bottom: 1.6pt solid var(--teal); margin-bottom: 4mm; }
 .doc-header img { width: 13mm; height: 13mm; display: block; grid-row: 1; }
 .doc-header .who { grid-column: 2; }
-.doc-header .org { font-size: 12pt; font-weight: 700; color: var(--ink); letter-spacing: 0.06em; line-height: 1.2; }
+.doc-header .org { font-size: 12pt; font-weight: 700; color: var(--brand); letter-spacing: 0.06em; line-height: 1.2; }
 .doc-header .sys { font-size: 8.5pt; color: var(--muted); margin-top: 0.3mm; }
 .doc-header .ref { grid-column: 3; grid-row: 1; text-align: right; font-family: var(--font-mono); font-size: 10pt; font-weight: 700; color: var(--ink); }
 .doc-header .title { grid-column: 1 / -1; font-size: 14pt; font-weight: 700; color: var(--deep); margin-top: 3mm; line-height: 1.25; letter-spacing: -0.01em; }
@@ -58,7 +62,7 @@ dl.facts dd { margin: 0; font-weight: 600; color: var(--ink); overflow-wrap: any
 dl.facts dd.empty { font-weight: 400; color: var(--muted); }
 
 /* ---- a strip of totals under the header ---- */
-.summary { display: flex; border-top: 1pt solid var(--brand); border-bottom: 1pt solid var(--brand); margin: 0 0 4mm; padding: 2mm 0; break-inside: avoid; }
+.summary { display: flex; border-top: 1.2pt solid var(--teal); border-bottom: 1.2pt solid var(--teal); margin: 0 0 4mm; padding: 2mm 0; break-inside: avoid; }
 .summary .item { flex: 1; text-align: center; border-right: 0.5pt solid var(--border); padding: 0 3mm; }
 .summary .item:last-child { border-right: 0; }
 .summary .label { white-space: nowrap; font-size: 7pt; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
@@ -67,7 +71,7 @@ dl.facts dd.empty { font-weight: 400; color: var(--muted); }
 
 /* ---- section headings ---- */
 h2.sec { font-size: 10pt; font-weight: 700; color: var(--deep); margin: 5mm 0 2mm; padding-bottom: 1mm; border-bottom: 0.5pt solid var(--border); position: relative; break-after: avoid; }
-h2.sec::after { content: ""; position: absolute; left: 0; bottom: -0.5pt; width: 12mm; height: 1.6pt; background: var(--brand); }
+h2.sec::after { content: ""; position: absolute; left: 0; bottom: -0.5pt; width: 12mm; height: 1.6pt; background: var(--teal); }
 h2.sec .n { color: var(--brand); margin-right: 1.5mm; }
 .sec-note { color: var(--muted); font-size: 8pt; margin: -1mm 0 2mm; }
 
@@ -75,7 +79,7 @@ h2.sec .n { color: var(--brand); margin-right: 1.5mm; }
 table.data { width: 100%; border-collapse: collapse; font-size: 8pt; margin-bottom: 3mm; }
 table.data.dense { font-size: 7.4pt; }
 table.data thead { display: table-header-group; }
-table.data thead th { color: var(--brand); border-bottom: 1.3pt solid var(--brand); text-align: left; font-weight: 600; padding: 1.7mm 1.6mm; font-size: 7.6pt; letter-spacing: 0.02em; vertical-align: bottom; }
+table.data thead th { background: var(--teal); color: var(--ink); border-bottom: 0.8pt solid var(--brand); text-align: left; font-weight: 600; padding: 1.7mm 1.6mm; font-size: 7.6pt; letter-spacing: 0.02em; vertical-align: bottom; }
 table.data tbody td { padding: 1.5mm 1.6mm; border-bottom: 0.5pt solid var(--border); vertical-align: top; overflow-wrap: anywhere; }
 table.data.dense tbody td { padding: 1.2mm 1.2mm; }
 table.data tr { break-inside: avoid; page-break-inside: avoid; }
@@ -88,13 +92,13 @@ table.data td.name { font-weight: 600; }
 table.data td.date, table.data td.nowrap { white-space: nowrap; }
 table.data td.empty { color: var(--muted); }
 table.data td.flag { font-weight: 700; }
-table.data tr.total td { background: var(--tint); border-top: 1.2pt solid var(--brand); border-bottom: 1.2pt solid var(--brand); font-weight: 700; }
-table.data tr.group td { background: var(--tint); color: var(--deep); font-weight: 700; font-size: 8.2pt; border-bottom: 0.5pt solid var(--brand); }
+table.data tr.total td { background: var(--tint); border-top: 1.2pt solid var(--teal); border-bottom: 1.2pt solid var(--teal); font-weight: 700; }
+table.data tr.group td { background: var(--tint); color: var(--deep); font-weight: 700; font-size: 8.2pt; border-bottom: 0.5pt solid var(--teal); }
 table.data tr.struck td { color: var(--muted); text-decoration: line-through; }
 table.data tr.none td { text-align: center; color: var(--muted); font-style: italic; padding: 4mm; }
 .bad { color: var(--bad); font-weight: 700; } .warn { color: var(--warn); font-weight: 700; } .good { color: var(--good); font-weight: 600; }
 
-p.note { margin: 2mm 0 3mm; padding: 2mm 3mm; border-left: 2pt solid var(--brand); background: var(--stripe); font-size: 8.5pt; break-inside: avoid; }
+p.note { margin: 2mm 0 3mm; padding: 2mm 3mm; border-left: 2.4pt solid var(--teal); background: var(--stripe); font-size: 8.5pt; break-inside: avoid; }
 p.note.warn { border-left-color: var(--warn); }
 
 /* ---- signatures ---- */
@@ -124,7 +128,7 @@ svg.chart { display: block; width: 100%; height: auto; margin: 0 0 1mm; }
 .stamp.draft { color: var(--muted); }
 
 .inv-top { display: grid; grid-template-columns: 1.15fr 1fr; column-gap: 10mm; margin-bottom: 5mm; break-inside: avoid; }
-.inv-top .box { border: 0.6pt solid var(--border); border-top: 1.6pt solid var(--brand); padding: 2.5mm 3mm; }
+.inv-top .box { border: 0.6pt solid var(--border); border-top: 1.6pt solid var(--teal); padding: 2.5mm 3mm; }
 .inv-top .box h3 { margin: 0 0 1.2mm; font-size: 7pt; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
 .inv-top .billto { white-space: pre-line; font-size: 9pt; line-height: 1.45; font-weight: 500; }
 .inv-top dl.facts { margin: 0; }
@@ -132,7 +136,7 @@ svg.chart { display: block; width: 100%; height: auto; margin: 0 0 1mm; }
 .totals { margin: 1mm 0 5mm auto; width: 82mm; border-collapse: collapse; break-inside: avoid; }
 .totals td { padding: 1.3mm 1.6mm; border-bottom: 0.5pt solid var(--border); }
 .totals td:last-child { text-align: right; font-weight: 600; white-space: nowrap; }
-.totals tr.grand td { border-top: 1.3pt solid var(--brand); border-bottom: 1.3pt solid var(--brand); background: var(--tint); font-size: 10.5pt; font-weight: 700; color: var(--deep); }
+.totals tr.grand td { border-top: 1.3pt solid var(--teal); border-bottom: 1.3pt solid var(--teal); background: var(--tint); font-size: 10.5pt; font-weight: 700; color: var(--deep); }
 .totals tr.due td { font-weight: 700; color: var(--bad); }
 .pay { break-inside: avoid; }
 .page-break { break-before: page; }
