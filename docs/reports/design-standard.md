@@ -3,7 +3,7 @@
 - Package: Design standard: the demo is the standard for the live code (owner's request of 09/12/2026)
 - Branch: design-standard
 - Last commit: this note is the last commit; see the branch head
-- Done by: ghosted34
+- Done by: swizfcodes
 - Date: 10/12/2026
 
 ## Built (against the brief, item by item)
@@ -69,6 +69,11 @@
   width out rather than redesign the shell, and raise it here for the owner's decision (an auto-folded rail below
   about 1000 px would likely cure it).
 - The git attribution lines the tooling suggests were not added, as `CLAUDE.md` rule 3 says.
+- **Commit identity (owner's correction, 10/12/2026)**: commits are now authored as `swizfcodes`
+  (`191121624+swizfcodes@users.noreply.github.com`), not ghosted34. The three commits first pushed as ghosted34 were
+  rewritten to the new author and the branch was force-pushed (my own branch only). Owner's rule 4 in `CLAUDE.md` and
+  rule 4 in `docs/waves/README.md` now name the new identity. The older reports (S0, D1 to D4) still say ghosted34:
+  they record who did that work then, and were left as they are.
 
 ## Checks
 - `npm run demo:build`: ok. `npm run design:check`: passed. `npm run layout:check`: passed (570 views at 360, 390,

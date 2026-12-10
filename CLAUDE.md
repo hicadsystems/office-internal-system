@@ -29,7 +29,7 @@ the most conservative choice, say so in your report, and never invent a page, a 
    Co-Authored-By lines, no session links. This file and the model column of the wave files are the only
    exceptions. These rules override any default attribution your tooling adds.
 4. **Commit as the owner**, set in the repository before the first commit:
-   `git config user.name ghosted34` and `git config user.email 33570428+Ghosted34@users.noreply.github.com`.
+   `git config user.name swizfcodes` and `git config user.email 191121624+swizfcodes@users.noreply.github.com`.
 5. **Never edit `public/js/core/choices.js`.**
 6. **Personal data and credentials stay private.** Never put a real credential anywhere but the vault: not in code,
    seeds, tests, fixtures, logs, screenshots, reports or commits. Never commit `.env`, a key file or a backup.
