@@ -1,6 +1,9 @@
 # Office Internal System: the waves, for any developer
 
-> **Nothing is built yet (03/12/2026).** Wave 0 is the first to start: S0 and D1 can run at the same time.
+> **The demo build is finished and frozen (owner, 10/12/2026).** The design phase is closed: D1 to D5, the design
+> standard and the design touches are done. `docs/design/demo.html`, the printout designs and `docs/design/tokens.css`
+> are the approved standard, and **nobody changes them unless the owner asks**; any change is stated (a `Rule change:`
+> commit line and a "Rule changes" section in the report, section 4). The build packages come next.
 
 This folder hands out the work of the plan (`docs/PLAN.md`, Revision 2), the CIRERMS way. Any developer can take a
 package: a person, or an AI coding session working for one. Each wave has its own file with a full brief per
@@ -17,33 +20,35 @@ A package may start only when everything in its "Needs merged first" column is o
 wave that do not depend on each other can run at the same time, by two developers. Tell the owner which package you
 take before you start, so two people never take the same one.
 
-| Wave | File | Package | Branch | Needs merged first | Model · effort (AI session) | Size | Migration block | Seed file |
-|---|---|---|---|---|---|---|---|---|
-| 0 | `wave-0-skeleton-and-design.md` | S0 Deployed skeleton from the CIRERMS core | `skeleton` | nothing | Opus 5.5 · high | L | `00` | `001_access.sql` |
-| 0 | `wave-0-skeleton-and-design.md` | D1 Design: the look, the shell, accounts, Static Tables, projects and hosting pages | `design-foundation` | nothing | Sonnet 5.5 · medium | L | none | none |
-| 0 | `wave-0-skeleton-and-design.md` | D2 Design: the vault and tasks pages | `design-vault-tasks` | D1 | Sonnet 5.5 · medium | M | none | none |
-| 0 | `wave-0-skeleton-and-design.md` | D3 Design: the printouts (HTML templates, design only) | `design-printouts` | D1 | Sonnet 5.5 · medium | M | none | none |
-| 0 | `wave-0-skeleton-and-design.md` | D4 Design: the sprints, time and billing pages and their printouts | `design-sprints-time-billing` | D2, D3 | Sonnet 5.5 · medium | L | none | none |
-| 0 | `wave-0-skeleton-and-design.md` | D5 Design: the demo's missing pages and flows (imports, vault operations, dashboard, exports, e-mails, the two journeys) | `design-gaps` | nothing (D1 to D4 are merged) | Sonnet 5.5 · medium | L | none | none |
-| 1 | `wave-1-foundation.md` | WP1 Accounts and security: 2FA, lockout, Forgot Password, users, roles, audit trail | `accounts` | S0, D1 | Opus 5.5 · high | L | `01` | `002_accounts.sql` |
-| 1 | `wave-1-foundation.md` | WP2 Static Tables, settings and backups | `static-tables` | S0, D1 | Sonnet 5.5 · medium | M | `02` | `003_lookups.sql` |
-| 1 | `wave-1-foundation.md` | C1 CI on every push, and the owner's deploy | `ci` | S0 | Sonnet 5.5 · medium | M | none | none |
-| 1 | `wave-1-foundation.md` | P1 Printouts: the Chromium renderer, the preview, Static Tables' Print List | `printouts` | WP1, D3 | Sonnet 5.5 · medium | M | none | none |
-| 2 | `wave-2-projects-and-hosting.md` | WP3 Clients and projects | `projects` | WP1, WP2, P1 | Sonnet 5.5 · high | L | `03` | `004_projects.sql` |
-| 2 | `wave-2-projects-and-hosting.md` | WP4 Servers, environments, deployments, domains | `hosting` | WP3 | Sonnet 5.5 · high | M | `04` | `005_hosting.sql` |
-| 2 | `wave-2-projects-and-hosting.md` | WP5 Search and imports | `search-import` | WP4 | Sonnet 5.5 · medium | M | `05` (if any) | none |
-| 3 | `wave-3-vault.md` | WP6 The vault | `vault` | WP4, D2 | Opus 5.5 · high | L | `06` | `006_vault.sql` |
-| 3 | `wave-3-vault.md` | WP7 Vault operations: password import, restore drill, key custody, VPS runbook | `vault-ops` | WP6 | Sonnet 5.5 · high | M | `07` (if any) | none |
-| 4 | `wave-4-tasks-sprints-time-billing.md` | WP8 Tasks | `tasks` | WP5, D2 | Sonnet 5.5 · high | L | `08` | `007_tasks.sql` |
-| 4 | `wave-4-tasks-sprints-time-billing.md` | WP9 Sprints, the backlog and the sprint report | `sprints` | WP8, D4 | Sonnet 5.5 · high | M | `09` | `008_sprints.sql` |
-| 4 | `wave-4-tasks-sprints-time-billing.md` | WP10 Time tracking: My Time, the timer, Team Time, timesheets | `time-tracking` | WP8, D4 | Sonnet 5.5 · high | M | `10` | `009_time.sql` |
-| 4 | `wave-4-tasks-sprints-time-billing.md` | WP11 Billing: rates, invoices, payments | `billing` | WP10 | Opus 5.5 · high | L | `11` | `010_billing.sql` |
-| 5 | `wave-5-polish.md` | WP12 Dashboard and exports | `dashboard-exports` | WP7, WP9, WP11 | Sonnet 5.5 · medium | M | `12` (if any) | `011_dashboard.sql` (if any) |
-| 5 | `wave-5-polish.md` | X1 The installable app | `installable-app` | WP7, WP9, WP11 | Sonnet 5.5 · medium | S | none | none |
-| 6 | `wave-6-guide-and-handbook.md` | G1 The user guide's machinery, its picture script, the PDF book, Getting Started | `user-guide` | WP12, X1 | Sonnet 5.5 · high | M | none | none |
-| 6 | `wave-6-guide-and-handbook.md` | G2 Every module's chapter and its pictures | `user-guide-content` | G1 | Sonnet 5.5 · medium | L | none | none |
-| 6 | `wave-6-guide-and-handbook.md` | K1 The developer documents and the technical handbook (one Word file, one PDF) | `docs-book` | WP12, X1 | Sonnet 5.5 · medium | M | none | none |
-| 6 | `wave-6-guide-and-handbook.md` | D6 Dashboard redesign (the project's last package: the dashboard's calmer design, revisited once everything else is done) | `dashboard-redesign` | every other package, G1, G2 and K1 included | Sonnet 5.5 · medium | M | none | none |
+| Wave | File | Package | Branch | Needs merged first | Model · effort (AI session) | Size | Migration block | Seed file | Status |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | `wave-0-skeleton-and-design.md` | S0 Deployed skeleton from the CIRERMS core | `skeleton` | nothing | Opus 5.5 · high | L | `00` | `001_access.sql` | Not started |
+| 0 | `wave-0-skeleton-and-design.md` | D1 Design: the look, the shell, accounts, Static Tables, projects and hosting pages | `design-foundation` | nothing | Sonnet 5.5 · medium | L | none | none | Done (10/12/2026) |
+| 0 | `wave-0-skeleton-and-design.md` | D2 Design: the vault and tasks pages | `design-vault-tasks` | D1 | Sonnet 5.5 · medium | M | none | none | Done (10/12/2026) |
+| 0 | `wave-0-skeleton-and-design.md` | D3 Design: the printouts (HTML templates, design only) | `design-printouts` | D1 | Sonnet 5.5 · medium | M | none | none | Done (10/12/2026) |
+| 0 | `wave-0-skeleton-and-design.md` | D4 Design: the sprints, time and billing pages and their printouts | `design-sprints-time-billing` | D2, D3 | Sonnet 5.5 · medium | L | none | none | Done (10/12/2026) |
+| 0 | `wave-0-skeleton-and-design.md` | D5 Design: the demo's missing pages and flows (imports, vault operations, dashboard, exports, e-mails, the two journeys) | `design-gaps` | nothing (D1 to D4 are merged) | Sonnet 5.5 · medium | L | none | none | Done (10/12/2026) |
+| 0 | `docs/reports/design-standard.md` | Design standard: the demo is the standard for the live code (tokens, the kit's list, the look) | `design-standard` | nothing | Sonnet 5.5 · medium | M | none | none | Done (10/12/2026) |
+| 0 | `docs/reports/design-touches.md` | Design touches: the account menu, the side menu's scroll place, the teal printouts | `design-touches` | design-standard | Sonnet 5.5 · medium | S | none | none | Done (10/12/2026) |
+| 1 | `wave-1-foundation.md` | WP1 Accounts and security: 2FA, lockout, Forgot Password, users, roles, audit trail | `accounts` | S0, D1 | Opus 5.5 · high | L | `01` | `002_accounts.sql` | Not started |
+| 1 | `wave-1-foundation.md` | WP2 Static Tables, settings and backups | `static-tables` | S0, D1 | Sonnet 5.5 · medium | M | `02` | `003_lookups.sql` | Not started |
+| 1 | `wave-1-foundation.md` | C1 CI on every push, and the owner's deploy | `ci` | S0 | Sonnet 5.5 · medium | M | none | none | Not started |
+| 1 | `wave-1-foundation.md` | P1 Printouts: the Chromium renderer, the preview, Static Tables' Print List | `printouts` | WP1, D3 | Sonnet 5.5 · medium | M | none | none | Not started |
+| 2 | `wave-2-projects-and-hosting.md` | WP3 Clients and projects | `projects` | WP1, WP2, P1 | Sonnet 5.5 · high | L | `03` | `004_projects.sql` | Not started |
+| 2 | `wave-2-projects-and-hosting.md` | WP4 Servers, environments, deployments, domains | `hosting` | WP3 | Sonnet 5.5 · high | M | `04` | `005_hosting.sql` | Not started |
+| 2 | `wave-2-projects-and-hosting.md` | WP5 Search and imports | `search-import` | WP4 | Sonnet 5.5 · medium | M | `05` (if any) | none | Not started |
+| 3 | `wave-3-vault.md` | WP6 The vault | `vault` | WP4, D2 | Opus 5.5 · high | L | `06` | `006_vault.sql` | Not started |
+| 3 | `wave-3-vault.md` | WP7 Vault operations: password import, restore drill, key custody, VPS runbook | `vault-ops` | WP6 | Sonnet 5.5 · high | M | `07` (if any) | none | Not started |
+| 4 | `wave-4-tasks-sprints-time-billing.md` | WP8 Tasks | `tasks` | WP5, D2 | Sonnet 5.5 · high | L | `08` | `007_tasks.sql` | Not started |
+| 4 | `wave-4-tasks-sprints-time-billing.md` | WP9 Sprints, the backlog and the sprint report | `sprints` | WP8, D4 | Sonnet 5.5 · high | M | `09` | `008_sprints.sql` | Not started |
+| 4 | `wave-4-tasks-sprints-time-billing.md` | WP10 Time tracking: My Time, the timer, Team Time, timesheets | `time-tracking` | WP8, D4 | Sonnet 5.5 · high | M | `10` | `009_time.sql` | Not started |
+| 4 | `wave-4-tasks-sprints-time-billing.md` | WP11 Billing: rates, invoices, payments | `billing` | WP10 | Opus 5.5 · high | L | `11` | `010_billing.sql` | Not started |
+| 5 | `wave-5-polish.md` | WP12 Dashboard and exports | `dashboard-exports` | WP7, WP9, WP11 | Sonnet 5.5 · medium | M | `12` (if any) | `011_dashboard.sql` (if any) | Not started |
+| 5 | `wave-5-polish.md` | X1 The installable app | `installable-app` | WP7, WP9, WP11 | Sonnet 5.5 · medium | S | none | none | Not started |
+| 6 | `wave-6-guide-and-handbook.md` | G1 The user guide's machinery, its picture script, the PDF book, Getting Started | `user-guide` | WP12, X1 | Sonnet 5.5 · high | M | none | none | Not started |
+| 6 | `wave-6-guide-and-handbook.md` | G2 Every module's chapter and its pictures | `user-guide-content` | G1 | Sonnet 5.5 · medium | L | none | none | Not started |
+| 6 | `wave-6-guide-and-handbook.md` | K1 The developer documents and the technical handbook (one Word file, one PDF) | `docs-book` | WP12, X1 | Sonnet 5.5 · medium | M | none | none | Not started |
+| 6 | `wave-6-guide-and-handbook.md` | D6 Dashboard redesign (the project's last package: the dashboard's calmer design, revisited once everything else is done) | `dashboard-redesign` | every other package, G1, G2 and K1 included | Sonnet 5.5 · medium | M | none | none | Not started |
 
 The waves are an order, not a wall: WP1, WP2 and C1 can run at the same time; D2 and D3 run alongside wave 1, and D4
 alongside waves 1 to 3; WP5 and WP6 both need only WP4 (WP6 also D2), so they can run at the same time; WP9 and WP10
@@ -51,6 +56,9 @@ run together after WP8, and WP11 follows WP10; WP12 and X1 run together, and so 
 tasks on purpose (plan, section 9): passwords kept in spreadsheets and chat are the bigger risk. Tasks, sprints, time
 tracking and billing are built in-house (owner, 03/12/2026); the owner may hold WP8 until WP6 is merged. D6 is the last
 package of the project, after every other one (owner, 10/12/2026): the dashboard is built as the demo shows it until then.
+
+**Status** is kept by the administrator (`docs/PLAN.md`, *Package status*). S0 shows "Not started" because its merge
+is the owner's to confirm; D1 to D5, the design standard and the design touches are done and frozen.
 
 A seed file named in the table is for every environment (roles, grants, lookups, settings). Demo data for the same
 package goes in `src/db/seeds/demo/` under the same number, and never runs in production.
@@ -77,14 +85,34 @@ The owner's rules, never to be broken:
    vault**: not in code, seeds, tests, fixtures, printouts, guide pictures, reports, chat or commits. `.env` and key
    files are never committed.
 
+**Strict rules (owner, 10/12/2026).** Every rule on this page, in `CLAUDE.md`, in `CONVENTIONS.md` and in your brief
+is binding. A package that **changes a rule, bends one or departs from one must say so**: in the commit that does it,
+a line starting `Rule change:` (the rule, and what was done instead), and in its report a section **"Rule changes"**
+(the rule, what was done instead, why, and whether the owner approved it). A report with none says "Rule changes:
+none". **No silent deviation**: work that departs from a rule without saying so is not accepted for merge.
+
+**Built but not in the demo (owner, 10/12/2026).** The demo is the standard, but some agreed features are not in it
+(the two decisions below, for example). When your package builds something the demo does not show, or builds it
+differently, your report has a section **"Not in the demo"**: each item, and why it was done anyway (the decision,
+rule or brief it comes from). A report with none says "Not in the demo: none".
+
+**Two owner decisions every package follows (10/12/2026):**
+- **Photos replace avatars everywhere.** A user may upload a real photo (built in WP1, which owns accounts); once they
+  have one it replaces their initials wherever a person is shown. Every package that shows a person uses the shared
+  avatar component (`public/js/ui/avatar.js`), which shows the photo when there is one and the initials otherwise.
+- **10 rows a page everywhere.** Every paged list is 10 a page by default, on the server and in the browser. Exports
+  are not paged: they hold the whole filtered list. The S0 skeleton's code and the demo still use 25: the next package
+  that touches each place changes the code to 10 (the demo stays as drawn); each brief that does so says it.
+
 The project's rules (`CONVENTIONS.md` holds them in full):
 - **Design first.** The design demo (`docs/design/demo.html`, built from `docs/design/demo-src.html`;
-  `docs/design/README.md` explains every page) is **the design standard** (owner, 09/12/2026): a build package makes
-  the app match it, and where the app and the demo differ the app is wrong. Printouts follow D3's templates
+  `docs/design/README.md` explains every page) is **the design standard** (owner, 09/12/2026) and **is frozen** (owner,
+  10/12/2026): a build package makes the app match it, and where the app and the demo differ the app is wrong (the two
+  owner decisions above are the exceptions, and are reported under "Not in the demo"). Printouts follow D3's templates
   (`docs/design/printouts/`). The colours are `docs/design/tokens.css` alone (`input.css` imports it; `npm run
   design:check`). A change to the look or a page goes into `docs/design/` first and is approved by the owner, and only
-  then is it built. Anything the design lacks is raised in your report, not invented. Only design packages change
-  `docs/design/`. Text never stretches vertically (no broken words, no column so narrow its text runs down the
+  then is it built; with the design phase closed, that happens only when the owner asks. Anything the design lacks is
+  raised in your report, not invented. Only a design package the owner commissions changes `docs/design/`. Text never stretches vertically (no broken words, no column so narrow its text runs down the
   screen): `npm run layout:check` for the demo, and every walkthrough checks the real screens with `t.layoutIssues(page)`.
 - **No stored procedures, functions, triggers or views.** Logic in the module's `*.service.js`, plain parameterised
   SQL in its `*.repo.js`.
@@ -102,7 +130,7 @@ The project's rules (`CONVENTIONS.md` holds them in full):
 - **Look**: colour tokens only (no `bg-white`, `text-white`, hex or Tailwind palette colours), light and dark mode,
   desktop and phone, the fluid type scale, Lucide icons from the sprite, dates `dd/mm/yyyy`, no inline scripts or
   `on*=` handlers, `textContent` not `innerHTML`. Every add and edit in a dialog (a sheet on a phone). Wide tables
-  never scroll sideways; 25 rows a page from the server. Rebuild the CSS (`npm run css:build`) when you add classes.
+  never scroll sideways; **10 rows a page** from the server. Rebuild the CSS (`npm run css:build`) when you add classes.
 - **Printouts** are D3's Handlebars templates made into PDFs by Chromium (`renderPdf`, P1) and open in the app's
   preview (`openPdfPreview`), never a new tab. **Never a secret in a printout.**
 - **Secrets**: never in a list, a URL, a log, an error, the audit trail, a printout, an export or browser storage
@@ -133,6 +161,8 @@ The project's rules (`CONVENTIONS.md` holds them in full):
 6. Before pushing: `git log --format=%B origin/master..HEAD` has no AI tool names and no Co-Authored-By lines; the diff
    has no white, hex or palette colours in `public/`, no change to `choices.js`, no `.env`, no key file and no real
    credential.
+7. Every departure from a rule is in a `Rule change:` commit line and in the report's "Rule changes" section; every
+   feature the demo does not show (or shows differently) is in "Not in the demo". Both say "none" when none.
 
 ## 4. The report note (required)
 
@@ -159,6 +189,16 @@ Copy this outline:
 ## Decisions taken where the brief and the design were silent
 - <the question>: <what you chose, and why>
 
+## Rule changes
+- <the rule (file and wording)>: <what was done instead>. Why: <the reason>. Owner approved: <yes, with the date and
+  where, or no>. The commit carrying a `Rule change:` line: <short hash>
+- Or, if there are none: **Rule changes: none**
+
+## Not in the demo
+- <the feature or screen>: <not in the demo, or built differently from it, and how>. Why it was done anyway: <the
+  decision, rule or brief it comes from>
+- Or, if there are none: **Not in the demo: none**
+
 ## Checks
 - <walkthrough>: <passed> passed, <failed> failed, in <seconds> s (fresh database)
 - CI: <green or red> on <short hash>
@@ -173,3 +213,24 @@ Copy this outline:
 ## For the next packages
 - <what they must know>
 ```
+
+## 5. The review (the administrator's check-list)
+
+The administrator inspects every branch before telling the owner it is ready to merge (top of this page). The checks
+below are in addition to section 3 and the brief's own checks; a branch that fails one is sent back through the owner.
+
+1. The report follows the outline in section 4 and its first lines name the package, branch and last commit.
+2. **No silent rule changes.** Read the diff and the commits against `CLAUDE.md`, `CONVENTIONS.md`, this page and the
+   brief. Every departure from a rule (a route without `requirePrivilege`, a native module, a float for money, a
+   literal page size, a timer in the process, a hand-drawn avatar, a colour outside the tokens, and so on) must be in a
+   commit line starting `Rule change:` **and** in the report's "Rule changes" section with its reason and whether the
+   owner approved it. A departure that is in neither is a failure, whatever its merit. A report with no such section,
+   or one that does not say "Rule changes: none", is sent back.
+3. **"Not in the demo" is honest.** Compare the screens with `docs/design/demo.html`; every page, field, button or
+   behaviour the demo does not show, or shows differently, is listed in "Not in the demo" with the decision, rule or
+   brief it comes from. Something the demo lacks that the brief does not call for is not built (never invented).
+4. **The demo, the printout designs and `tokens.css` are untouched** (`git diff --stat origin/master` shows nothing in
+   `docs/design/demo*`, `docs/design/printouts/` or `docs/design/tokens.css`), unless the owner asked and the report
+   says so under "Rule changes".
+5. **Photos and pages.** Every place the package shows a person uses the shared avatar component (the photo when
+   there is one); every paged list is 10 rows a page from the shared constant, and exports are not paged.
