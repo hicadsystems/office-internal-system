@@ -22,6 +22,9 @@ Read `docs/waves/README.md` first: its rules, checks and report note are binding
 - CIRERMS: `src/modules/dashboard/` (tiles counted from their own tables) and an export (Excel and CSV from the list's
   filters).
 
+> **Dashboard design (owner, 10/12/2026).** Build the dashboard exactly as the demo shows it now. Its redesign is not
+> part of this package: package D6 (`wave-6-guide-and-handbook.md`) revisits it at the very end of the project.
+
 ### Build (as the demo shows)
 1. **Dashboard** (`dashboard.home`): tiles, each counted from its own tables and shown only to those who may open what
    it counts: active projects by status category; renewals due in 30 days (domains, hand-renewed SSL, servers); recent

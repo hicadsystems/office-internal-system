@@ -1,6 +1,6 @@
 # Wave 6: the user guide and the technical handbook
 
-Three packages, once every module is merged. G1 and K1 can run at the same time, by two developers; G2 follows G1.
+Four packages, once every module is merged; the fourth, D6, is the last package of the whole project. G1 and K1 can run at the same time, by two developers; G2 follows G1.
 From then on, every package keeps the guide and the handbook true (`CONVENTIONS.md`, *The user guide and the
 handbook*).
 
@@ -109,3 +109,49 @@ guide followed once on a fresh clone to add a throwaway module (then removed).
 
 ### Report
 `docs/reports/K1.md`, then tell the owner.
+
+---
+
+## D6 `dashboard-redesign`: the dashboard, redesigned (the project's last package)
+
+- **Branch:** `dashboard-redesign` · **Needs merged first:** every other package (WP1 to WP12, C1, P1, X1, G1, G2 and K1)
+- **AI session:** Sonnet 5.5, effort medium · **Size:** M · **Migration block:** none · **Seed:** none
+
+**Why it is last.** On 10/12/2026 the owner decided to keep the dashboard exactly as the demo shows it until the project
+is complete: "Let's use the dashboard how it is currently. We'll come back to this once the project is completed, this
+will be the final thing to do." WP12 builds the dashboard as the demo shows it (two surfaces, *At a Glance* and
+*Administrators*, `docs/design/README.md`, *The dashboard (WP12)*). D6 comes back to it at the end.
+
+### The design as proposed so far (the owner settles it when D6 starts)
+- **The aim** is a calm screen that does not "unsettle the eyes".
+- **Four main tiles** at the top: Active Projects, Renewals Due, Deployments, Works Done.
+- **One "At a glance" row of small cards** under them, scrolling sideways in its own container (the page never scrolls
+  sideways). On a phone the row swipes and the next card peeks in; on a desktop it has a fade at the edges and arrows.
+  Cards in a warning state come first, and the row stays neutral (no warning colour) when nothing is late.
+  - **Everyone** gets My Open Tasks, Active Sprints and My Hours This Week.
+  - **Administrators** also get Secrets Not Rotated, Last Restore Drill, Unbilled Hours, Outstanding Amount and Overdue
+    Invoices. A Developer sees no administrators' card and no billing figure, as now.
+- Each card still opens its filtered list, and every figure is still counted from its own tables.
+
+### Open question for the owner
+Whether **Recent Deployments** and **Renewals** stay side by side under the row, capped at 5 entries each with
+**View All**. Ask before building; do not decide it.
+
+### Read first
+- `docs/design/README.md` (*The dashboard (WP12)*), `docs/design/demo/25-dashboard.js` (the dashboard as it stands),
+  `docs/reports/WP12.md` and `docs/reports/D5.md`, and the dashboard's walkthrough.
+
+### Build
+1. Settle the open question and the design with the owner; change the demo's dashboard first (`docs/design/demo/25-dashboard.js`)
+   and have it approved, as D1 to D5 did.
+2. Then the live dashboard: its screen, its tiles' queries only where a figure changes, the walkthrough
+   (`tests/e2e/dashboard-walkthrough.js`) kept true.
+3. Colour tokens only; no change to `tokens.css` unless the owner asks. Retake the dashboard's guide pictures
+   (`npm run guide:shots -- --stale`) and correct its chapter (`npm run guide:check`).
+
+### Check
+Every walkthrough passes on a fresh database; `npm run layout:check` at 360, 390, 820, 1024 and 1440 px, light and dark;
+the dashboard looked at on a phone and a desktop in both themes.
+
+### Report
+`docs/reports/D6.md`, then tell the owner.
