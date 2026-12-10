@@ -18,6 +18,7 @@ const { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..', '..');
 const HERE = __dirname;
 const at = (...p) => path.join(ROOT, ...p);
+const tailwindCli = at('node_modules', 'tailwindcss', 'lib', 'cli.js');
 
 if (!fs.existsSync(path.join(HERE, 'demo-src.html'))) {
   console.error('docs/design/demo-src.html is missing: the design package D1 writes it.');
@@ -32,7 +33,7 @@ const scripts = scriptFiles.map((f) => `/* ---- demo/${f} ---- */\n${fs.readFile
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ois-demo-'));
 const input = at('public', 'css', 'input.css');
 const cssOut = path.join(tmp, 'demo.css');
-execFileSync(at('node_modules', '.bin', 'tailwindcss'), [
+execFileSync(process.execPath, [tailwindCli,
   '-c', at('tailwind.config.js'),
   '--content', [path.join(HERE, 'demo-src.html'), path.join(demoDir, '*.js'), at('public', 'js', 'core', 'choices.js')].join(','),
   '-i', input,
@@ -70,7 +71,8 @@ const sprite = base
   .replace(/<symbol id="/g, '<symbol id="i-');
 
 const logoFile = fs.existsSync(path.join(HERE, 'assets', 'logo.svg')) ? path.join(HERE, 'assets', 'logo.svg') : at('public', 'assets', 'logo.svg');
-const logo = `data:image/svg+xml;base64,${fs.readFileSync(logoFile).toString('base64')}`;
+const logoSvg = fs.readFileSync(logoFile, 'utf8').replace(/\r\n/g, '\n');
+const logo = `data:image/svg+xml;base64,${Buffer.from(logoSvg).toString('base64')}`;
 const choices = fs.readFileSync(at('public', 'js', 'core', 'choices.js'), 'utf8');
 
 const out = fs.readFileSync(path.join(HERE, 'demo-src.html'), 'utf8')
