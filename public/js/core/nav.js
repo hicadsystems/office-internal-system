@@ -19,10 +19,20 @@
 
 /*
  * The Static Tables: the route tables/<slug>, the tab's label, the page title and the privilege screen
- * tables.<slug>. Empty in S0: WP2 adds each table here and in src/modules/tables/tables.config.js (the columns
- * and rules live there).
+ * tables.<slug>, in the demo's order (WP2). Each is also in src/modules/tables/tables.config.js, where its columns
+ * and rules live.
  */
-export const TABLES = [];
+export const TABLES = [
+  { slug: 'project-statuses', tab: 'Project Statuses', title: 'Project Statuses' },
+  { slug: 'project-types', tab: 'Project Types', title: 'Project Types' },
+  { slug: 'engagement-types', tab: 'Engagement Types', title: 'Engagement Types' },
+  { slug: 'environment-types', tab: 'Environment Types', title: 'Environment Types' },
+  { slug: 'deployment-statuses', tab: 'Deployment Statuses', title: 'Deployment Statuses' },
+  { slug: 'tech-stack', tab: 'Tech Stack', title: 'Tech Stack' },
+  { slug: 'task-statuses', tab: 'Task Statuses', title: 'Task Statuses' },
+  { slug: 'task-types', tab: 'Task Types', title: 'Task Types' },
+  { slug: 'task-priorities', tab: 'Task Priorities', title: 'Task Priorities' },
+];
 
 // The rail, grouped by area. A module marked `soon` has no screens yet (its package builds them).
 export const AREAS = [
@@ -106,7 +116,7 @@ export const PAGES = [
     module: 'tables',
     tab: `tables/${t.slug}`,
     title: t.title,
-    subtitle: 'Reference values the other screens pick from',
+    subtitle: 'Values the other screens pick from. Never deleted while in use: made inactive instead.',
     short: t.tab,
     screen: `tables.${t.slug}`,
     view: { file: 'static-table.js', mount: 'mountStaticTable', props: { slug: t.slug } },

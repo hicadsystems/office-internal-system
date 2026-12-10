@@ -14,9 +14,14 @@ storage/mail/
 storage/imports/
 # profile photos (WP1): personal data, backed up with the database, never committed
 storage/photos/
+# project logos (WP3): backed up with the database, never committed
+storage/logos/
 *.key.json
 *.sql.gz
 *.sql.gz.enc
+# the nightly backup's archives (WP2), wherever BACKUP_DIR points
+*.tar.gz.enc
+*.tar.gz.enc.part
 
 # Walkthrough screenshots
 tests/e2e/shots/

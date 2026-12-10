@@ -26,7 +26,15 @@
  *       list      true shows the column in the list (the list shows the demo's columns and the code,
  *                 four at most); everything else is in the row's dialog
  *       hint      a line under the field
+ *       fixed     on a system row (is_system = 1) the value cannot change: 409 SYSTEM_ROW (its code and category)
+ *       flag      a 'bool' shown in the list as a Yes pill (the environment types' Production)
+ *   type 'color' is the row's colour: one of COLOURS (token names, never a hex value), picked from swatches
  *   order      ORDER BY (default: sort_order, name)
+ *
+ * Every table also has sort_order (the Sort Order field; a new row goes last when it is left empty), is_active
+ * (Active) and is_system: a system row is one the code depends on, seeded by its package. It cannot be deleted
+ * (409 SYSTEM_ROW) and its `fixed` columns cannot change; its name, colour, order and status can. Nothing in the API
+ * makes a row a system row or stops it being one.
  *
  * Where a row is used is not configured: it is read from the database's declared foreign keys
  * (information_schema), so a later module's table is covered as soon as it declares its own. A
@@ -41,9 +49,41 @@ const ref = (key, label, table, extra = {}) => ({ key, label, type: 'ref', ref: 
 
 const nameColumn = (label, max = 150, extra = {}) => text('name', label, { required: true, max, list: true, ...extra });
 
-// Empty in S0: WP2 adds the project, environment, deployment, tech-stack and task tables (with their colour,
-// category and is_system columns), each with its migration and its page in public/js/core/nav.js.
-const TABLES = [];
+// the colours a row may take: token names, drawn the same in light and dark mode
+const COLOURS = ['success', 'warning', 'info', 'error', 'brand', 'muted'];
+
+const CATEGORY_LABEL = {
+  planned: 'Planned', active: 'Active', on_hold: 'On Hold', completed: 'Completed', cancelled: 'Cancelled', legacy: 'Legacy',
+  todo: 'To Do', in_progress: 'In Progress', done: 'Done',
+  frontend: 'Frontend', backend: 'Backend', database: 'Database', hosting: 'Hosting',
+};
+const CATEGORY_HINT = 'The code reads the category, never the name: renaming is always safe.';
+
+const codeColumn = () => code(30, { required: true, fixed: true, pattern: /^[A-Z0-9_]+$/, list: true, hint: 'Capital letters, digits and _ .' });
+const colorColumn = () => ({ key: 'color', label: 'Colour', type: 'color', options: COLOURS, required: true, hint: 'A token, so it reads in light and dark mode.' });
+const categoryColumn = (values) => select('category', 'Category', values.map((v) => ({ value: v, label: CATEGORY_LABEL[v] })), { required: true, fixed: true, list: true, hint: CATEGORY_HINT });
+
+// a lookup table: name, code, its own columns, colour (WP2; the tables and their order as the demo draws them)
+const lookup = (slug, tab, item, table, own = []) => ({
+  slug, tab, title: tab, item, table,
+  columns: [nameColumn('Name', 100), codeColumn(), ...own, colorColumn()],
+});
+
+const TABLES = [
+  lookup('project-statuses', 'Project Statuses', 'Status', 'ref_project_status',
+    [categoryColumn(['planned', 'active', 'on_hold', 'completed', 'cancelled', 'legacy'])]),
+  lookup('project-types', 'Project Types', 'Type', 'ref_project_type'),
+  lookup('engagement-types', 'Engagement Types', 'Engagement Type', 'ref_engagement_type'),
+  lookup('environment-types', 'Environment Types', 'Environment Type', 'ref_environment_type',
+    [{ key: 'is_production', label: 'Production', type: 'bool', list: true, flag: true, hint: 'Production (the vault\'s access rules read it)' }]),
+  lookup('deployment-statuses', 'Deployment Statuses', 'Deployment Status', 'ref_deployment_status'),
+  lookup('tech-stack', 'Tech Stack', 'Technology', 'ref_tech_stack',
+    [categoryColumn(['frontend', 'backend', 'database', 'hosting'])]),
+  lookup('task-statuses', 'Task Statuses', 'Status', 'ref_task_status',
+    [categoryColumn(['todo', 'in_progress', 'done'])]),
+  lookup('task-types', 'Task Types', 'Type', 'ref_task_type'),
+  lookup('task-priorities', 'Task Priorities', 'Priority', 'ref_task_priority'),
+];
 
 // what a table that refers to a static table holds, for "in use (5 projects)"; any other table is
 // named from its own name ("5 project_x records")
@@ -57,6 +97,7 @@ const stem = (key) => key.replace(/_ids?$/, '');
 
 module.exports = {
   TABLES,
+  COLOURS,
   nounFor,
   bySlug: (slug) => BY_SLUG.get(slug) || null,
   stem,

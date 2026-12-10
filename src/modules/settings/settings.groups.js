@@ -7,17 +7,20 @@
  *
  *   key      the settings.setting_key (<module>.<rule>, e.g. auth.lockout_attempts)
  *   label    plain English, as the page shows it
- *   unit     a key of LIMITS: 'minutes' | 'hours' | 'days' | 'count' | 'tries'
- *   min,max  the whole numbers allowed (from LIMITS unless given)
+ *   unit     a key of LIMITS: 'minutes' | 'hours' | 'days' | 'count' | 'tries'; or 'zone' for a time zone (an IANA
+ *            name such as Africa/Lagos, checked against the zones Node knows; made with zoneItem)
+ *   min,max  the whole numbers allowed (from LIMITS unless given; none for a zone)
  *   help     what the number does, in plain words (shown under the value and in the Edit dialog)
  *   after    (optional) atLeast or above: the key whose value this one must not be below or must exceed
  *
  * A group may also carry `legend`: a few plain sentences shown above its settings.
- * S0 seeds no setting: WP1 adds the sign-in group, WP2 the system group, and so on.
+ * S0 seeds no setting: WP1 adds the sign-in group, WP2 the vault group's restore-drill age and the system group,
+ * and so on.
  */
 const LIMITS = { minutes: [1, 1440], hours: [1, 720], days: [1, 3650], count: [1, 10000], tries: [1, 100] };
 
 const item = (key, label, unit, help, rule = {}) => ({ key, label, unit, min: LIMITS[unit][0], max: LIMITS[unit][1], help, ...rule });
+const zoneItem = (key, label, help) => ({ key, label, unit: 'zone', help });
 
 const GROUPS = [
   // WP1: the lockout after failed sign-ins (seeded by 002_accounts.sql)
@@ -31,6 +34,24 @@ const GROUPS = [
         'How long a locked account waits before it can try again. An administrator can unlock it sooner.'),
     ],
   },
+  // WP2: the restore drill's warning age (D5; seeded by 003_lookups.sql). WP6 adds the vault's other settings here.
+  {
+    key: 'vault',
+    label: 'Vault',
+    items: [
+      item('vault.drill_days', 'Warn when the last restore drill is older than', 'days',
+        'The Dashboard and the Restore Drill page warn the administrators when no drill is recorded within this time.'),
+    ],
+  },
+  // WP2: the company's time zone (seeded by 003_lookups.sql); the printouts' footer prints its time in it
+  {
+    key: 'system',
+    label: 'System',
+    items: [
+      zoneItem('system.time_zone', 'Time zone',
+        'The company\'s time zone, as a name such as Africa/Lagos. The printouts\' footers show their time in it.'),
+    ],
+  },
 ];
 
-module.exports = { GROUPS, LIMITS, item };
+module.exports = { GROUPS, LIMITS, item, zoneItem };

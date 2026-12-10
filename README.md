@@ -40,6 +40,12 @@ and the projects they belong to; logs their own time; reaches secrets through pr
 **lead** also reaches its production secrets, manages its members, plans its sprints and sees its team's time.
 Billing is the Administrator's alone.
 
+The **Static Tables** (Administration, WP2) hold the lists the other screens pick from: project statuses and types,
+engagement types, environment types, deployment statuses, the tech stack, and task statuses, types and priorities, each
+with a colour from the design's tokens. Only administrators change them. The rows the code depends on are **system
+rows** (a lock in the list): they cannot be deleted and their code and category cannot change, but they can be renamed
+and recoloured. A row in use is never deleted: it is made inactive.
+
 ## 2. Tech stack
 
 | Layer | Choice |
@@ -106,7 +112,8 @@ Billing is the Administrator's alone.
 | `JWT_SECRET`, `JWT_EXPIRES_IN` | The session token |
 | `SESSION_IDLE_MINUTES` | Minutes without use before the screen locks (default 15) |
 | `VAULT_KEY_FILE` | The master key file (or `VAULT_KEY_<n>` and `VAULT_KEY_CURRENT`). Kept outside the folders cPanel backs up where the host allows it, and never with a database backup |
-| `BACKUP_KEY`, `BACKUP_DIR` | The key that encrypts the nightly dump (not the vault key) and where dumps are kept |
+| `BACKUP_KEY`, `BACKUP_DIR`, `BACKUP_KEEP_DAYS` | The key that encrypts the nightly backup (64 hex characters; never the vault key, which the backup refuses), where backups are kept and for how many days (14) |
+| `MYSQLDUMP_PATH`, `MYSQL_PATH` | `mysqldump` and `mysql` for the backup and the restore, when they are not on the `PATH` (`mariadb-dump` and `mariadb` are found too) |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` | The mailbox (Forgot Password codes, reminders, notifications). With no `SMTP_HOST`, development writes each message to `MAIL_DIR` (`storage/mail/`) instead |
 | `PDF_CHROMIUM_PATH`, `PDF_TEMP_DIR`, `PDF_TAB_POOL_SIZE`, `PDF_BROWSER_IDLE_MS`, `PDF_BROWSER_MAX_PAGES`, `PDF_TIMEOUT_MS`, `PDF_FONT_WAIT_MS`, `PDF_MAX_HTML_MB` | Printouts, as CIRERMS. On the shared host leave `PDF_CHROMIUM_PATH` empty and set `PDF_TEMP_DIR` to a folder inside the app |
 
@@ -126,7 +133,8 @@ invoices) are **settings** in the database, changed on the Settings page, not va
 | `npm run admin:create` | Make the first administrator in production (prints a one-time password once) |
 | `npm run vault:keygen` | Write a new vault key file |
 | `npm run check:host` | Check the database, sessions, mail, encryption, one PDF and the photo images on this machine (prints no secret) |
-| `npm run cron:daily` / `npm run cron:backup` | What the host's cron jobs run: the daily jobs, the nightly backup |
+| `npm run cron:daily` / `npm run cron:backup` | What the host's cron jobs run: the daily jobs, the nightly backup (the database, `storage/photos/` and `storage/logos/`, encrypted with `BACKUP_KEY`; kept 14 days; the administrators are e-mailed when it fails) |
+| `npm run backup:restore -- <file> [--check]` | Check a backup (`--check` changes nothing) or restore it into an empty database, photos and logos included (`docs/runbooks/database-recovery.md`) |
 | `npm run css:build` | Rebuild `public/css/output.css` after adding classes |
 | `npm run icons:build` / `npm run icons:pwa` | Rebuild the icon sprite; rebuild the installable app's icons from the logo |
 | `npm run demo:build` | Rebuild the design demo (`docs/design/demo.html`) |
@@ -145,7 +153,8 @@ this host allows, `docs/runbooks/hosting.md`):
    `npm ci --omit=dev` and `npm run migrate:up`, restarts the app and runs `npm run check:host`. By hand, the runbook
    gives the same steps from the cPanel terminal.
 2. On a new install, `npm run admin:create`; the administrator signs in, changes the password and enrols in 2FA.
-3. Cron jobs: `npm run cron:daily` once a day, `npm run cron:backup` once a night.
+3. Cron jobs: `npm run cron:daily` once a day, `npm run cron:backup` once a night. Backups are copied off the server
+   by hand until the owner decides where they go (`docs/runbooks/database-recovery.md`, which also says how to restore).
 4. Limit the app by IP or put it behind Cloudflare Access if the host allows it.
 
 **Shared hosting is an accepted risk**: the host can in principle read the key, so the vault protects against a

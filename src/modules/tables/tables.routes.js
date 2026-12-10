@@ -5,11 +5,13 @@
  * table's own privilege (screen `tables.<slug>`: view, add, edit, delete).
  *
  *   GET    /api/tables/<slug>/meta   the columns and dropdown rows the dialog needs      (view)
- *   GET    /api/tables/<slug>        ?q=&status=&page=   25 rows a page                  (view)
+ *   GET    /api/tables/<slug>        ?q=&status=&page=   10 rows a page                  (view)
  *   GET    /api/tables/<slug>/:id    one row, and where it is used                       (view)
  *   POST   /api/tables/<slug>                                                            (add)
  *   PUT    /api/tables/<slug>/:id                                                        (edit)
- *   DELETE /api/tables/<slug>/:id    refused with 409 IN_USE when anything refers to it  (delete)
+ *   DELETE /api/tables/<slug>/:id    refused with 409 IN_USE when anything refers to it,  (delete)
+ *                                    and with 409 SYSTEM_ROW for a system row; PUT too when
+ *                                    a system row's code or category would change
  */
 const express = require('express');
 const service = require('./tables.service');
