@@ -21,7 +21,8 @@ async function listEntries(filters, { page, pageSize }) {
   const { sql, params } = whereClause(filters);
   const [countRow] = await db.query(`SELECT COUNT(*) AS total FROM audit_trail a ${sql}`, params);
   const items = await db.query(
-    `SELECT a.id, a.created_at, a.user_id, a.username, u.full_name AS user_full_name, a.action, a.table_name, a.record_id,
+    `SELECT a.id, a.created_at, a.user_id, a.username, u.full_name AS user_full_name,
+            u.photo_file AS user_photo_file, u.photo_updated_at AS user_photo_updated_at, a.action, a.table_name, a.record_id,
             a.ip_address, JSON_LENGTH(a.changes) AS change_count
        FROM audit_trail a
        LEFT JOIN users u ON u.id = a.user_id
@@ -35,7 +36,7 @@ async function listEntries(filters, { page, pageSize }) {
 
 async function findEntry(id) {
   const rows = await db.query(
-    `SELECT a.*, u.full_name AS user_full_name
+    `SELECT a.*, u.full_name AS user_full_name, u.photo_file AS user_photo_file, u.photo_updated_at AS user_photo_updated_at
        FROM audit_trail a
        LEFT JOIN users u ON u.id = a.user_id
       WHERE a.id = ?

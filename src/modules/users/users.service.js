@@ -3,10 +3,11 @@
 const db = require('../../db');
 const audit = require('../../shared/audit');
 const password = require('../../shared/password');
+const { personDto } = require('../../shared/person');
 const usersRepo = require('./users.repo');
 const { validationError, notFound, conflict } = require('../../shared/errors');
+const { pageOf } = require('../../shared/paging');
 
-const PAGE_SIZE = 25;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // letters, digits, dot, dash and underscore; starts with a letter or digit
 const USERNAME = /^[A-Za-z0-9][A-Za-z0-9._-]{2,49}$/;
@@ -16,11 +17,17 @@ const text = (v, max) => {
   return s ? s.slice(0, max) : null;
 };
 
+/** On, Off (an administrator reset it, or it was never turned on after a sign-in), or not enrolled yet. */
+function twoFactorState(r) {
+  if (r.totp_enabled_at) return 'on';
+  if (!r.last_login_at || r.must_change_password) return 'not_enrolled';
+  return 'off';
+}
+
 function toDto(r) {
   return {
-    id: r.id,
+    ...personDto(r),
     username: r.username,
-    fullName: r.full_name,
     roleId: r.role_id,
     role: r.role_name,
     fullAccess: !!r.full_access,
@@ -29,6 +36,9 @@ function toDto(r) {
     mustChangePassword: !!r.must_change_password,
     lastLoginAt: r.last_login_at || null,
     passwordChangedAt: r.password_changed_at || null,
+    twoFactor: twoFactorState(r),
+    // locked after too many failed sign-ins: the seconds until it opens again (the screen shows the time)
+    lockedSecondsLeft: r.is_locked_out ? Math.max(1, Number(r.locked_seconds) || 0) : null,
     createdAt: r.created_at,
   };
 }
@@ -45,14 +55,16 @@ function auditRow(r) {
 }
 
 async function list(query = {}) {
-  const page = Math.max(1, Number.parseInt(query.page, 10) || 1);
-  const pageSize = Math.min(100, Math.max(1, Number.parseInt(query.pageSize, 10) || PAGE_SIZE));
+  // 10 rows a page (owner, 10/12/2026): the one shared constant
+  const { page, pageSize } = pageOf(query);
   const roleId = Number.parseInt(query.roleId, 10) || null;
   let active = null;
   if (query.active === '1' || query.active === 'true') active = true;
   if (query.active === '0' || query.active === 'false') active = false;
   const { items, total } = await usersRepo.list({ q: text(query.q, 100), roleId, active }, { page, pageSize });
-  return { items: items.map(toDto), page, pageSize, total, totalPages: Math.max(1, Math.ceil(total / pageSize)) };
+  // the Users page warns when fewer than two active administrators have 2FA (nobody else could reset theirs)
+  const adminsWithTwoFactor = await usersRepo.countAdministratorsWithTwoFactor();
+  return { items: items.map(toDto), page, pageSize, total, totalPages: Math.max(1, Math.ceil(total / pageSize)), adminsWithTwoFactor };
 }
 
 async function get(idRaw) {
@@ -185,4 +197,48 @@ async function resetPassword(idRaw, actor) {
   return { user: await get(id), username, oneTimePassword: oneTime };
 }
 
-module.exports = { list, get, meta, create, update, setActive, resetPassword };
+/**
+ * Reset 2FA: the account's TOTP secret and recovery codes are gone, its sessions end, and the person enrols again at
+ * their next sign-in (after their password). For a lost phone. Never on your own account.
+ */
+async function resetTwoFactor(idRaw, actor) {
+  const id = Number.parseInt(idRaw, 10) || 0;
+  await db.transaction(async (tx) => {
+    const target = await usersRepo.findById(id, tx.connection, { lock: true });
+    if (!target) throw notFound('Account not found.');
+    if (id === actor.userId) throw conflict('You cannot reset the 2FA of your own account. Ask another administrator.', 'SELF_RESET_2FA');
+    if (!target.is_active) throw conflict('This account is deactivated. Reactivate it before resetting its 2FA.', 'ACCOUNT_INACTIVE');
+    await usersRepo.clearTwoFactor(id, actor.userId, tx.connection);
+    const ended = await usersRepo.endSessions(id, tx.connection);
+    await audit.record(tx, actor, {
+      action: 'UPDATE',
+      table: 'users',
+      recordId: target.username,
+      changes: [
+        { field: 'Two-step sign-in', from: target.totp_enabled_at ? 'On' : 'Off', to: 'Reset by an administrator: enrols again at next sign-in' },
+        { field: 'sessions', from: ended ? `${ended} open` : 'None open', to: 'Ended' },
+      ],
+    });
+  });
+  return get(id);
+}
+
+/** Unlock: an account locked by too many failed sign-ins opens now, before its lockout ends. */
+async function unlock(idRaw, actor) {
+  const id = Number.parseInt(idRaw, 10) || 0;
+  await db.transaction(async (tx) => {
+    const target = await usersRepo.findById(id, tx.connection, { lock: true });
+    if (!target) throw notFound('Account not found.');
+    if (!target.is_locked_out) throw conflict('This account is not locked.', 'NOT_LOCKED');
+    await usersRepo.unlock(id, actor.userId, tx.connection);
+    await audit.record(tx, actor, {
+      action: 'UNLOCK',
+      table: 'users',
+      recordId: target.username,
+      changes: [{ field: 'Account', from: 'Locked after failed sign-ins', to: 'Open (unlocked by an administrator)' }],
+    });
+  });
+  return get(id);
+}
+
+module.exports = { list, get, meta, create, update, setActive, resetPassword, resetTwoFactor, unlock };

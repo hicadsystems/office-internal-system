@@ -49,8 +49,9 @@ async function apiChecks(browser) {
   const badPass = await t.api(page, 'POST', '/api/auth/login', { username: ADMIN.username, password: 'wrong-pass-1' });
   check(badPass.status === 401, 'a wrong password is refused (401)');
 
-  const signedIn = await t.api(page, 'POST', '/api/auth/login', ADMIN);
-  check(signedIn.status === 200 && !('token' in (signedIn.body?.data || {})), 'the admin signs in; no token in the response body');
+  // WP1: the password, then the 2FA code; the session is made only after both
+  const signedIn = await t.apiSignIn(page, ADMIN);
+  check(signedIn.status === 200 && !('token' in (signedIn.body?.data || {})), 'the admin signs in (password and 2FA code); no token in the response body');
   const cookies = await s.context.cookies();
   const session = cookies.find((c) => c.name === 'ois_session');
   check(session && session.httpOnly && session.sameSite === 'Strict', 'the session cookie is HttpOnly and SameSite=Strict');
@@ -80,17 +81,13 @@ async function developerJourney(browser, dev) {
   await t.useTheme(s.context, 'light');
   const { page } = s;
 
-  await t.signIn(page, dev);
-  const dlg = t.dialogOf(page);
-  await dlg.waitFor({ timeout: 10000 });
-  check((await dlg.innerText()).includes('Choose a New Password'), 'a new account must choose its own password first');
+  // WP1: the forced change is the sign-in page's first setup step, then enrolment in 2FA
+  const step = await t.signIn(page, dev);
+  check(step === 'password' && (await page.textContent('#auth-title')).includes('Choose Your Password'), 'a new account must choose its own password first');
   const blocked = await t.api(page, 'GET', '/api/dashboard/summary');
   check(blocked.status === 403 && blocked.body?.error?.code === 'PASSWORD_CHANGE_REQUIRED', 'nothing else opens until it has (403 PASSWORD_CHANGE_REQUIRED)');
   await t.shot(page, 'forced-change-desktop-light');
-  await dlg.locator('input[name="currentPassword"]').fill(dev.password);
-  await dlg.locator('input[name="newPassword"]').fill(DEV_NEW_PASSWORD);
-  await dlg.locator('input[name="confirmPassword"]').fill(DEV_NEW_PASSWORD);
-  await t.footBtn(dlg, 'Set Password').click();
+  await t.finishSetup(page, { oneTime: dev.password, password: DEV_NEW_PASSWORD });
   await page.waitForSelector('#app-main h1', { timeout: 10000 });
   check((await page.textContent('#app-main h1')).includes('Dashboard'), 'after the change the dashboard opens');
 

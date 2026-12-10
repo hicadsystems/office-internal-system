@@ -12,8 +12,10 @@
  *   5. Vault key   an encrypt and decrypt with the key from VAULT_KEY_FILE (or VAULT_KEY_<n>)
  *   6. PDF         one one-page PDF made by Chromium (puppeteer-core and @sparticuz/chromium, unpacked into
  *                  PDF_TEMP_DIR; or PDF_CHROMIUM_PATH)
+ *   7. Images      profile photos (WP1): jimp, with no native module, decodes a JPEG, a PNG and a WebP drawn here and
+ *                  writes each as a 256 px JPEG (src/shared/image.js), and storage/photos/ can be written
  *
- *   npm run check:host                         all six
+ *   npm run check:host                         all seven
  *   npm run check:host -- --skip mail,pdf      leave some out
  *   npm run check:host -- --mail-to a@b.c      where the test message goes
  *
@@ -169,6 +171,29 @@ async function checkPdf() {
   }
 }
 
+async function checkImages() {
+  // eslint-disable-next-line global-require
+  const { processSquare } = require('../src/shared/image');
+  const { createJimp } = await import('@jimp/core');
+  const { defaultFormats, defaultPlugins } = await import('jimp');
+  const webp = (await import('@jimp/wasm-webp')).default;
+  const Jimp = createJimp({ formats: [...defaultFormats, webp], plugins: defaultPlugins });
+  const done = [];
+  for (const mime of ['image/jpeg', 'image/png', 'image/webp']) {
+    const source = await new Jimp({ width: 320, height: 200, color: 0x3a6ea5ff }).getBuffer(mime);
+    const out = await processSquare(source);
+    const back = await Jimp.fromBuffer(out.buffer);
+    if (out.mime !== 'image/jpeg' || back.width !== 256 || back.height !== 256) throw new Error(`${mime} did not come out as a 256 px JPEG`);
+    done.push(mime.split('/')[1].toUpperCase());
+  }
+  const dir = path.join(config.rootDir, 'storage', 'photos');
+  fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+  const probe = path.join(dir, `.check-${crypto.randomBytes(4).toString('hex')}`);
+  fs.writeFileSync(probe, 'x', { mode: 0o600 });
+  fs.unlinkSync(probe);
+  return `${done.join(', ')} decoded and written as 256 px JPEGs; storage/photos/ is writable`;
+}
+
 async function main() {
   console.log(`[OIS] Host check (env=${config.env})`);
   await check('Node', checkNode);
@@ -177,6 +202,7 @@ async function main() {
   await check('Mail', checkMail);
   await check('Vault key', checkVaultKey);
   await check('PDF', checkPdf);
+  await check('Images', checkImages);
   console.log(failed ? `[OIS] ${failed} check${failed === 1 ? '' : 's'} failed.` : '[OIS] Every check passed.');
 }
 

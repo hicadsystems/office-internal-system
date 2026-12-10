@@ -30,6 +30,8 @@ const ICONS = [
   'info', 'circle-alert', 'circle-check', 'triangle-alert', 'lock', 'shield-check', 'loader-circle', 'calendar',
   // administration and the session lock
   'database', 'chart-column', 'shield-user', 'key-round', 'history', 'eye-off', 'lock-keyhole', 'lock-keyhole-open', 'rotate-ccw',
+  // accounts and security (WP1): two-step sign-in, Forgot Password, Reset 2FA
+  'smartphone', 'mail', 'arrow-right', 'shield-alert',
   // light and dark
   'sun', 'moon',
 ];

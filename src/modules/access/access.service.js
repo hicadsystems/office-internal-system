@@ -4,8 +4,8 @@ const db = require('../../db');
 const audit = require('../../shared/audit');
 const accessRepo = require('./access.repo');
 const { validationError, notFound, conflict } = require('../../shared/errors');
+const { pageOf } = require('../../shared/paging');
 
-const PAGE_SIZE = 25;
 
 /**
  * Writes the privilege catalogue (from the module manifests) into the privileges table and
@@ -77,10 +77,10 @@ const toRole = (r, grants) => {
   };
 };
 
-/** One page of roles (25 a page, `q` matches name or description) with their privileges. */
+/** One page of roles (10 a page, `q` matches name or description) with their privileges. */
 async function listRoles(query = {}) {
-  const page = Math.max(1, Number.parseInt(query.page, 10) || 1);
-  const pageSize = Math.min(100, Math.max(1, Number.parseInt(query.pageSize, 10) || PAGE_SIZE));
+  // 10 rows a page (owner, 10/12/2026): the one shared constant
+  const { page, pageSize } = pageOf(query);
   const q = String(query.q ?? '').trim().slice(0, 100) || null;
   const [{ items, total }, grants] = await Promise.all([
     accessRepo.listRolesPage(q, { page, pageSize }),

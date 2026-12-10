@@ -18,7 +18,7 @@ router.get(
   }
 );
 
-// The roles, 25 a page (q matches name or description), with their user counts and privileges.
+// The roles, 10 a page (q matches name or description), with their user counts and privileges.
 router.get(
   '/roles',
   requirePrivilege('admin.roles', 'view'),

@@ -10,9 +10,11 @@
   <link rel="stylesheet" href="/css/output.css" />
 </head>
 <!--
-  auth.login: the logo at the left on desktop and the sign-in form at the right. The button at the top
-  right switches light and dark. js/sections/auth.js signs in. A placeholder look until D1's design is
-  merged; WP1 adds the 2FA step and Forgot Password.
+  auth.login: the logo at the left on desktop and the sign-in side at the right. The button at the top right
+  switches light and dark. js/sections/auth.js draws each step in #auth-head and #auth-card: sign in, the 2FA step
+  (a code or a recovery code), first sign-in (choose a password, then enrol: the QR picture, the key as text and the
+  ten recovery codes shown once), and Forgot Password. The sign-in form below is the first step, drawn before the
+  script runs.
 -->
 <body class="relative min-h-dvh overflow-x-hidden bg-gradient-to-b from-login-from via-login-via to-login-to text-login-ink">
   <!-- light / dark (js/core/theme.js), the same setting the app uses -->
@@ -33,47 +35,36 @@
       <div class="w-full max-w-md animate-rise">
         <img src="/assets/logo.svg" alt="" class="mx-auto mb-6 h-20 w-20 drop-shadow-2xl desk:hidden" />
 
-        <div class="mb-6 text-center">
+        <div id="auth-head" class="mb-6 text-center">
           <span class="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-login-dot to-login-accent text-on-fill shadow-lg">
-            <svg class="icon h-6 w-6" aria-hidden="true"><use id="auth-icon" href="/assets/icons.svg#circle-user"></use></svg>
+            <svg class="icon h-6 w-6" aria-hidden="true"><use href="/assets/icons.svg#circle-user"></use></svg>
           </span>
-          <h1 id="auth-title" class="text-3xl font-bold tracking-tight phone:font-semibold">Welcome Back</h1>
-          <p id="auth-lead" class="mt-2 text-sm text-login-ink/70">Sign in to the Office Internal System.</p>
+          <h1 class="text-3xl font-bold tracking-tight phone:font-semibold">Welcome Back</h1>
+          <p class="mt-2 text-sm text-login-ink/70">Sign in to the Office Internal System.</p>
         </div>
 
-        <div class="rounded-dialog border border-login-ink/10 bg-login-glass shadow-pop backdrop-blur-md">
-          <form id="login-form" class="space-y-4 p-6" novalidate>
-            <div id="login-error" class="hidden items-start gap-2 rounded-card border border-error/40 bg-error-soft px-3.5 py-2.5 text-sm font-medium text-error" role="alert">
-              <svg class="icon mt-0.5 flex-none" aria-hidden="true"><use href="/assets/icons.svg#circle-alert"></use></svg>
-              <span id="login-error-text"></span>
-            </div>
-
+        <div id="auth-card" class="rounded-dialog border border-login-ink/10 bg-login-glass shadow-pop backdrop-blur-md">
+          <form id="login-form" data-step="signin" class="space-y-4 p-6" novalidate>
             <div>
               <label for="username" class="mb-1 block text-xs font-semibold text-login-ink/80">Username</label>
               <input id="username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="Your username"
                 class="w-full rounded-ctl border border-login-ink/15 bg-login-ink/5 px-3 py-2.5 text-sm text-login-ink transition placeholder:text-login-ink/70 focus:border-login-dot focus:bg-login-ink/10 focus:outline-none focus:ring-4 focus:ring-login-dot/30 phone:h-tap" />
             </div>
-
             <div>
-              <label for="password" class="mb-1 block text-xs font-semibold text-login-ink/80">Password</label>
+              <div class="mb-1 flex items-center justify-between">
+                <label for="password" class="block text-xs font-semibold text-login-ink/80">Password</label>
+              </div>
               <div class="relative">
                 <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Your password"
                   class="w-full rounded-ctl border border-login-ink/15 bg-login-ink/5 py-2.5 pl-3 pr-11 text-sm text-login-ink transition placeholder:text-login-ink/70 focus:border-login-dot focus:bg-login-ink/10 focus:outline-none focus:ring-4 focus:ring-login-dot/30 phone:h-tap" />
-                <button type="button" data-password-toggle="password" aria-label="Show Password" aria-pressed="false"
-                  class="absolute inset-y-0 right-0 inline-flex w-10 items-center justify-center rounded-r-ctl text-login-ink/70 hover:text-login-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-login-dot/30 phone:w-tap">
-                  <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#eye"></use></svg>
-                </button>
               </div>
             </div>
-
             <button id="login-submit" type="submit"
               class="group inline-flex h-11 w-full items-center justify-center gap-2 rounded-ctl bg-gradient-to-r from-login-accent to-login-accent-deep px-4 text-sm font-semibold text-on-fill shadow-lg transition-all hover:-translate-y-0.5 hover:shadow-xl hover:brightness-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-login-dot/40 active:translate-y-0 disabled:pointer-events-none disabled:opacity-60 phone:h-tap">
               <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#log-in"></use></svg>
-              <span id="login-submit-text">Sign In</span>
-              <svg class="icon h-3.5 w-3.5 transition-transform group-hover:translate-x-1" aria-hidden="true"><use href="/assets/icons.svg#chevron-right"></use></svg>
+              <span>Sign In</span>
             </button>
           </form>
-
         </div>
       </div>
     </main>

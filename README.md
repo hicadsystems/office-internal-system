@@ -95,7 +95,7 @@ Billing is the Administrator's alone.
    npm run migrate:fresh
    npm start
    ```
-5. Open **http://localhost:3000** and sign in with a demo account (section 8).
+5. Open **http://localhost:3000** and sign in with a demo account (section 8): the password, then a 2FA code.
 
 ## 5. Configuration (`.env`)
 
@@ -125,7 +125,7 @@ invoices) are **settings** in the database, changed on the Settings page, not va
 | `npm run seed` | Run the seeds (demo seeds outside production only) |
 | `npm run admin:create` | Make the first administrator in production (prints a one-time password once) |
 | `npm run vault:keygen` | Write a new vault key file |
-| `npm run check:host` | Check the database, sessions, mail, encryption and one PDF on this machine (prints no secret) |
+| `npm run check:host` | Check the database, sessions, mail, encryption, one PDF and the photo images on this machine (prints no secret) |
 | `npm run cron:daily` / `npm run cron:backup` | What the host's cron jobs run: the daily jobs, the nightly backup |
 | `npm run css:build` | Rebuild `public/css/output.css` after adding classes |
 | `npm run icons:build` / `npm run icons:pwa` | Rebuild the icon sprite; rebuild the installable app's icons from the logo |
@@ -154,10 +154,22 @@ database leak or a stolen backup, not against the host. It stands until the move
 
 ## 8. Demo accounts (development only)
 
-The demo seeds (`src/db/seeds/demo/`) never run in production. S0 adds one: `admin` (Administrator), password
-`Admin123`, e-mail `admin@ois.example`. WP1 adds the rest and lists them here: `lead1` (a project lead), `dev1` and
-`dev2` (Developers), each with a demo password, a demo e-mail address and a demo 2FA secret the walkthroughs use, plus
-a locked and an inactive account.
+The demo seeds (`src/db/seeds/demo/`) never run in production. Every password, e-mail address and 2FA secret below is
+invented and exists nowhere but development:
+
+| Username | Password | Role | Notes |
+|---|---|---|---|
+| `admin` | `Admin123` | Administrator | `admin@ois.example` |
+| `lead1` | `Lead1234` | Developer | `lead1@ois.example`; leads projects once WP3 is merged |
+| `dev1` | `Dev12345` | Developer | `dev1@ois.example` |
+| `dev2` | `Dev23456` | Developer | `dev2@ois.example` |
+| `locked1` | `Locked123` | Developer | locked for a day after too many wrong passwords (an administrator can unlock it) |
+| `inactive1` | `Inactive123` | Developer | deactivated |
+
+Each has two-step sign-in on, with a fixed demo secret that `src/db/seeds/demo/002_accounts.js` writes (encrypted
+with this machine's vault key, so run `npm run vault:keygen` before `npm run migrate:fresh`). The secrets are listed in
+that file: add one to an authenticator app by hand to sign in, or let a walkthrough make the codes
+(`tests/e2e/helpers.js`, `t.totpCode`). A code works once.
 
 ## 9. Tests and CI
 

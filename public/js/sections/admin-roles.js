@@ -1,5 +1,5 @@
 /*
- * admin-roles (admin.roles): Manage Roles. The roles with their user counts (25 a page from the
+ * admin-roles (admin.roles): Manage Roles. The roles with their user counts (10 a page from the
  * server, searchable); a row opens the role in a dialog (a bottom sheet on a phone) with its privilege
  * grid: every module's screens, grouped by module, each with only the actions it has (view, add, edit,
  * delete, approve), read from the privilege catalogue (/api/access/privileges) so a later module's

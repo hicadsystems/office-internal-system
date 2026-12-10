@@ -13,7 +13,7 @@ import { cx, h } from '../ui/html.js';
 import { openDialog } from '../ui/dialog.js';
 import { attachMenu } from '../ui/menu.js';
 import { pillClass } from '../ui/pill.js';
-import { photoAvatar } from '../ui/avatar.js';
+import { avatar } from '../ui/avatar.js';
 import { accountItems, getUser, roleLabel } from './session.js';
 
 const COLS = { 1: 'grid-cols-1', 2: 'grid-cols-2', 3: 'grid-cols-3', 4: 'grid-cols-4', 5: 'grid-cols-5' };
@@ -47,7 +47,7 @@ function renderHeader(info) {
     : h('img', { src: '/assets/logo.svg', alt: '', className: 'ml-1.5 h-9 w-9 flex-none' });
   const search = h('button', { type: 'button', className: ROUND, 'aria-label': 'Search', onClick: () => openSearch() }, icon('search', 'icon h-5 w-5'));
   const account = h('button', { type: 'button', className: ROUND, 'aria-label': 'Account' },
-    photoAvatar(user.fullName || user.username || '', null, 'xs', user.initials || undefined, 'bg-sidebar-accent text-sidebar-accent-foreground shadow-none ring-0'));
+    avatar({ person: user, size: 'xs', className: 'bg-sidebar-accent text-sidebar-accent-foreground shadow-none ring-0' }));
   attachMenu(account, accountItems, { variant: 'account', title: user.fullName || user.username || 'Account', subtitle: `${user.username || ''} · ${roleLabel(user)}` });
   header.replaceChildren(
     lead,

@@ -41,17 +41,18 @@ export class ApiClientError extends Error {
   }
 }
 
-async function request(url, { method = 'GET', body = undefined, isFormData = false, skipAuthRedirect = false, signal = undefined } = {}) {
-  const headers = buildHeaders(
-    body !== undefined && !isFormData ? { 'Content-Type': 'application/json' } : {}
-  );
+async function request(url, { method = 'GET', body = undefined, isFormData = false, isBytes = false, skipAuthRedirect = false, signal = undefined } = {}) {
+  let type = {};
+  if (isBytes) type = { 'Content-Type': 'application/octet-stream' };
+  else if (body !== undefined && !isFormData) type = { 'Content-Type': 'application/json' };
+  const headers = buildHeaders(type);
 
   const response = await send(url, {
     method,
     credentials: 'same-origin',
     headers,
     signal,
-    body: body === undefined ? undefined : isFormData ? body : JSON.stringify(body),
+    body: body === undefined ? undefined : isFormData || isBytes ? body : JSON.stringify(body),
   });
 
   if (response.status === 401 && !skipAuthRedirect) {
@@ -135,6 +136,8 @@ export const api = {
   put: (url, body, opts) => request(url, { ...opts, method: 'PUT', body }),
   del: (url, opts) => request(url, { ...opts, method: 'DELETE' }),
   upload: (url, formData, opts) => request(url, { ...opts, method: 'POST', body: formData, isFormData: true }),
+  // a file's own bytes as the body (a profile photo): the server reads its type from the bytes
+  putBytes: (url, blob, opts) => request(url, { ...opts, method: 'PUT', body: blob, isBytes: true }),
   fetchBlob,
   downloadFile,
 };
