@@ -1,0 +1,256 @@
+# CI on every push to every branch (C1; CONVENTIONS.md, *CI and deployment*).
+#
+#   1. checks       the rule checks (scripts/checks/run-all.js: plain Node and git, no npm ci), about 20 seconds.
+#                   Its summary table on the run's page says which check failed and why.
+#   2. walkthrough  every tests/e2e/*-walkthrough.js, each its own job, all at the same time, each on a fresh MySQL 8
+#                   database with the demo seeds and a vault key made in the job; each fails over 5 minutes.
+#                   They start only once every rule check passes. A push that changes only Markdown files (and
+#                   follows a pushed commit) skips them: no walkthrough reads a .md file.
+#   3. layout       npm run demo:build and layout:check, only when the push changes docs/design/ or the layout rules.
+#
+# Fast by design: node_modules and Playwright's Chromium are cached; a newer push to the same branch cancels the run
+# still going. CI never deploys and never merges: the owner deploys by hand (docs/runbooks/deployment.md).
+#
+# The owner sets one repository variable: FORBIDDEN_WORDS (Settings > Secrets and variables > Actions > Variables),
+# the tool names a commit message may not hold, comma separated. They are never written in this repository.
+
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '22'
+  PLAYWRIGHT_VERSION: '1.65.2'
+
+jobs:
+  checks:
+    name: Rule checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      walkthroughs: ${{ steps.plan.outputs.walkthroughs }}
+      run_walkthroughs: ${{ steps.plan.outputs.run_walkthroughs }}
+      design_changed: ${{ steps.plan.outputs.design_changed }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Rule checks
+        env:
+          FORBIDDEN_WORDS: ${{ vars.FORBIDDEN_WORDS }}
+          CHECK_BEFORE: ${{ github.event.before }}
+        run: node scripts/checks/run-all.js
+
+      - name: Plan the next jobs
+        id: plan
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          list=$(cd tests/e2e && ls *-walkthrough.js 2>/dev/null | jq -R . | jq -sc .)
+          echo "walkthroughs=${list:-[]}" >> "$GITHUB_OUTPUT"
+
+          # what this push changed: from the commit it started at, or (a new branch, a manual run) from master
+          if [ -n "$BEFORE" ] && ! [[ "$BEFORE" =~ ^0+$ ]] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            from="$BEFORE"; known=1
+          else
+            from=$(git merge-base HEAD origin/master 2>/dev/null || git rev-parse HEAD^1 2>/dev/null || echo ''); known=0
+          fi
+          changed=$( [ -n "$from" ] && git diff --name-only "$from" HEAD || git ls-files )
+
+          if [ "$known" = 1 ] && [ -n "$changed" ] && ! grep -qv '\.md$' <<< "$changed"; then
+            echo "run_walkthroughs=false" >> "$GITHUB_OUTPUT"
+            echo "Only Markdown files changed in this push: the walkthroughs are skipped." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "run_walkthroughs=true" >> "$GITHUB_OUTPUT"
+          fi
+          if [ -z "$from" ] || grep -qE '^(docs/design/|scripts/checks/layout)' <<< "$changed"; then
+            echo "design_changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "design_changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  walkthrough:
+    name: ${{ matrix.walkthrough }}
+    needs: checks
+    if: needs.checks.outputs.run_walkthroughs == 'true' && needs.checks.outputs.walkthroughs != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        walkthrough: ${{ fromJSON(needs.checks.outputs.walkthroughs) }}
+    services:
+      mysql:
+        # the development database of docs/waves/README.md, section 3; these passwords exist only inside this job
+        image: mirror.gcr.io/library/mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: rootpw
+          MYSQL_DATABASE: ois
+          MYSQL_USER: ois
+          MYSQL_PASSWORD: ois_password
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -prootpw --silent"
+          --health-interval=3s --health-timeout=3s --health-retries=40
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Cache node_modules
+        id: modules
+        uses: actions/cache@v6
+        with:
+          path: node_modules
+          key: modules-${{ runner.os }}-node${{ env.NODE_VERSION }}-${{ hashFiles('package-lock.json') }}
+
+      - name: npm ci
+        if: steps.modules.outputs.cache-hit != 'true'
+        run: npm ci --no-audit --no-fund
+
+      - name: Cache Playwright's Chromium
+        id: browser
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ env.PLAYWRIGHT_VERSION }}
+
+      - name: Playwright
+        run: |
+          npm install --global --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION"
+          if [ "${{ steps.browser.outputs.cache-hit }}" != 'true' ]; then playwright install --only-shell chromium; fi
+
+      - name: Let the app sign in to the job's MySQL without TLS
+        # MySQL 8 signs users in with caching_sha2_password, which refuses a first sign-in without TLS until the
+        # password is cached; mysql2 connects without TLS. This throw-away database uses mysql_native_password instead.
+        run: |
+          mysql -h 127.0.0.1 -P 3306 -uroot -prootpw -e "ALTER USER 'ois'@'%' IDENTIFIED WITH mysql_native_password BY 'ois_password'; ALTER USER 'root'@'%' IDENTIFIED WITH mysql_native_password BY 'rootpw'; FLUSH PRIVILEGES;"
+
+      - name: A fresh database with the demo seeds, and a test vault key
+        run: |
+          jwt=$(openssl rand -hex 48); backup=$(openssl rand -hex 32)
+          echo "::add-mask::$jwt"; echo "::add-mask::$backup"
+          grep -vE '^(NODE_ENV|PORT|DB_[A-Z_]+|JWT_SECRET|VAULT_KEY_FILE|BACKUP_KEY|BACKUP_DIR|MAIL_DIR|SMTP_HOST|PDF_TEMP_DIR)=' .env.example > .env
+          cat >> .env <<ENV
+          NODE_ENV=development
+          PORT=3000
+          DB_HOST=127.0.0.1
+          DB_PORT=3306
+          DB_USER=ois
+          DB_PASSWORD=ois_password
+          DB_NAME=ois
+          DB_ADMIN_USER=root
+          DB_ADMIN_PASSWORD=rootpw
+          JWT_SECRET=$jwt
+          VAULT_KEY_FILE=./storage/keys/vault.key.json
+          BACKUP_KEY=$backup
+          BACKUP_DIR=./storage/backups
+          SMTP_HOST=
+          PDF_TEMP_DIR=./.chromium
+          ENV
+          npm run --silent vault:keygen
+          npm run --silent migrate:fresh
+
+      - name: Start the app
+        run: |
+          nohup npm start > app.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -fsS http://localhost:3000/api/health > /dev/null 2>&1 && exit 0
+            sleep 0.5
+          done
+          echo "::error::The app did not answer /api/health within 30 seconds"; tail -n 50 app.log; exit 1
+
+      - name: Run ${{ matrix.walkthrough }}
+        run: |
+          set +e
+          NODE_PATH="$(npm root -g)" timeout --kill-after=10 330 node "tests/e2e/${{ matrix.walkthrough }}" 2>&1 | tee walkthrough.log
+          code=${PIPESTATUS[0]}
+          [ "$code" = 124 ] || [ "$code" = 137 ] && echo "  FAIL  stopped after 5.5 minutes: a walkthrough must finish within 5" | tee -a walkthrough.log
+          exit $code
+
+      - name: Summary
+        if: always()
+        run: |
+          name="${{ matrix.walkthrough }}"
+          [ -f walkthrough.log ] || { echo "### ❌ $name: did not start (see the steps before it)" >> "$GITHUB_STEP_SUMMARY"; exit 0; }
+          last=$(grep -E '^[0-9]+ passed, [0-9]+ failed' walkthrough.log | tail -1)
+          if grep -q '  FAIL' walkthrough.log || [ "${{ job.status }}" != 'success' ]; then
+            { echo "### ❌ $name ${last:+($last)}"; echo; echo '```'; grep -E '  FAIL' walkthrough.log | head -30; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### ✅ $name ($last)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Keep the logs of a failed run
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: logs-${{ matrix.walkthrough }}
+          path: |
+            walkthrough.log
+            app.log
+          retention-days: 7
+
+  layout:
+    name: Layout check (design changed)
+    needs: checks
+    if: needs.checks.outputs.design_changed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Cache node_modules
+        id: modules
+        uses: actions/cache@v6
+        with:
+          path: node_modules
+          key: modules-${{ runner.os }}-node${{ env.NODE_VERSION }}-${{ hashFiles('package-lock.json') }}
+
+      - name: npm ci
+        if: steps.modules.outputs.cache-hit != 'true'
+        run: npm ci --no-audit --no-fund
+
+      - name: Cache Playwright's Chromium
+        id: browser
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ env.PLAYWRIGHT_VERSION }}
+
+      - name: Playwright
+        run: |
+          npm install --global --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION"
+          if [ "${{ steps.browser.outputs.cache-hit }}" != 'true' ]; then playwright install --only-shell chromium; fi
+
+      - name: Build the demo and check its layout
+        run: |
+          set -o pipefail
+          npm run --silent demo:build
+          npm run --silent layout:check 2>&1 | tee layout.log
+
+      - name: Summary
+        if: always()
+        run: |
+          if [ "${{ job.status }}" = 'success' ]; then echo "### ✅ Layout check" >> "$GITHUB_STEP_SUMMARY"
+          else { echo "### ❌ Layout check"; echo; echo '```'; tail -n 30 layout.log 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"; fi

@@ -23,6 +23,7 @@
     "demo:build": "node docs/design/build-demo.js",
     "design:check": "node scripts/checks/design.js",
     "layout:check": "node scripts/checks/layout.js",
+    "checks": "node scripts/checks/run-all.js",
     "admin:create": "node scripts/admin-create.js",
     "vault:keygen": "node scripts/vault/keygen.js",
     "check:host": "node scripts/check-host.js",
