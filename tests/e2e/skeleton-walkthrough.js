@@ -148,6 +148,8 @@ async function looks(browser) {
       await page.waitForSelector('#app-main h1');
       await page.waitForLoadState('networkidle');
       if (!(await t.noSideScroll(page))) check(false, `${route} ${name}: no sideways scroll`);
+      const broken = await t.layoutIssues(page);
+      if (broken.length) check(false, `${route} ${name}: the layout rules hold`, broken.join(' | '));
     }
     check(true, `the shell's pages at ${name} draw without scrolling sideways`);
     const chrome = viewport.width < 700 ? '#phone-header' : '#rail';

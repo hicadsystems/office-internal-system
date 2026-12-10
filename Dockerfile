@@ -5,6 +5,8 @@ COPY package*.json ./
 RUN npm ci
 COPY tailwind.config.js ./
 COPY public ./public
+# public/css/input.css imports the design's tokens, so the build needs them
+COPY docs/design/tokens.css ./docs/design/tokens.css
 RUN npm run css:build && npm prune --omit=dev
 
 FROM node:20-alpine

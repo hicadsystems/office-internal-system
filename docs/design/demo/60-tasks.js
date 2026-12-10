@@ -83,7 +83,7 @@ function viewMyTasks() {
 }
 function projectTasks(p) {
   const rows = TASKS.filter((t) => t.projectId === p.id);
-  return `<div class="mb-3 flex flex-wrap items-center gap-2"><p class="min-w-0 flex-1 text-sm text-muted-foreground">Keys start with ${esc(p.prefix)}: the next task is ${esc(p.prefix)}-${Math.max(0, ...rows.map((t) => t.n), ...rows.flatMap((t) => (t.subtasks || []).map((s) => Number(s.id.split('-')[1])))) + 1}.</p>${button('Open the Board', { icon: 'kanban', act: 'board-of', data: { id: p.id } })}${can('tasks.board', 'add') ? button('New Task', { icon: 'plus', variant: 'primary', act: 'task-form', data: { project: p.id } }) : ''}</div>` + taskListView(rows);
+  return `<div class="mb-3 flex flex-wrap items-center gap-2"><p class="min-w-0 flex-1 basis-56 text-sm text-muted-foreground">Keys start with ${esc(p.prefix)}: the next task is ${esc(p.prefix)}-${Math.max(0, ...rows.map((t) => t.n), ...rows.flatMap((t) => (t.subtasks || []).map((s) => Number(s.id.split('-')[1])))) + 1}.</p>${button('Open the Board', { icon: 'kanban', act: 'board-of', data: { id: p.id } })}${can('tasks.board', 'add') ? button('New Task', { icon: 'plus', variant: 'primary', act: 'task-form', data: { project: p.id } }) : ''}</div>` + taskListView(rows);
 }
 
 /* ---- the task's dialog ---- */

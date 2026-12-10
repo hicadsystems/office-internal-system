@@ -67,18 +67,22 @@ The owner's rules, never to be broken:
    messages, code, comments or documents (`CLAUDE.md` and the model column of these wave files excepted), and no
    Co-Authored-By or session-link lines in commits.
 4. **Commit author.** Everyone commits as the owner, people and AI sessions alike:
-   `git config user.name ghosted34` and `git config user.email 33570428+Ghosted34@users.noreply.github.com`
-   (repository-local, set before the first commit; confirmed by the owner for this repository, 03/12/2026).
+   `git config user.name swizfcodes` and `git config user.email 191121624+swizfcodes@users.noreply.github.com`
+   (repository-local, set before the first commit; changed by the owner from ghosted34 to swizfcodes on 10/12/2026).
 5. **Never edit `public/js/core/choices.js`** (the owner's own component). Use it as it is.
 6. Treat the owner's e-mail address and any personal data as private. **Never put a real credential anywhere but the
    vault**: not in code, seeds, tests, fixtures, printouts, guide pictures, reports, chat or commits. `.env` and key
    files are never committed.
 
 The project's rules (`CONVENTIONS.md` holds them in full):
-- **Design first.** A build package makes the app match the approved design demo (`docs/design/demo.html`, built
-  from `docs/design/demo-src.html`; `docs/design/README.md` explains every page) and, for printouts, D3's templates
-  (`docs/design/printouts/`). Anything the design lacks is raised in your report, not invented. Only design packages
-  change `docs/design/`.
+- **Design first.** The design demo (`docs/design/demo.html`, built from `docs/design/demo-src.html`;
+  `docs/design/README.md` explains every page) is **the design standard** (owner, 09/12/2026): a build package makes
+  the app match it, and where the app and the demo differ the app is wrong. Printouts follow D3's templates
+  (`docs/design/printouts/`). The colours are `docs/design/tokens.css` alone (`input.css` imports it; `npm run
+  design:check`). A change to the look or a page goes into `docs/design/` first and is approved by the owner, and only
+  then is it built. Anything the design lacks is raised in your report, not invented. Only design packages change
+  `docs/design/`. Text never stretches vertically (no broken words, no column so narrow its text runs down the
+  screen): `npm run layout:check` for the demo, and every walkthrough checks the real screens with `t.layoutIssues(page)`.
 - **No stored procedures, functions, triggers or views.** Logic in the module's `*.service.js`, plain parameterised
   SQL in its `*.repo.js`.
 - **Migrations** only in your package's block: `src/db/migrations/20261210_WW####_name.sql`. Never edit a merged
@@ -121,7 +125,8 @@ The project's rules (`CONVENTIONS.md` holds them in full):
    printout opens in the preview with pages. No browser errors anywhere. Demo accounts sign in with the demo 2FA
    secrets from `src/db/seeds/demo/`.
 4. **CI is green** on your branch's last push (from C1 on).
-5. Look at your screens yourself at 1440 and 390 px wide, light and dark: nothing cut off, nothing scrolling sideways.
+5. Look at your screens yourself at 1440 and 390 px wide, light and dark: nothing cut off, nothing scrolling sideways,
+   no word broken across lines. `npm run design:check` passes (and `npm run layout:check` after a design change).
 6. Before pushing: `git log --format=%B origin/master..HEAD` has no AI tool names and no Co-Authored-By lines; the diff
    has no white, hex or palette colours in `public/`, no change to `choices.js`, no `.env`, no key file and no real
    credential.

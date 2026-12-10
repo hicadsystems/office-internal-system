@@ -107,6 +107,10 @@ const api = (page, method, url, data, { csrf = true } = {}) => page.evaluate(asy
 
 const dialogOf = (page) => page.locator('#overlay-root [role="dialog"]').last();
 const footBtn = (dlg, name) => dlg.locator('button:not([aria-pressed])').filter({ hasText: new RegExp(`^\\s*${name}\\s*$`) });
+const { layoutProblems } = require('../../scripts/checks/layout-rules');
+/** The layout rules (scripts/checks/layout-rules.js): no broken words, no text in a sliver, nothing cut off. Returns the problems found (empty: it holds). */
+const layoutIssues = (page) => page.evaluate(layoutProblems);
+const layoutOk = async (page) => (await layoutIssues(page)).length === 0;
 const noSideScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 
 /** Sets the app's theme the way the toggle does, before the page draws. */
@@ -116,6 +120,6 @@ async function useTheme(context, theme) {
 
 module.exports = {
   BASE, SHOTS, DESKTOP, PHONE,
-  check, section, finish, launch, shot, open, signIn, api, dialogOf, footBtn, noSideScroll, useTheme,
+  check, section, finish, launch, shot, open, signIn, api, dialogOf, footBtn, noSideScroll, layoutIssues, layoutOk, useTheme,
   get failures() { return failures; },
 };

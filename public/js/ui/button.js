@@ -2,7 +2,7 @@
  * button: the five buttons and a row of them.
  *
  *   button({ label, icon, variant, href, onClick, type, iconAfter, ariaLabel, className, disabled })
- *     variant: 'primary' (teal, the main action) | 'blue' (a second action: Print, Next)
+ *     variant: 'primary' (the main action) | 'blue' (a second action: Print, Next)
  *              | 'danger' (delete) | 'outline' (Cancel, quiet actions) | 'ghost' (Edit in a card head, View All)
  *     href makes it a link (<a>) that looks the same.
  *   buttonClass(variant)   the class string, for HTML templates
