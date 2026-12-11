@@ -99,7 +99,7 @@ export async function mountProjects(outlet, { info, query = {} } = {}) {
     allowAdd ? button({ label: 'New Legacy Stub', icon: 'archive', variant: 'ghost', onClick: () => openLegacyForm({ meta, onSaved: (p) => { window.location.hash = `#projects/${p.id}`; } }) }) : null,
   ]);
 
-  // the phone's floating New Project button (the demo's #fab)
+    // the phone's floating New Project button (the demo's floating button, id "fab")
   const fab = allowAdd
     ? h('button', {
       id: 'fab',
