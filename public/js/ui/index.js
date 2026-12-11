@@ -11,7 +11,7 @@ export { pageHeader } from './page-header.js';
 export { card } from './card.js';
 export { statTile } from './stat-tile.js';
 export { pill, pillClass, PILL } from './pill.js';
-export { avatar, initialsOf } from './avatar.js';
+export { avatar, initialsOf, projectInitials } from './avatar.js';
 export { facts } from './facts.js';
 export { emptyState } from './empty-state.js';
 export { field, textInput, selectInput, setFieldError, setFieldErrors, clearFieldErrors } from './field.js';

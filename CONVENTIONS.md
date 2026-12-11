@@ -395,7 +395,7 @@ module.exports = {
 - **The trail never holds a secret.** `audit.record` drops every field named like a password, code, token or
   secret, and the vault's payload columns (`ciphertext`, `iv`, `auth_tag`, `totp_secret`, recovery code and reset
   code hashes), and a profile photo's file name. Vault events are their own actions: `REVEAL`, `GRANT`, `REVOKE`,
-  `WIPE`, `ROTATE`; WP1 added `SIGN IN FAILED`, `LOCKOUT`, `PHOTO_SET` and `PHOTO_REMOVE`. Sign-in,
+  `WIPE`, `ROTATE`; WP1 added `SIGN IN FAILED`, `LOCKOUT`, `PHOTO_SET` and `PHOTO_REMOVE`; WP3 `LOGO_SET` and `LOGO_REMOVE`. Sign-in,
   sign-out, failed sign-ins, lockouts, password resets, 2FA resets and role changes are recorded by the auth and
   users services.
 - **The screens hide what a person may not do**: `can(screen, action)` decides every button, tab and menu item.
@@ -524,6 +524,61 @@ Built in WP3 (projects), which owns projects (owner, 10/12/2026). The same care 
 - **Audited**: `LOGO_SET` and `LOGO_REMOVE` (never the image); the project's Activity tab says "changed the logo".
 - **Printouts**: **no logo for now** (the printout designs are frozen); it may be added later only as a stated change the
   owner asks for.
+
+**As built (WP3):**
+
+- **The routes**: `GET /api/projects/:id/logo` (`projects.list` view; `Cache-Control: private`, `nosniff`, 404 `NO_LOGO`
+  without one), `PUT` (the picture's raw bytes, at most 2 MB, as a photo's) and `DELETE` the same path (`projects.list`
+  edit, then the service: an administrator or one of the project's leads, else 403 `LOGO_FORBIDDEN`). The service is
+  `src/modules/projects/projects.logo.js`: `processSquare(buffer, { format: 'png', flatten: false, codePrefix: 'LOGO',
+  noun: 'logo' })`, a random `<32 hex>.png` in `storage/logos/`, and profile photos' write-then-commit-then-delete
+  sequence. PNG is the stored format (WebP stays an option once its encoder is proven on the host).
+- **A project in a response**: `projectDto(row)` from `src/shared/project.js` (`{ id, name, taskPrefix, logoUrl }`;
+  `prefix` reads aliased columns, `PROJECT_COLUMNS` lists what to select). The version in the URL is `logo_updated_at` to
+  the millisecond. The audit trail never keeps `logo_file` (`SKIP` in `src/shared/audit.js`).
+- **On a screen**: `avatar({ project, size })` from `js/ui/avatar.js`: the logo whole (`object-contain`) on its own round
+  neutral surface, so a transparent logo stays transparent; without one (or when it fails to load) the project's own
+  avatar, its task prefix (up to three letters) or the initials of its name, on the same circle. In a list card,
+  `card.avatarNode: (row) => avatar({ project: row, size: 'md' })`.
+
+## Projects (WP3)
+
+- **Tables** (block `03`): `clients`, `client_contacts`, `projects` (soft delete: `deleted_at`, `deleted_by`),
+  `project_members` (role `lead` or `member`; one row a person and project; several leads allowed), `project_links`
+  (`replaces`, `extends`, `migrated_from`), `project_repos` (one primary a project, kept by the service) and
+  `project_stack`. A Legacy stub may have no client, type, engagement or prefix; every other project needs them.
+- **Membership is read in one place**: `projectsService.roleOf(userId, projectId)` in
+  `src/modules/projects/projects.service.js` resolves `'lead'`, `'member'` or `null` (a deleted project: `null`). WP4
+  (who logs a deployment), WP6 (`vault.access.js`) and WP8 (who edits a task) call it; nothing else reads
+  `project_members` for a rule. `canEdit(ctx, role)` (an administrator, a lead or a member) and `canManage(ctx, role)` (an
+  administrator or a lead) are exported beside it; `ctx` is `contextOf(req)`: `{ actor, userId, fullAccess }`.
+- **The rules** (all in the service): everyone with `projects.list` view sees every project; an administrator, a lead or a
+  member edits the project, its repos and its stack; only an administrator or a lead manages members and links, changes
+  the logo and takes a project out of the completed category (Reopen); deleting is `projects.list` delete and an
+  administrator; a project in the planned, active or on-hold category keeps at least one lead (409 `LAST_LEAD`); the task
+  prefix is 2 to 6 capitals, unique (409 `DUPLICATE_TASK_PREFIX`) and fixed once `task_counter > 0` (409
+  `PREFIX_LOCKED`); a link never points to its own project.
+- **Completion**: entering the completed category sets `completed_at` (now); leaving it clears it; the trail keeps each
+  change of `completed_on`, so the first completion is the earliest such row. Reopen (`POST /api/projects/:id/reopen`)
+  moves the project to the active category's system status.
+- **Legacy stubs**: `POST /api/projects/legacy` (a name and, optionally, a client) takes the legacy category's system
+  status. The Projects list and Works Done leave the legacy category out; the list's Status filter asks for it.
+- **The Activity tab** (`GET /api/projects/:id/activity`, 10 a page) reads the audit trail by record id: `projects`
+  `'<id>'`; `project_members`, `project_repos` and `project_stack` `'<id>/<child>'`; `project_links` `'<from>><to>'`. A
+  package that adds a child table to a project (WP4's environments) records its rows the same way (`'<projectId>/<id>'`)
+  and adds its table and wording to `projectsRepo.activity` and `describe` in the service.
+- **Clients** (`projects.clients`): a unique name; a client with projects (deleted ones included) is never deleted (409
+  `CLIENT_HAS_PROJECTS`); the first contact by its order is the main contact.
+- **Screens**: `js/sections/projects.js` (the list; New Project lands on the new record's Members tab with the Set Up This
+  Project strip, `?new=1`), `project-record.js` (`#projects/:id/:tab`), `clients.js`, `works-done.js`, and
+  `projects-common.js` (the project form, the Logo row, New Legacy Stub). The record's tabs are Overview, Members, Repos,
+  Stack, Links and Activity; WP4 adds Environments and Deployments (and fills Where It Runs and the strip's steps), WP6
+  Secrets, WP8 Tasks.
+- **Printouts** (`projects.printouts.js`): `GET /api/projects/:id/print` (`project-sheet`; its environments section is
+  empty until WP4) and `GET /api/projects/works-done/print` (`works-done-report`, the page's filters, not paged), each with
+  its screen's view privilege.
+- **Grants** (`004_projects.sql`): the Developer role has `projects.list` view, add and edit, `projects.clients` view and
+  `projects.works-done` view. Clients are changed and projects deleted by administrators.
 
 ### The vault
 
