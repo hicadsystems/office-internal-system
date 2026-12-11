@@ -46,6 +46,17 @@ with a colour from the design's tokens. Only administrators change them. The row
 rows** (a lock in the list): they cannot be deleted and their code and category cannot change, but they can be renamed
 and recoloured. A row in use is never deleted: it is made inactive.
 
+**Projects** (WP3) are one record from start to delivery: Projects (every project but the Legacy stubs, which the Status
+filter shows), a project's record with its Overview, Members, Repos, Stack, Links and Activity tabs, **Clients** with
+their contacts, and **Works Done** (the completed category, newest first). Every Developer sees every project; its
+members, its leads and administrators edit it, its repos and its stack; only its leads and administrators manage its
+members and links, change its logo and reopen it; only administrators delete one (a soft delete). A project may have
+more than one lead, and one at work keeps at least one. Entering the completed category sets the completion date and
+leaving it clears it (the audit trail keeps the first). A project's optional **logo** (JPEG, PNG or WebP, at most 2 MB,
+never SVG; kept as a 256 px PNG with its transparency in `storage/logos/`, backed up with the database) is its avatar
+everywhere. **New Legacy Stub** records an old system with only a name. Print is the project sheet on a record and the
+works done report on Works Done.
+
 **Printouts** (P1) are PDFs made on the server from D3's approved templates (`src/templates/printouts/`, Handlebars)
 by Chromium (`src/shared/printouts/`, `renderPdf`), and opened in the app's own preview (`js/ui/pdf-preview.js`):
 Close, Download PDF and Print, never a new tab. On a desktop the browser's own viewer shows the PDF with its toolbar
@@ -186,11 +197,15 @@ invented and exists nowhere but development:
 | Username | Password | Role | Notes |
 |---|---|---|---|
 | `admin` | `Admin123` | Administrator | `admin@ois.example` |
-| `lead1` | `Lead1234` | Developer | `lead1@ois.example`; leads projects once WP3 is merged |
-| `dev1` | `Dev12345` | Developer | `dev1@ois.example` |
-| `dev2` | `Dev23456` | Developer | `dev2@ois.example` |
+| `lead1` | `Lead1234` | Developer | `lead1@ois.example`; leads Fleet Tracker and Greenfield Results (WP3) |
+| `dev1` | `Dev12345` | Developer | `dev1@ois.example`; a member of Fleet Tracker |
+| `dev2` | `Dev23456` | Developer | `dev2@ois.example`; leads the other demo projects (not Fleet Tracker or Greenfield Results) |
 | `locked1` | `Locked123` | Developer | locked for a day after too many wrong passwords (an administrator can unlock it) |
 | `inactive1` | `Inactive123` | Developer | deactivated |
+
+The demo projects (`src/db/seeds/demo/004_projects.sql`) are at every stage: in progress, in QA, planned, on hold,
+completed (two, in Works Done), cancelled, and a Legacy stub (Old Payroll (Access)) that Payroll Migration replaces.
+The demo administrator is on no project: an administrator reaches every project anyway.
 
 Each has two-step sign-in on, with a fixed demo secret that `src/db/seeds/demo/002_accounts.js` writes (encrypted
 with this machine's vault key, so run `npm run vault:keygen` before `npm run migrate:fresh`). The secrets are listed in

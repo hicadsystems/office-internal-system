@@ -12,7 +12,13 @@
  * The photo fills the circle (object-cover). If it cannot be loaded (removed, a missing file, the network) the
  * initials take its place: a listener, never an on*= attribute (the CSP forbids them). The photo is served only to
  * signed-in users by GET /api/profile/photo/:userId, the version in its URL, so a new photo shows at once.
- * WP3 adds `project` beside `person` (a project's logo, else its current avatar), on the same circle.
+ * A project (WP3, owner 10/12/2026: a project's logo is its avatar everywhere) is drawn by the same component:
+ *   avatar({ project, size })
+ *     project   { name, taskPrefix, logoUrl } as the API returns a project (projectDto); logoUrl null: the project's own
+ *               avatar, its task prefix (up to three letters) or, without one, the initials of its name
+ *   The logo sits whole (object-contain) on its own round surface, so a transparent logo keeps its transparency (owner
+ *   decision 3); served only to signed-in users by GET /api/projects/:id/logo, the version in its URL. A logo that
+ *   cannot be loaded falls back to the project's own avatar, as a photo does.
  *
  * Same on a phone, except 'xl' drops to 56 px.
  */
@@ -29,6 +35,8 @@ const SIZES = {
 };
 
 const CIRCLE = 'flex flex-none items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-brand-fill to-brand-deep font-semibold text-on-fill shadow-sm ring-2 ring-background';
+// a project's logo: its own neutral round surface (never the brand gradient), so a transparent logo stays transparent
+const LOGO_SURFACE = 'flex flex-none items-center justify-center overflow-hidden rounded-full bg-background shadow-sm ring-1 ring-border';
 
 export function initialsOf(name = '') {
   const words = String(name).trim().split(/\s+/).filter(Boolean);
@@ -36,7 +44,14 @@ export function initialsOf(name = '') {
   return words.length ? words[0].slice(0, 2).toUpperCase() : '?';
 }
 
-export function avatar({ person = null, name = '', initials, src, size = 'base', className = '' } = {}) {
+/** A project's own avatar: its task prefix (up to three letters), or the initials of its name. */
+export function projectInitials(project = {}) {
+  const prefix = String(project.taskPrefix || '').trim();
+  return prefix ? prefix.slice(0, 3).toUpperCase() : initialsOf(project.name || '');
+}
+
+export function avatar({ person = null, project = null, name = '', initials, src, size = 'base', className = '' } = {}) {
+  if (project) return projectAvatar(project, { initials, size, className });
   const who = person ? person.fullName || person.username || '' : name;
   const photo = person ? person.photoUrl || null : src || null;
   const letters = initials || initialsOf(who);
@@ -56,6 +71,26 @@ export function avatar({ person = null, name = '', initials, src, size = 'base',
   const img = h('img', { src: photo, alt: '', className: 'h-full w-full object-cover', decoding: 'async', draggable: 'false' });
   img.addEventListener('error', showInitials, { once: true });
   node.setAttribute('aria-hidden', 'true');
+  node.appendChild(img);
+  return node;
+}
+
+function projectAvatar(project, { initials, size, className }) {
+  const letters = initials || projectInitials(project);
+  const logo = project.logoUrl || null;
+  const sized = SIZES[size] || SIZES.base;
+  const node = h('span', { className: cx(logo ? LOGO_SURFACE : CIRCLE, sized, className), dataset: { avatar: logo ? 'logo' : 'project' }, 'aria-hidden': 'true' });
+  const showOwn = () => {
+    node.dataset.avatar = 'project';
+    node.className = cx(CIRCLE, sized, className);
+    node.replaceChildren(document.createTextNode(letters));
+  };
+  if (!logo) {
+    showOwn();
+    return node;
+  }
+  const img = h('img', { src: logo, alt: '', className: 'h-full w-full object-contain', decoding: 'async', draggable: 'false' });
+  img.addEventListener('error', showOwn, { once: true });
   node.appendChild(img);
   return node;
 }

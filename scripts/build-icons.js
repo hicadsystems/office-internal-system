@@ -34,6 +34,8 @@ const ICONS = [
   'smartphone', 'mail', 'arrow-right', 'shield-alert',
   // Static Tables (WP2): the colour swatches and the Production pill
   'palette', 'shield',
+  // projects (WP3): Legacy stubs, repos, the stack, links, members, client contacts
+  'archive', 'git-branch', 'star', 'layers', 'link', 'unlink', 'user-minus', 'phone', 'external-link',
   // light and dark
   'sun', 'moon',
 ];

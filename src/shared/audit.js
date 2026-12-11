@@ -13,7 +13,7 @@
  *
  *   actor     who did it: { userId, username, ip, userAgent } (req.actor, set by requireAuth)
  *   action    INSERT | UPDATE | DELETE | SIGN IN | SIGN OUT | LOCK | UNLOCK | SIGN IN FAILED | LOCKOUT
- *             | PHOTO_SET | PHOTO_REMOVE (and the vault's own, below)
+ *             | PHOTO_SET | PHOTO_REMOVE | LOGO_SET | LOGO_REMOVE (and the vault's own, below)
  *   table     the table changed (null for session events)
  *   recordId  the record's key: a row id, a username
  *   before    the row before the change (UPDATE, DELETE)
@@ -28,17 +28,19 @@
 // the vault's own events (REVEAL, GRANT, REVOKE, WIPE, ROTATE) are listed now so WP6 adds no shared line
 // WP1: a refused sign-in (SIGN IN FAILED), an account locked by too many of them (LOCKOUT), and a profile photo set,
 // replaced or removed (PHOTO_SET, PHOTO_REMOVE)
+// WP3: a project's logo set, replaced or removed (LOGO_SET, LOGO_REMOVE)
 const ACTIONS = Object.freeze([
   'INSERT', 'UPDATE', 'DELETE', 'SIGN IN', 'SIGN OUT', 'LOCK', 'UNLOCK',
   'REVEAL', 'GRANT', 'REVOKE', 'WIPE', 'ROTATE',
   'SIGN IN FAILED', 'LOCKOUT', 'PHOTO_SET', 'PHOTO_REMOVE',
+  'LOGO_SET', 'LOGO_REMOVE',
 ]);
 
 // never written to the trail: anything named like a password, a secret, a token, a hash or a one-time code, and the
 // vault's payload columns. A plain `code` (a lookup row's code) is kept. A profile photo's file name (photo_file) is
-// never kept either: the trail says only whether a photo exists.
+// never kept either: the trail says only whether a photo exists; nor is a project logo's (logo_file, WP3).
 const SECRET = /(password|passwd|secret|token|hash|ciphertext|auth_tag|totp|recovery|otp|_code$|^iv$|^key_material)/i;
-const SKIP = new Set(['created_at', 'updated_at', 'created_by', 'last_seen_at', 'last_login_at', 'photo_file', 'photo_updated_at']);
+const SKIP = new Set(['created_at', 'updated_at', 'created_by', 'last_seen_at', 'last_login_at', 'photo_file', 'photo_updated_at', 'logo_file', 'logo_updated_at']);
 const MAX_VALUE = 500;
 
 function plain(value) {

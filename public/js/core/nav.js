@@ -41,9 +41,10 @@ export const AREAS = [
     label: 'Work',
     modules: [
       { key: 'dashboard', label: 'Dashboard', short: 'Home', icon: 'layout-dashboard', href: 'dashboard', tabs: [] },
-      { key: 'projects', label: 'Projects', short: 'Projects', icon: 'folder-kanban', soon: true, tabs: [] },
-      { key: 'clients', label: 'Clients', short: 'Clients', icon: 'building-2', soon: true, tabs: [] },
-      { key: 'works-done', label: 'Works Done', short: 'Works Done', icon: 'circle-check', soon: true, tabs: [] },
+      // WP3: projects, clients and works done
+      { key: 'projects', label: 'Projects', short: 'Projects', icon: 'folder-kanban', href: 'projects', tabs: [] },
+      { key: 'clients', label: 'Clients', short: 'Clients', icon: 'building-2', href: 'clients', tabs: [] },
+      { key: 'works-done', label: 'Works Done', short: 'Works Done', icon: 'circle-check', href: 'works-done', tabs: [] },
       { key: 'tasks', label: 'Tasks', short: 'Tasks', icon: 'list-checks', soon: true, tabs: [] },
     ],
   },
@@ -111,6 +112,12 @@ export function findModule(key) {
  */
 export const PAGES = [
   { pattern: 'dashboard', module: 'dashboard', title: 'Dashboard', subtitle: 'The office at a glance', short: 'Home', screen: 'dashboard.home', view: { file: 'dashboard.js', mount: 'mountDashboard' } },
+  // WP3: projects, a project's record (its tab in the path), clients and works done
+  { pattern: 'projects', module: 'projects', title: 'Projects', subtitle: 'Every project from planned to delivered; Works Done lists the completed ones', short: 'Projects', screen: 'projects.list', view: { file: 'projects.js', mount: 'mountProjects' } },
+  { pattern: 'projects/:id', module: 'projects', title: 'Project', short: 'Project', back: 'projects', screen: 'projects.list', view: { file: 'project-record.js', mount: 'mountProjectRecord' } },
+  { pattern: 'projects/:id/:tab', module: 'projects', title: 'Project', short: 'Project', back: 'projects', screen: 'projects.list', view: { file: 'project-record.js', mount: 'mountProjectRecord' } },
+  { pattern: 'clients', module: 'clients', title: 'Clients', subtitle: 'The companies we build for, and who to talk to there', short: 'Clients', screen: 'projects.clients', view: { file: 'clients.js', mount: 'mountClients' } },
+  { pattern: 'works-done', module: 'works-done', title: 'Works Done', subtitle: 'Every completed project, newest first: the list we show prospective clients', short: 'Works Done', screen: 'projects.works-done', view: { file: 'works-done.js', mount: 'mountWorksDone' } },
   ...TABLES.map((t) => ({
     pattern: `tables/${t.slug}`,
     module: 'tables',
@@ -138,7 +145,7 @@ export const PAGES = [
 // (Projects, Tasks and the Vault join it as their packages arrive; D1 sets the final five)
 export const BOTTOM = [
   { key: 'dashboard', label: 'Home', icon: 'house', href: 'dashboard' },
-  { key: 'projects', label: 'Projects', icon: 'folder-kanban', href: 'soon/projects' },
+  { key: 'projects', label: 'Projects', icon: 'folder-kanban', href: 'projects' },
   { key: 'tasks', label: 'Tasks', icon: 'list-checks', href: 'soon/tasks' },
   { key: 'vault', label: 'Vault', icon: 'key-round', href: 'soon/vault' },
   { key: 'more', label: 'More', icon: 'layout-grid' },
