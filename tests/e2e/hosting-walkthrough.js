@@ -247,7 +247,8 @@ async function apiChecks(pages, db) {
   check(removed.status === 200 && (await t.api(admin, 'GET', `/api/hosting/domains/${doomed.body.data.id}`)).status === 404 && Number(links.n) === 0,
     'an administrator deletes a domain: it is gone, with its environment links');
   const [[delRow]] = await db.query("SELECT changes FROM audit_trail WHERE table_name = 'domains' AND action = 'DELETE' AND record_id = ?", [String(doomed.body.data.id)]);
-  check(delRow && String(delRow.changes).includes(`${TAG}-gone.example`), 'the audit trail keeps what it was');
+  // changes is a JSON column: the driver returns it parsed
+  check(delRow && JSON.stringify(delRow.changes || '').includes(`${TAG}-gone.example`), 'the audit trail keeps what it was');
 
   section('The reminder settings');
   const groups = (await t.api(admin, 'GET', '/api/settings')).body.data;
