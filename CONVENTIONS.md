@@ -653,6 +653,38 @@ The vault is the highest-risk module. These rules come from the plan (sections 2
 - **No real secret ever leaves the vault**: not in seeds, tests, fixtures, printouts, guide pictures, reports or
   commits. Demo secrets are made by a script with a development key, outside production.
 
+## Search and imports (WP5)
+
+- **No tables** (block `05` unused) and **no seed**: the search reads the other modules' tables, and an import writes
+  through their repos.
+- **Search** (`src/modules/search/`, `GET /api/search?q=`): 2 characters at least (422), at most 100 kept; MySQL `LIKE`
+  with its own characters escaped, ordered exact match, then a match at the start, then by name. At most `SEARCH_LIMIT`
+  (5) of each kind, in a fixed order: projects (name, task prefix), clients (name), servers (name, `servers.address`),
+  environments (`environments.url`), domains (name) and repos (`project_repos.url`). The route is open to anyone who may
+  view one of the searched screens (`requireAnyPrivilege`); the service returns each kind only to a person who may view
+  its screen (an environment needs `projects.environments` and `projects.list`), and a server's "runs" list only to one
+  who may view projects. A Legacy stub is left out of the project results, as every list leaves it out; a soft-deleted
+  project and its environments and repos are never found. **The vault is never searched.** A project travels as
+  `projectDto` (on a project, an environment and a repo). The palette (`js/shell/search-palette.js`) asks the server from 2
+  characters and shows two groups, as the demo: Screens, then Records; a project's and an environment's row shows the
+  project's avatar. A client's result opens `#clients?open=<id>`, a domain's `#domains?open=<id>`.
+- **Imports** (`src/modules/imports/`, `#admin/imports`, `js/sections/admin-imports.js`): privileges `imports.clients`,
+  `imports.projects` and `imports.servers` (`add`), granted to no Developer. The columns of each template live once, in
+  `imports.types.js`. `GET /api/imports` (the types the person may run), `GET /api/imports/:type/template`, `POST
+  /api/imports/:type/review`, `POST /api/imports/:type/problems` and `POST /api/imports/:type?expect=N`: a file is the
+  request's raw bytes (`api.postBytes`), an `.xlsx` of at most 5 MB (413 `IMPORT_TOO_LARGE`), written to
+  `storage/imports/` under a random name, read there and deleted at once, whatever happens. Nothing of it is kept: the
+  browser keeps the chosen file and sends it again for the problem rows and the import, and the server checks every row
+  again then. The columns are matched by header (any order or case; a column the template lacks is ignored; a missing
+  required one refuses the file, 422). Lookups are matched by code or name, any case (the lead by username); one not
+  found or not active, a value too long, a bad date (`dd/mm/yyyy`, or a real Excel date), a duplicate on file or in the
+  file (the later row) is a problem row, never a guess and never cut. The import writes the ready rows in **one
+  transaction** with the owning modules' repos (`projects.repo.js`, `hosting.repo.js`) and the same audit rows as New
+  Client (with its contact), New Project (with its lead) and New Server; when the ready count differs from the one the
+  person confirmed (`expect`), or a unique key refuses a row, nothing is saved (409 `IMPORT_CHANGED`) and the page reviews
+  the file again. The review's problem rows, its ready rows and the imported records are paged 10 at a time in the
+  browser, from the review the server returned (see the WP5 report, *Rule changes*).
+
 ## Sprints, time and billing
 
 Brought into scope by the owner (03/12/2026): the plan's "a task board is enough" (section 10) no longer holds. D4

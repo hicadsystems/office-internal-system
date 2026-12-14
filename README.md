@@ -68,6 +68,16 @@ a domain, a hand-renewed certificate or a server renews (the `hosting.reminder_d
 settings), once per item. Print is the server sheet on a server, the **Renewals Report** on Servers and Domains (the next
 90 days by default), and the project sheet now lists each environment with its last deployment.
 
+**Search and imports** (WP5): **Ctrl K** (the top bar's search, the phone header's search button) finds screens and,
+from 2 characters, records: projects (by name or task prefix), clients, servers by name or **IP** (each saying what runs
+on it), environments and repos by **URL**, and domains. It returns only what the person may view, never anything from the
+vault, and each result opens its record. **Administration → Imports** (administrators only) loads clients, projects and
+servers from Excel: pick the type, **Download Template**, **Choose File**; every row is read and checked first (problem
+rows by row, field and problem, and **Download** gives them as a file to fix); **Import** writes the ready rows in one
+transaction, each with its audit row. Lookups (a client, a status, a type, a lead) are matched by code or name; one not
+found is a problem row, never a guess. The file is at most 5 MB and is deleted from `storage/imports/` as soon as it has
+been read.
+
 **Printouts** (P1) are PDFs made on the server from D3's approved templates (`src/templates/printouts/`, Handlebars)
 by Chromium (`src/shared/printouts/`, `renderPdf`), and opened in the app's own preview (`js/ui/pdf-preview.js`):
 Close, Download PDF and Print, never a new tab. On a desktop the browser's own viewer shows the PDF with its toolbar
