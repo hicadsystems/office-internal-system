@@ -8,8 +8,9 @@
  * client, type and leads; Print (D3's project sheet in the app's preview), Edit (a member, a lead or an administrator)
  * and Reopen on a completed project (a lead or an administrator). A Legacy stub shows its note. Right after New
  * Project (?new=1) the Set Up This Project strip shows what is left to do.
- * The tabs (chips on a phone): Overview (details, Where It Runs), Members, Repos, Stack, Links and Activity.
- * Environments and Deployments (WP4), Secrets (WP6) and Tasks (WP8) join as their packages arrive.
+ * The tabs (chips on a phone): Overview (details, Where It Runs), Members, Repos, Stack, Environments and Deployments
+ * (WP4: project-environments.js, with the projects.environments view privilege), Links and Activity. Secrets (WP6)
+ * and Tasks (WP8) join as their packages arrive.
  *
  * What a person may do comes from the record (`me`: role, canEdit, canManage), which the server works out with the
  * same rules it enforces: members and links are an administrator's or a lead's; repos and the stack any member's.
@@ -35,12 +36,14 @@ import { openPdfPreview } from '../ui/pdf-preview.js';
 import { CARD } from '../ui/classes.js';
 import { stamp } from './admin-common.js';
 import { statusPill, openProjectForm, dmy } from './projects-common.js';
+import { loadEnvironments, environmentsTab, whereItRuns } from './project-environments.js';
 
 const TABS = [
   ['overview', 'Overview'],
   ['members', 'Members'],
   ['repos', 'Repos'],
   ['stack', 'Stack'],
+  ['environments', 'Environments and Deployments'],
   ['links', 'Links'],
   ['activity', 'Activity'],
 ];
@@ -51,7 +54,10 @@ const noScheme = (url) => String(url || '').replace(/^https?:\/\//i, '');
 
 export async function mountProjectRecord(outlet, { params = {}, query = {} } = {}) {
   const id = Number.parseInt(params.id, 10);
-  let tab = TABS.some(([k]) => k === params.tab) ? params.tab : 'overview';
+  // the environments are WP4's (projects.environments): the tab shows to those who may view them
+  const seeEnvs = can('projects.environments', 'view');
+  const shownTabs = TABS.filter(([k]) => k !== 'environments' || seeEnvs);
+  let tab = shownTabs.some(([k]) => k === params.tab) ? params.tab : 'overview';
   const fresh = query.new === '1';
   const [lookups, meta] = await Promise.all([getLookups(), api.get('/api/projects/meta').then((r) => r.data)]);
   let p;
@@ -62,6 +68,9 @@ export async function mountProjectRecord(outlet, { params = {}, query = {} } = {
     outlet.replaceChildren(card({ body: emptyState({ icon: 'folder-kanban', title: 'Project Not Found', text: 'It may have been deleted.', action: button({ label: 'Back to Projects', href: '#projects', variant: 'outline' }) }), padded: false }));
     return null;
   }
+  // the first page of its environments (WP4): the tab's count, Where It Runs and the Set Up strip read it
+  let envs = seeEnvs ? await loadEnvironments(p.id) : null;
+  const envTotal = () => (envs && envs.meta ? envs.meta.total : 0);
 
   const head = h('div');
   const strip = h('div');
@@ -88,7 +97,7 @@ export async function mountProjectRecord(outlet, { params = {}, query = {} } = {
     document.title = `${p.name} · OIS`;
     drawHead();
     drawStrip();
-    tabs = inPageTabs({ tabs: TABS.map(([key, label]) => ({ key, label, count: p.counts[key] })), active: tab, onChange: setTab });
+    tabs = inPageTabs({ tabs: shownTabs.map(([key, label]) => ({ key, label, count: key === 'environments' ? envTotal() : p.counts[key] })), active: tab, onChange: setTab });
     tabsHolder.replaceChildren(tabs.el);
     drawBody();
   }
@@ -147,12 +156,16 @@ export async function mountProjectRecord(outlet, { params = {}, query = {} } = {
     }
   }
 
-  // ---- Set Up This Project (after New Project): each step links to its tab and ticks when done. The demo's other steps
-  // (Add an environment, Log a deployment, Add a secret to it, Grant production access) join with WP4 and WP6.
+  // ---- Set Up This Project (after New Project): each step links to its tab and ticks when done. The environment and
+  // deployment steps are WP4's; the demo's other two (Add a secret to it, Grant production access) join with WP6.
   function drawStrip() {
     if (!fresh) { strip.replaceChildren(); return; }
     const steps = [
       ['Add members', p.members.length > 1, 'members'],
+      ...(seeEnvs ? [
+        ['Add an environment', envTotal() > 0, 'environments'],
+        ['Log a deployment', !!(envs && envs.data.some((e) => e.lastDeployment)), 'environments'],
+      ] : []),
     ];
     const done = steps.filter((s) => s[1]).length;
     strip.replaceChildren(h('div', { className: cx(CARD, 'mb-4 px-4 py-3'), dataset: { setupStrip: '' } }, [
@@ -170,7 +183,7 @@ export async function mountProjectRecord(outlet, { params = {}, query = {} } = {
   }
 
   function drawBody() {
-    const draw = { overview, members, repos, stack, links, activity }[tab] || overview;
+    const draw = { overview, members, repos, stack, environments, links, activity }[tab] || overview;
     body.replaceChildren(...[].concat(draw()));
   }
 
@@ -190,8 +203,8 @@ export async function mountProjectRecord(outlet, { params = {}, query = {} } = {
     ];
     return h('div', { className: 'grid grid-cols-3 gap-4 phone:grid-cols-1' }, [
       card({ title: 'Details', body: facts(rows), className: 'col-span-2 phone:col-span-1' }),
-      // the environments arrive with WP4 (hosting), which fills this card
-      card({ title: 'Where It Runs', body: h('ul', { className: 'space-y-3 text-sm' }, h('li', { className: 'text-muted-foreground', text: 'No environments yet.' })) }),
+      // each environment's type, URL and last deployment (WP4)
+      card({ title: 'Where It Runs', body: whereItRuns(envs, p.id) }),
     ]);
   }
 
@@ -395,6 +408,15 @@ export async function mountProjectRecord(outlet, { params = {}, query = {} } = {
       }
     } });
     dlg.setFooter([button({ label: 'Cancel', variant: 'outline', onClick: () => dlg.close() }), save]);
+  }
+
+  // ---- Environments and Deployments (WP4: project-environments.js)
+  function environments() {
+    return environmentsTab({
+      project: p,
+      list: envs,
+      onChanged: (next) => { envs = next; tabs.setCount('environments', envTotal()); drawStrip(); },
+    });
   }
 
   // ---- Links

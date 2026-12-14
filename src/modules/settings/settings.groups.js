@@ -43,6 +43,19 @@ const GROUPS = [
         'The Dashboard and the Restore Drill page warn the administrators when no drill is recorded within this time.'),
     ],
   },
+  // WP4: the renewal reminders (seeded by 005_hosting.sql; the daily job hosting.renewals reads them). Two whole
+  // numbers, the first above the second, for the demo's one "30 and 7 days before" row.
+  {
+    key: 'hosting',
+    label: 'Hosting',
+    items: [
+      item('hosting.reminder_days', 'First renewal reminder', 'days',
+        'Domains, hand-renewed SSL and servers are e-mailed to the administrators and the leads of the projects they serve this many days before they renew.',
+        { above: 'hosting.reminder_days_final' }),
+      item('hosting.reminder_days_final', 'Second renewal reminder', 'days',
+        'The second reminder, this many days before. It is fewer days than the first.'),
+    ],
+  },
   // WP2: the company's time zone (seeded by 003_lookups.sql); the printouts' footer prints its time in it
   {
     key: 'system',

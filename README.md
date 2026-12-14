@@ -57,6 +57,17 @@ never SVG; kept as a 256 px PNG with its transparency in `storage/logos/`, backe
 everywhere. **New Legacy Stub** records an old system with only a name. Print is the project sheet on a record and the
 works done report on Works Done.
 
+**Hosting** (WP4): **Servers** (the VPSs and hosting accounts projects share, with "What Runs Here"; their credentials
+live once, in the vault), each project's **Environments and Deployments** tab (type, lifecycle and an append-only
+deployment history, with **Log Deployment** in one click), and **Domains** (soonest first, with expiry pills at 30 and
+7 days, the SSL certificates renewed by hand, the environments each serves and **Mark Renewed**). Every Developer sees
+them; an administrator or the project's lead adds and decommissions environments; the project's members, its leads and
+administrators log deployments, which are never changed or deleted; a server any environment names is never deleted.
+The daily job `hosting.renewals` e-mails the administrators and the leads of the projects concerned 30 and 7 days before
+a domain, a hand-renewed certificate or a server renews (the `hosting.reminder_days` and `hosting.reminder_days_final`
+settings), once per item. Print is the server sheet on a server, the **Renewals Report** on Servers and Domains (the next
+90 days by default), and the project sheet now lists each environment with its last deployment.
+
 **Printouts** (P1) are PDFs made on the server from D3's approved templates (`src/templates/printouts/`, Handlebars)
 by Chromium (`src/shared/printouts/`, `renderPdf`), and opened in the app's own preview (`js/ui/pdf-preview.js`):
 Close, Download PDF and Print, never a new tab. On a desktop the browser's own viewer shows the PDF with its toolbar
@@ -206,6 +217,9 @@ invented and exists nowhere but development:
 The demo projects (`src/db/seeds/demo/004_projects.sql`) are at every stage: in progress, in QA, planned, on hold,
 completed (two, in Works Done), cancelled, and a Legacy stub (Old Payroll (Access)) that Payroll Migration replaces.
 The demo administrator is on no project: an administrator reaches every project anyway.
+The demo hosting (`src/db/seeds/demo/005_hosting.sql`) has five servers, environments on several projects (two of them
+decommissioned) with their deployments, and domains counted from the day it is seeded: one due in 5 days, one in 24 (with
+its SSL renewed by hand) and one expired.
 
 Each has two-step sign-in on, with a fixed demo secret that `src/db/seeds/demo/002_accounts.js` writes (encrypted
 with this machine's vault key, so run `npm run vault:keygen` before `npm run migrate:fresh`). The secrets are listed in
