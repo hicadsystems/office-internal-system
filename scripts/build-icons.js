@@ -38,6 +38,8 @@ const ICONS = [
   'archive', 'git-branch', 'star', 'layers', 'link', 'unlink', 'user-minus', 'phone', 'external-link',
   // hosting (WP4): Log Deployment, the expiry pills, Mark Renewed
   'rocket', 'clock', 'calendar-check',
+  // imports (WP5): Choose File and Import
+  'file-up', 'file-check',
   // light and dark
   'sun', 'moon',
 ];

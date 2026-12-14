@@ -71,6 +71,8 @@ export const AREAS = [
       { key: 'users', label: 'Users', short: 'Users', icon: 'users', href: 'admin/users', tabs: [] },
       { key: 'roles', label: 'Roles', short: 'Roles', icon: 'shield-user', href: 'admin/roles', tabs: [] },
       { key: 'audit', label: 'Audit Trail', short: 'Audit', icon: 'history', href: 'admin/audit', tabs: [] },
+      // WP5: clients, projects and servers from Excel (administrators only)
+      { key: 'imports', label: 'Imports', short: 'Imports', icon: 'file-up', href: 'admin/imports', tabs: [] },
       // one tab and page per table (TABLES above); each is its own privilege, screen tables.<slug>
       { key: 'tables', label: 'Static Tables', short: 'Tables', icon: 'database', soon: true, tabs: [] },
       { key: 'settings', label: 'Settings', short: 'Settings', icon: 'sliders-horizontal', href: 'admin/settings', tabs: [] },
@@ -136,6 +138,8 @@ export const PAGES = [
   { pattern: 'admin/users', module: 'users', title: 'Manage Users', subtitle: 'Accounts that can sign in', short: 'Users', screen: 'admin.users', view: { file: 'admin-users.js', mount: 'mountAdminUsers' } },
   { pattern: 'admin/roles', module: 'roles', title: 'Manage Roles', subtitle: 'What each role may open and change', short: 'Roles', screen: 'admin.roles', view: { file: 'admin-roles.js', mount: 'mountAdminRoles' } },
   { pattern: 'admin/audit', module: 'audit', title: 'Audit Trail', subtitle: 'Every action and change, newest first', short: 'Audit', screen: 'admin.audit', view: { file: 'admin-audit.js', mount: 'mountAdminAudit' } },
+  // WP5: one page for the three imports; it opens with imports.clients add (each type's own grant picks its tab)
+  { pattern: 'admin/imports', module: 'imports', title: 'Imports', subtitle: 'Load clients, projects and servers from Excel. Every row is checked before anything is saved.', short: 'Imports', screen: 'imports.clients', action: 'add', view: { file: 'admin-imports.js', mount: 'mountImports' } },
   { pattern: 'admin/settings', module: 'settings', title: 'Settings', subtitle: 'Values the business may change', short: 'Settings', screen: 'admin.settings', view: { file: 'admin-settings.js', mount: 'mountAdminSettings' } },
   {
     // "Coming in a Later Release" (drawn by the shell; shown to full-access roles only)

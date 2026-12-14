@@ -85,11 +85,13 @@ function parseFilenameFromDisposition(disposition) {
   return match ? match[1] : null;
 }
 
-export async function fetchBlob(url) {
+// a file to download; `bytes` (a Blob or File) is sent as the body of a POST, as the imports' problem-rows file (WP5)
+export async function fetchBlob(url, { method = 'GET', bytes = undefined } = {}) {
   const response = await send(url, {
-    method: 'GET',
+    method,
     credentials: 'same-origin',
-    headers: buildHeaders(),
+    headers: buildHeaders(bytes === undefined ? {} : { 'Content-Type': 'application/octet-stream' }),
+    body: bytes,
   });
 
   if (response.status === 401) {
@@ -118,8 +120,8 @@ export async function fetchBlob(url) {
   return { blob, mimeType, fileName };
 }
 
-export async function downloadFile(url, fallbackName = 'download') {
-  const { blob, fileName } = await fetchBlob(url);
+export async function downloadFile(url, fallbackName = 'download', options = {}) {
+  const { blob, fileName } = await fetchBlob(url, options);
   const objectUrl = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = objectUrl;
@@ -138,6 +140,8 @@ export const api = {
   upload: (url, formData, opts) => request(url, { ...opts, method: 'POST', body: formData, isFormData: true }),
   // a file's own bytes as the body (a profile photo): the server reads its type from the bytes
   putBytes: (url, blob, opts) => request(url, { ...opts, method: 'PUT', body: blob, isBytes: true }),
+  // a file's own bytes as the body of a POST (an import's file, WP5)
+  postBytes: (url, blob, opts) => request(url, { ...opts, method: 'POST', body: blob, isBytes: true }),
   fetchBlob,
   downloadFile,
 };
