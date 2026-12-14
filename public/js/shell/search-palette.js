@@ -1,20 +1,64 @@
 /*
  * search palette (Ctrl K, Cmd K on a Mac; the top bar's and the phone
  * header's search buttons). Finds screens (from core/nav.js, Soon modules
- * included). WP5 adds projects, clients, repos, URLs, domains and server IPs
- * from the server. Arrow keys move, Enter opens, Esc closes.
+ * included) and, from 2 characters, records from the server (WP5, GET
+ * /api/search): projects, clients, servers by name or IP (with what runs on
+ * them), environments and repos by URL, and domains, only those the person may
+ * view, never anything from the vault. Two groups, as the demo: Screens, then
+ * Records. A record's row opens its record; a project's and an environment's
+ * row shows the project's avatar (its logo when it has one). Arrow keys move,
+ * Enter opens, Esc closes.
  *
  * Desktop: a dialog near the top of the window. Phones: full screen.
  *
  *   openPalette()   (registered with core/search.js setSearchHandler by the shell)
  */
 import { AREAS } from '../core/nav.js';
-import { moduleVisible, moduleHref, visibleTabs } from '../core/access.js';
+import { moduleVisible, moduleHref, visibleTabs, can } from '../core/access.js';
+import { api } from '../core/api.js';
 import { icon } from '../core/icons.js';
 import { navigate } from '../core/router.js';
+import { formatDisplayDate } from '../core/dates.js';
 import { h, cx, fill } from '../ui/html.js';
 import { emptyState } from '../ui/empty-state.js';
 import { pillClass } from '../ui/pill.js';
+import { avatar } from '../ui/avatar.js';
+
+// the server's search needs 2 characters (src/modules/search); it searches only what these screens show
+const MIN_RECORD_QUERY = 2;
+const RECORD_SCREENS = ['projects.list', 'projects.clients', 'hosting.servers', 'projects.environments', 'hosting.domains'];
+const mayFindRecords = () => RECORD_SCREENS.some((s) => can(s, 'view'));
+const noScheme = (url) => String(url || '').replace(/^https?:\/\//i, '');
+
+// a record from GET /api/search as a palette row: its label, the line under it, where it opens, and its icon or avatar
+function recordItem(r) {
+  switch (r.kind) {
+    case 'project':
+      return { label: r.label, sub: `Project${r.client ? ` · ${r.client}` : ''}`, href: `projects/${r.id}`, project: r.project };
+    case 'client':
+      return { label: r.label, sub: 'Client', href: `clients?open=${r.id}`, icon: 'building-2' };
+    case 'server':
+      return {
+        label: r.label,
+        sub: `Server · ${r.address}${r.runs ? ` · runs ${r.runs.join(', ') || 'nothing'}` : ''}`,
+        href: `servers/${r.id}`,
+        icon: 'server',
+      };
+    case 'environment':
+      return {
+        label: noScheme(r.label),
+        sub: `${r.type} · ${r.project.name} · on ${r.server.name}${r.lifecycle === 'decommissioned' ? ' · Decommissioned' : ''}`,
+        href: `projects/${r.project.id}/environments`,
+        project: r.project,
+      };
+    case 'domain':
+      return { label: r.label, sub: `Domain${r.expiryDate ? ` · expires ${formatDisplayDate(r.expiryDate)}` : ''}`, href: `domains?open=${r.id}`, icon: 'globe' };
+    case 'repo':
+      return { label: noScheme(r.label), sub: `Repo · ${r.project.name}`, href: `projects/${r.project.id}/repos`, icon: 'git-branch' };
+    default:
+      return null;
+  }
+}
 
 // the screens the person may open (core/access.js)
 function screens() {
@@ -37,13 +81,17 @@ export function openPalette() {
   let items = [];
   let at = 0;
   const lastFocus = document.activeElement;
+  // the records found for `records.q` (null while none are asked for); one request at a time, the newest wins
+  let records = { q: '', list: null, failed: false };
+  let timer = null;
+  let asked = 0;
 
   const input = h('input', {
     type: 'text',
     autocomplete: 'off',
     spellcheck: 'false',
-    placeholder: 'Search screens',
-    'aria-label': 'Search screens',
+    placeholder: mayFindRecords() ? 'Search projects, clients, repos, URLs, domains, server IPs' : 'Search screens',
+    'aria-label': 'Search',
     role: 'combobox',
     'aria-expanded': 'true',
     'aria-controls': 'palette-results',
@@ -74,6 +122,8 @@ export function openPalette() {
   function close() {
     if (!open) return;
     open = null;
+    clearTimeout(timer);
+    asked += 1;
     overlay.remove();
     document.querySelectorAll('[data-shell]').forEach((n) => { n.inert = false; });
     document.removeEventListener('keydown', onKey, true);
@@ -87,15 +137,55 @@ export function openPalette() {
     else navigate(`#${item.href}`);
   }
 
+  // asks the server for the records matching the box (after a short pause in typing), then draws again
+  function findRecords() {
+    clearTimeout(timer);
+    const q = input.value.trim();
+    if (!mayFindRecords() || q.length < MIN_RECORD_QUERY) {
+      records = { q: '', list: null, failed: false };
+      return;
+    }
+    if (records.q === q) return;
+    records = { q, list: null, failed: false };
+    const mine = ++asked;
+    timer = setTimeout(async () => {
+      try {
+        const res = await api.get(`/api/search?q=${encodeURIComponent(q)}`);
+        if (mine !== asked || !open) return;
+        records = { q, list: (res.data.results || []).map(recordItem).filter(Boolean), failed: false };
+      } catch (_) {
+        if (mine !== asked || !open) return;
+        records = { q, list: [], failed: true };
+      }
+      draw();
+    }, 180);
+  }
+
   function draw() {
-    const q = input.value.trim().toLowerCase();
-    const found = all.filter((s) => !q || `${s.label} ${s.words}`.toLowerCase().includes(q)).slice(0, q ? 8 : 6);
-    const groups = [['Screens', found]].filter(([, list]) => list.length);
+    const typed = input.value.trim();
+    const q = typed.toLowerCase();
+    // one character: the records need two, so the palette says so (as the demo)
+    if (mayFindRecords() && typed.length > 0 && typed.length < MIN_RECORD_QUERY) {
+      items = [];
+      input.removeAttribute('aria-activedescendant');
+      fill(results, h('p', { className: 'px-3 py-6 text-center text-sm text-muted-foreground', text: 'Type 2 characters or more: a project, a client, a repo or environment URL, a domain, a server\'s name or IP.' }));
+      return;
+    }
+    const found = all.filter((s) => !q || `${s.label} ${s.words}`.toLowerCase().includes(q)).slice(0, q ? 6 : 5);
+    const recs = records.q === typed && records.list ? records.list : [];
+    const groups = [['Screens', found], ['Records', recs]].filter(([, list]) => list.length);
     items = groups.flatMap(([, list]) => list);
     at = Math.max(0, Math.min(at, items.length - 1));
+    const waiting = mayFindRecords() && typed.length >= MIN_RECORD_QUERY && !(records.q === typed && records.list);
     if (!items.length) {
-      fill(results, emptyState({ icon: 'search', title: 'Nothing Matches', text: 'Try another screen name.' }));
       input.removeAttribute('aria-activedescendant');
+      if (waiting) {
+        fill(results, h('p', { className: 'px-3 py-6 text-center text-sm text-muted-foreground', dataset: { searching: '' }, text: 'Searching...' }));
+        return;
+      }
+      fill(results, records.failed
+        ? emptyState({ icon: 'circle-alert', title: 'Search Failed', text: 'The records could not be searched. Try again.' })
+        : emptyState({ icon: 'search', title: 'Nothing Matches', text: mayFindRecords() ? 'Try a project, a client, a domain or a server\'s IP.' : 'Try another screen name.' }));
       return;
     }
     let n = -1;
@@ -114,7 +204,9 @@ export function openPalette() {
           onClick: (e) => { e.preventDefault(); activate(it); },
           onMousemove: () => { if (at !== i) { at = i; paintActive(); } },
         }, [
-          h('span', { className: 'flex h-8 w-8 flex-none items-center justify-center rounded-ctl bg-muted text-muted-foreground' }, icon(it.icon)),
+          it.project
+            ? avatar({ project: it.project, size: 'xs' })
+            : h('span', { className: 'flex h-8 w-8 flex-none items-center justify-center rounded-ctl bg-muted text-muted-foreground' }, icon(it.icon)),
           h('span', { className: 'min-w-0 flex-1' }, [
             h('b', { className: 'block truncate font-medium', text: it.label }),
             it.sub ? h('span', { className: 'block truncate text-xs text-muted-foreground', text: it.sub }) : null,
@@ -149,6 +241,7 @@ export function openPalette() {
 
   input.addEventListener('input', () => {
     at = 0;
+    findRecords();
     draw();
   });
   scrim.addEventListener('click', close);
