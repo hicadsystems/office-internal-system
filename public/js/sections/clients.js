@@ -6,7 +6,8 @@
  * with the grants; a client with projects is never deleted (the server refuses, 409 CLIENT_HAS_PROJECTS).
  * A contact's card opens it for editing or removing (not in the demo: the brief's "contacts").
  *
- *   mountClients(outlet, { info })      (the page's `view` in core/nav.js)
+ *   mountClients(outlet, { info, query })   (the page's `view` in core/nav.js); ?open=<id> opens that client's dialog
+ *                                           (a Ctrl K result, WP5)
  *
  * Export (Excel and CSV) is WP12's: the demo's Export button arrives with it.
  */
@@ -29,7 +30,7 @@ import { rowTooltip } from './admin-common.js';
 
 const TEXTAREA = 'w-full rounded-ctl border border-input bg-background px-3 py-2 text-sm text-foreground shadow-card focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/15';
 
-export async function mountClients(outlet, { info } = {}) {
+export async function mountClients(outlet, { info, query = {} } = {}) {
   const allow = { add: can('projects.clients', 'add'), edit: can('projects.clients', 'edit'), del: can('projects.clients', 'delete') };
   const addBtn = allow.add ? button({ label: 'New Client', icon: 'plus', variant: 'primary', onClick: () => clientForm(null) }) : null;
   const header = pageHeader({ title: info ? info.title : 'Clients', subtitle: info ? info.subtitle : '', actions: addBtn ? [addBtn] : null });
@@ -72,6 +73,7 @@ export async function mountClients(outlet, { info } = {}) {
   });
   rowTooltip(lv.el);
   outlet.replaceChildren(header, tb.el, lv.el);
+  if (query.open) openClient(query.open);
 
   // ---- a client's dialog
   async function openClient(id) {
