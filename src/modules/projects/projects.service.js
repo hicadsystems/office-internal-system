@@ -716,6 +716,21 @@ function describe(row, projectId) {
     const words = `${LINK_WORDS[key][outgoing ? 'out' : 'in']} ${other}`;
     return row.action === 'DELETE' ? `removed the link: ${words}` : `linked it: ${words}`;
   }
+  // WP4: the project's environments and their deployments (src/modules/hosting)
+  if (table === 'environments') {
+    const env = c('environment').to || c('environment').from || 'an environment';
+    const url = c('url').to || c('url').from;
+    const named = url ? `${env} (${url})` : env;
+    const life = c('lifecycle');
+    if (row.action === 'INSERT') return `added the environment ${named}`;
+    if (life.to === 'Decommissioned' && life.from !== life.to) return `decommissioned the environment ${named}`;
+    if (life.to === 'Active' && life.from === 'Decommissioned') return `made the environment ${named} active again`;
+    return `changed the environment ${named}`;
+  }
+  if (table === 'deployments') {
+    const status = c('status').to;
+    return `logged a deployment to ${c('environment').to || 'an environment'}: ${c('version').to || 'a version'}${status ? ` (${status})` : ''}`;
+  }
   return 'changed the project';
 }
 

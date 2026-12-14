@@ -4,7 +4,7 @@
  * The projects module's printouts (WP3), as P1 says a module adds one (CONVENTIONS.md, Printouts):
  *
  *   printSheet(projectId, ctx, generatedBy)       D3's `project-sheet`: the record's facts, members, repos, stack,
- *                                                 environments (empty until WP4 adds them) and links
+ *                                                 environments (each with its last deployment; WP4) and links
  *   printWorksDone(query, generatedBy)            D3's `works-done-report`: the Works Done list the filters match,
  *                                                 not paged, grouped by year (422 TOO_MANY_LINES over 3,000)
  *
@@ -13,6 +13,7 @@
  */
 const printouts = require('../../shared/printouts');
 const service = require('./projects.service');
+const { environmentsSection } = require('../hosting/hosting.printouts');
 
 const CATEGORY_GROUPS = [['frontend', 'Frontend'], ['backend', 'Backend'], ['database', 'Database'], ['hosting', 'Hosting']];
 const stripScheme = (url) => String(url || '').replace(/^https?:\/\//i, '');
@@ -60,7 +61,7 @@ async function printSheet(projectId, ctx, generatedBy) {
       empty: 'No repos yet.',
     },
     stack: CATEGORY_GROUPS.map(([key, label]) => ({ category: label, items: p.stack.filter((s) => s.category === key).map((s) => s.name) })),
-    // the environments arrive with hosting (WP4), which fills this section; until then it is empty
+    // the environments, each with its last deployment (WP4: src/modules/hosting/hosting.printouts.js)
     environments: {
       columns: [
         { label: 'Environment', key: 'type', kind: 'name', w: '14%' },
@@ -70,7 +71,7 @@ async function printSheet(projectId, ctx, generatedBy) {
         { label: 'Last Deployment', key: 'version', w: '18%' },
         { label: 'Deployed', key: 'at', kind: 'datetime', w: '14%' },
       ],
-      rows: [],
+      rows: await environmentsSection(p.id),
       empty: 'No environments recorded yet.',
     },
     links: {

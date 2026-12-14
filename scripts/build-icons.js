@@ -36,6 +36,8 @@ const ICONS = [
   'palette', 'shield',
   // projects (WP3): Legacy stubs, repos, the stack, links, members, client contacts
   'archive', 'git-branch', 'star', 'layers', 'link', 'unlink', 'user-minus', 'phone', 'external-link',
+  // hosting (WP4): Log Deployment, the expiry pills, Mark Renewed
+  'rocket', 'clock', 'calendar-check',
   // light and dark
   'sun', 'moon',
 ];

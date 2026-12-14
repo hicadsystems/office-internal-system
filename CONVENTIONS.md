@@ -407,7 +407,7 @@ module.exports = {
   its category or `is_production`), which needs no grant. 10 rows a page.
 - **Settings** (`src/shared/settings`): values the business may change, named `<module>.<rule>`
   (`auth.lockout_attempts`, `vault.reauth_minutes`, `vault.reveals_per_hour`, `vault.rotation_days`,
-  `hosting.reminder_days`, `system.time_zone`, `time.edit_days`, `billing.currency`, `billing.tax_rate`,
+  `hosting.reminder_days`, `hosting.reminder_days_final`, `system.time_zone`, `time.edit_days`, `billing.currency`, `billing.tax_rate`,
   `billing.payment_days`, `billing.invoice_prefix`, `billing.default_rate`, `billing.company_details`,
   `billing.payment_details`), added by a package's seed with `INSERT IGNORE` and shown on the Settings page.
   `settings.groups.js` lists each group's settings with a unit and limits; most are whole numbers, and a time zone
@@ -579,6 +579,46 @@ Built in WP3 (projects), which owns projects (owner, 10/12/2026). The same care 
   its screen's view privilege.
 - **Grants** (`004_projects.sql`): the Developer role has `projects.list` view, add and edit, `projects.clients` view and
   `projects.works-done` view. Clients are changed and projects deleted by administrators.
+
+## Hosting (WP4)
+
+- **Tables** (block `04`): `servers`, `environments` (project, type, URL, server, lifecycle `active` or
+  `decommissioned`), `deployments` (**append-only**: the module has an insert and no update or delete, and no route
+  changes one), `domains` (an SSL expiry only for a certificate renewed by hand), `domain_environments` and
+  `reminders_sent` (one row per item, due date and threshold).
+- **Privileges**: `hosting.servers` (view, add, edit, delete), `hosting.domains` (view, add, edit, delete),
+  `projects.environments` (view, add, edit: the environments are a tab of the project's record) and `hosting.deployments`
+  (add). The Developer role (`005_hosting.sql`) has the three views, `projects.environments` add and edit, and
+  `hosting.deployments` add; servers and domains are changed by administrators.
+- **The rules** (all in `hosting.service.js`; membership through `projectsService.roleOf`): an environment is added,
+  changed and decommissioned by an administrator or one of the project's leads (as the demo's Add Environment); a
+  deployment is logged by the project's members, its leads and administrators, on an active environment only, deployed by
+  the person signed in, never in the future (10 minutes' grace); the last deployment is the newest `deployments` row, read,
+  never stored; a server that any environment names is never deleted (409 `SERVER_IN_USE` while one is active, 409
+  `SERVER_HAS_HISTORY` while a decommissioned one's history keeps it); a URL is unique within its project; deleting a
+  domain removes its record only (its environment links and reminders go with it; the audit trail keeps what it was),
+  never the domain at its registrar (owner, 14/12/2026).
+- **The Activity tab** reads `environments` ('<projectId>/<envId>') and `deployments` ('<projectId>/<envId>/<id>') too:
+  "added the environment Live (https://...)", "decommissioned the environment ...", "logged a deployment to Live: v1.2.0
+  (Succeeded)" (`projects.repo.activity`, `describe` in `projects.service.js`).
+- **Renewal reminders**: the daily job `hosting.renewals` (`hosting.jobs.js`) finds every domain, hand-renewed SSL and
+  server due within the first threshold, takes the threshold each has reached (the smallest at or above its days left;
+  expired items are not reminded), and e-mails each active administrator and each lead of the projects it serves (through
+  its active environments), one message per person and threshold. A `reminders_sent` row (audited, actor `SYSTEM`) is
+  written only once a message about the item went out, so nothing is sent twice and an item nobody could be told about is
+  tried again the next day. The thresholds are two whole-number settings, `hosting.reminder_days` (30) and
+  `hosting.reminder_days_final` (7), the first above the second (the settings engine holds whole numbers, so the demo's
+  one "30 and 7" row is two).
+- **Screens**: `js/sections/servers.js` (`#servers`, `#servers/:id`), `domains.js` (`#domains`; `?open=<id>` opens a
+  domain), `project-environments.js` (the project's tab, Where It Runs, Add and Edit Environment, Log Deployment), and
+  `hosting-common.js` (the expiry pills: green beyond 30 days, amber within 30, red within 7 or past).
+- **Printouts** (`hosting.printouts.js`): `GET /api/hosting/servers/:id/print` (`server-sheet`), `GET
+  /api/hosting/renewals/print?within=&kinds=` (`renewals-report`, 90 days by default, expired items always; Servers or
+  Domains view) and the project sheet's environments section (`environmentsSection`, called by `projects.printouts.js`).
+  Deployment times print in the company's time zone.
+- **For WP5 and WP6**: a server's IP or panel URL is `servers.address` and an environment's URL `environments.url`; a
+  server's secrets are scoped by `servers.id`, an environment's by `environments.id`, and the vault's production rule reads
+  `ref_environment_type.is_production` through `environments.environment_type_id`.
 
 ### The vault
 

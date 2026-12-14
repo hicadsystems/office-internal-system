@@ -526,13 +526,14 @@ async function namesOf(ids, conn = null) {
 // ---------------------------------------------------------------------------------------------------- activity
 
 // The audit rows of a project and its child rows (CONVENTIONS.md: the Activity tab). Record ids, as the service writes
-// them: projects '<id>'; members, repos and the stack '<id>/<child>'; links '<from>><to>'. Vault, sign-in and role
-// rows are never in these tables, so they never show here.
+// them: projects '<id>'; members, repos and the stack '<id>/<child>'; links '<from>><to>'; WP4's environments
+// '<id>/<envId>' and deployments '<id>/<envId>/<deploymentId>'. Vault, sign-in and role rows are never in these
+// tables, so they never show here.
 function activityWhere(projectId) {
   const id = String(projectId);
   return {
     sql: `WHERE (a.table_name = 'projects' AND a.record_id = ?)
-             OR (a.table_name IN ('project_members', 'project_repos', 'project_stack') AND a.record_id LIKE CONCAT(?, '/%'))
+             OR (a.table_name IN ('project_members', 'project_repos', 'project_stack', 'environments', 'deployments') AND a.record_id LIKE CONCAT(?, '/%'))
              OR (a.table_name = 'project_links' AND (a.record_id LIKE CONCAT(?, '>%') OR a.record_id LIKE CONCAT('%>', ?)))`,
     params: [id, id, id, id],
   };

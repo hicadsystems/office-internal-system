@@ -52,8 +52,9 @@ export const AREAS = [
     key: 'hosting',
     label: 'Hosting',
     modules: [
-      { key: 'servers', label: 'Servers', short: 'Servers', icon: 'server', soon: true, tabs: [] },
-      { key: 'domains', label: 'Domains', short: 'Domains', icon: 'globe', soon: true, tabs: [] },
+      // WP4: servers and domains (a project's environments are a tab of its record)
+      { key: 'servers', label: 'Servers', short: 'Servers', icon: 'server', href: 'servers', tabs: [] },
+      { key: 'domains', label: 'Domains', short: 'Domains', icon: 'globe', href: 'domains', tabs: [] },
     ],
   },
   {
@@ -118,6 +119,10 @@ export const PAGES = [
   { pattern: 'projects/:id/:tab', module: 'projects', title: 'Project', short: 'Project', back: 'projects', screen: 'projects.list', view: { file: 'project-record.js', mount: 'mountProjectRecord' } },
   { pattern: 'clients', module: 'clients', title: 'Clients', subtitle: 'The companies we build for, and who to talk to there', short: 'Clients', screen: 'projects.clients', view: { file: 'clients.js', mount: 'mountClients' } },
   { pattern: 'works-done', module: 'works-done', title: 'Works Done', subtitle: 'Every completed project, newest first: the list we show prospective clients', short: 'Works Done', screen: 'projects.works-done', view: { file: 'works-done.js', mount: 'mountWorksDone' } },
+  // WP4: servers, a server's record and domains
+  { pattern: 'servers', module: 'servers', title: 'Servers', subtitle: 'The VPSs and hosting accounts projects share; their credentials live once, in the vault', short: 'Servers', screen: 'hosting.servers', view: { file: 'servers.js', mount: 'mountServers' } },
+  { pattern: 'servers/:id', module: 'servers', title: 'Server', short: 'Server', back: 'servers', screen: 'hosting.servers', view: { file: 'servers.js', mount: 'mountServerRecord' } },
+  { pattern: 'domains', module: 'domains', title: 'Domains', subtitle: 'Domain names and the SSL certificates renewed by hand, soonest first', short: 'Domains', screen: 'hosting.domains', view: { file: 'domains.js', mount: 'mountDomains' } },
   ...TABLES.map((t) => ({
     pattern: `tables/${t.slug}`,
     module: 'tables',
