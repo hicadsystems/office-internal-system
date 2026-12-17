@@ -61,7 +61,13 @@ export const AREAS = [
     key: 'vault',
     label: 'Vault',
     modules: [
-      { key: 'vault', label: 'Vault', short: 'Vault', icon: 'key-round', soon: true, tabs: [] },
+      // WP6: what the person reaches, Company Secrets and the Offboarding Report (Import Passwords and the restore
+      // drill join with WP7)
+      { key: 'vault', label: 'Vault', short: 'Vault', icon: 'key-round', href: 'vault', tabs: [
+        { route: 'vault', label: 'My Secrets', screen: 'vault.secrets' },
+        { route: 'vault/company', label: 'Company Secrets', screen: 'vault.company' },
+        { route: 'vault/offboarding', label: 'Offboarding Report', screen: 'vault.offboarding' },
+      ] },
     ],
   },
   {
@@ -124,6 +130,10 @@ export const PAGES = [
   // WP4: servers, a server's record and domains
   { pattern: 'servers', module: 'servers', title: 'Servers', subtitle: 'The VPSs and hosting accounts projects share; their credentials live once, in the vault', short: 'Servers', screen: 'hosting.servers', view: { file: 'servers.js', mount: 'mountServers' } },
   { pattern: 'servers/:id', module: 'servers', title: 'Server', short: 'Server', back: 'servers', screen: 'hosting.servers', view: { file: 'servers.js', mount: 'mountServerRecord' } },
+  // WP6: the vault (a project's and a server's secrets are on their records)
+  { pattern: 'vault', module: 'vault', tab: 'vault', title: 'Vault', subtitle: 'The secrets you reach. Values stay hidden until you reveal one, and every reveal is recorded.', short: 'Vault', screen: 'vault.secrets', view: { file: 'vault.js', mount: 'mountVault' } },
+  { pattern: 'vault/company', module: 'vault', tab: 'vault/company', title: 'Company Secrets', subtitle: 'Accounts tied to no project: the registrar, the cloud root, the app stores. Administrators only.', short: 'Company', screen: 'vault.company', view: { file: 'vault.js', mount: 'mountCompanySecrets' } },
+  { pattern: 'vault/offboarding', module: 'vault', tab: 'vault/offboarding', title: 'Offboarding Report', subtitle: 'When someone leaves: every secret they revealed, as a checklist of passwords to change', short: 'Offboarding', screen: 'vault.offboarding', view: { file: 'vault-offboarding.js', mount: 'mountOffboarding' } },
   { pattern: 'domains', module: 'domains', title: 'Domains', subtitle: 'Domain names and the SSL certificates renewed by hand, soonest first', short: 'Domains', screen: 'hosting.domains', view: { file: 'domains.js', mount: 'mountDomains' } },
   ...TABLES.map((t) => ({
     pattern: `tables/${t.slug}`,
@@ -156,7 +166,7 @@ export const BOTTOM = [
   { key: 'dashboard', label: 'Home', icon: 'house', href: 'dashboard' },
   { key: 'projects', label: 'Projects', icon: 'folder-kanban', href: 'projects' },
   { key: 'tasks', label: 'Tasks', icon: 'list-checks', href: 'soon/tasks' },
-  { key: 'vault', label: 'Vault', icon: 'key-round', href: 'soon/vault' },
+  { key: 'vault', label: 'Vault', icon: 'key-round', href: 'vault' },
   { key: 'more', label: 'More', icon: 'layout-grid' },
 ];
 

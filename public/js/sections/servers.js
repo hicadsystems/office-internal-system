@@ -14,7 +14,8 @@
  * The server dialog (New Server and Edit): Name, Provider, IP or Panel URL, OS, Renewal Date, Notes, and the reminder
  * that passwords go in the vault. Delete in the Edit dialog (not in the demo: the brief's "a server with active
  * environments cannot be deleted"), refused by the server while an environment names it.
- * Export (Excel and CSV) is WP12's: the demo's Export button arrives with it. The server's Secrets card is WP6's.
+ * Export (Excel and CSV) is WP12's: the demo's Export button arrives with it. The server's Secrets card (WP6:
+ * vault-common.js) shows under What Runs Here to those who may open the vault; Add Secret there is an administrator's.
  */
 import { api } from '../core/api.js';
 import { can } from '../core/access.js';
@@ -37,6 +38,7 @@ import { toast } from '../ui/toast.js';
 import { openPdfPreview } from '../ui/pdf-preview.js';
 import { rowTooltip, stamp } from './admin-common.js';
 import { expiryPill, envTypePill, tileIcon, printRenewals, noScheme } from './hosting-common.js';
+import { secretsCard } from './vault-common.js';
 
 const TEXTAREA = 'w-full rounded-ctl border border-input bg-background px-3 py-2 text-sm text-foreground shadow-card focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/15';
 
@@ -173,10 +175,18 @@ export async function mountServerRecord(outlet, { params = {} } = {}) {
         }),
         card({ title: 'What Runs Here', padded: false, className: 'col-span-3 phone:col-span-1', body: runs }),
       ]),
-      h('p', { className: 'mt-3 text-sm text-muted-foreground' }, [
-        icon('info', 'icon mr-1 inline'),
-        'This server\'s credentials are kept once, in the vault, for every project on it. They are never shown or printed here.',
-      ]),
+      // WP6: the server's secrets, kept once for every project on it (the demo's card); without the vault, the note
+      can('vault.secrets', 'view')
+        ? h('div', { className: 'mt-4' }, secretsCard({
+          title: 'Secrets',
+          note: 'Kept once for every project on this server. Administrators and the leads of projects that run here reach them.',
+          scope: { scopeType: 'server', scopeId: s.id, label: `Server · ${s.name}` },
+          load: (n) => api.get(`/api/vault/scopes/server/${s.id}/secrets?page=${n}`),
+        }))
+        : h('p', { className: 'mt-3 text-sm text-muted-foreground' }, [
+          icon('info', 'icon mr-1 inline'),
+          'This server\'s credentials are kept once, in the vault, for every project on it. They are never shown or printed here.',
+        ]),
     );
   }
   draw();
