@@ -26,12 +26,32 @@
  *                                             vault.reveals_per_hour a person an hour, REVEAL audited, no-store (vault.secrets or vault.company view)
  *   DELETE /secrets/:id                       Wipe                                                            (vault.secrets or vault.company delete)
  *
+ * WP7, the operations around the vault (administrators):
+ *   GET    /import                            the four templates: their columns and what a column may hold   (imports.secrets add)
+ *   GET    /import/:template/template         the template (.xlsx), headers only                              (imports.secrets add)
+ *   POST   /import/:template/columns          the file's raw bytes: its columns, each with the target its name
+ *                                             suggests, and its row count. No value                         (imports.secrets add)
+ *   POST   /import/:template/review           ?map=1:label;2:scope;...   every row checked, nothing saved; the rows
+ *                                             (label, scope, ready) and the problem rows. No value           (imports.secrets add)
+ *   POST   /import/:template                  ?map=...&expect=N   the ready rows imported in one transaction    (imports.secrets add)
+ *   GET    /operations                        Restore Drill and Keys: the last drill, the warning, the custodians (vault.operations view)
+ *   GET    /drills                            ?page=   the drill history, 10 a page                          (vault.operations view)
+ *   GET    /drills/choices                    Record Drill's Done By: the active administrators              (vault.operations add)
+ *   POST   /drills                            Record Drill                                                   (vault.operations add)
+ *   POST   /custodians                        Name Custodian or Change: { copy, userId, holdsSince }          (vault.operations add)
+ *   POST   /custodians/:id/check              Record a Check of a key copy                                   (vault.operations add)
+ * An import's file is the request's body (application/octet-stream), at most 5 MB (413 IMPORT_TOO_LARGE), read in
+ * memory and never written to disk. The map carries column numbers and target codes only: never a header or a value.
+ *
  * The service checks the screen of the secret's own scope (a company secret needs vault.company's action, any other
  * vault.secrets'), so the routes that serve both take either privilege.
  */
 const express = require('express');
 const { rateLimit } = require('express-rate-limit');
 const service = require('./vault.service');
+const importer = require('./vault.import');
+const operations = require('./vault.operations');
+const { AppError } = require('../../shared/errors');
 const { printOffboarding, exportOffboarding } = require('./vault.printouts');
 const settings = require('../../shared/settings');
 const { sendPdf } = require('../../shared/printouts');
@@ -118,6 +138,45 @@ router.get('/offboarding', OFFBOARDING, async (req, res) => {
   const r = await service.offboarding(query(req).userId, query(req));
   res.json({ data: r.items, meta: { page: r.page, pageSize: r.pageSize, total: r.total, totalPages: r.totalPages, person: r.person, summary: r.summary } });
 });
+
+// ---- WP7: Import Passwords (imports.secrets add). The file is read in memory, never saved.
+const IMPORT = requirePrivilege('imports.secrets', 'add');
+const raw = express.raw({ type: () => true, limit: importer.MAX_FILE_BYTES });
+function fileBody(req, res, next) {
+  raw(req, res, (err) => {
+    if (err && err.type === 'entity.too.large') {
+      return next(new AppError(413, 'IMPORT_TOO_LARGE', 'The file is larger than 5 MB. Split it into smaller files.'));
+    }
+    return next(err);
+  });
+}
+router.get('/import', IMPORT, async (_req, res) => res.json({ data: importer.templates() }));
+router.get('/import/:template/template', IMPORT, async (req, res) => {
+  const { buffer, filename } = await importer.templateFile(req.params.template);
+  res.set({
+    'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    'Content-Disposition': `attachment; filename="${filename}"`,
+    'X-Content-Type-Options': 'nosniff',
+  });
+  res.send(buffer);
+});
+router.post('/import/:template/columns', IMPORT, fileBody, async (req, res) => res.json({ data: await importer.columns(req.params.template, req.body) }));
+router.post('/import/:template/review', IMPORT, fileBody, async (req, res) => {
+  res.json({ data: await importer.review(req.params.template, query(req).map, req.body, ctx(req)) });
+});
+router.post('/import/:template', IMPORT, fileBody, async (req, res) => {
+  const qs = query(req);
+  res.status(201).json({ data: await importer.importRows(req.params.template, qs.map, req.body, qs.expect, ctx(req)) });
+});
+
+// ---- WP7: Restore Drill and Keys (vault.operations)
+const OPS = (action) => requirePrivilege('vault.operations', action);
+router.get('/operations', OPS('view'), async (req, res) => res.json({ data: await operations.status(ctx(req)) }));
+router.get('/drills/choices', OPS('add'), async (req, res) => res.json({ data: await operations.drillChoices(ctx(req)) }));
+router.get('/drills', OPS('view'), async (req, res) => list(res, await operations.listDrills(query(req))));
+router.post('/drills', OPS('add'), async (req, res) => res.status(201).json({ data: await operations.recordDrill(req.body || {}, ctx(req)) }));
+router.post('/custodians', OPS('add'), async (req, res) => res.json({ data: await operations.setCustodian(req.body || {}, ctx(req)) }));
+router.post('/custodians/:id/check', OPS('add'), async (req, res) => res.json({ data: await operations.checkCustodian(req.params.id, req.body || {}, ctx(req)) }));
 
 // ---- one secret
 router.get('/secrets/:id', EITHER('view'), async (req, res) => res.json({ data: await service.get(req.params.id, ctx(req)) }));
