@@ -7,7 +7,7 @@
  *
  *   key      the settings.setting_key (<module>.<rule>, e.g. auth.lockout_attempts)
  *   label    plain English, as the page shows it
- *   unit     a key of LIMITS: 'minutes' | 'hours' | 'days' | 'count' | 'tries'; or 'zone' for a time zone (an IANA
+ *   unit     a key of LIMITS: 'minutes' | 'hours' | 'days' | 'count' | 'tries' | 'reveals'; or 'zone' for a time zone (an IANA
  *            name such as Africa/Lagos, checked against the zones Node knows; made with zoneItem)
  *   min,max  the whole numbers allowed (from LIMITS unless given; none for a zone)
  *   help     what the number does, in plain words (shown under the value and in the Edit dialog)
@@ -17,7 +17,8 @@
  * S0 seeds no setting: WP1 adds the sign-in group, WP2 the vault group's restore-drill age and the system group,
  * and so on.
  */
-const LIMITS = { minutes: [1, 1440], hours: [1, 720], days: [1, 3650], count: [1, 10000], tries: [1, 100] };
+// reveals: the vault's hourly limit (WP6), shown as the demo writes it ("30 reveals")
+const LIMITS = { minutes: [1, 1440], hours: [1, 720], days: [1, 3650], count: [1, 10000], tries: [1, 100], reveals: [1, 10000] };
 
 const item = (key, label, unit, help, rule = {}) => ({ key, label, unit, min: LIMITS[unit][0], max: LIMITS[unit][1], help, ...rule });
 const zoneItem = (key, label, help) => ({ key, label, unit: 'zone', help });
@@ -34,11 +35,18 @@ const GROUPS = [
         'How long a locked account waits before it can try again. An administrator can unlock it sooner.'),
     ],
   },
-  // WP2: the restore drill's warning age (D5; seeded by 003_lookups.sql). WP6 adds the vault's other settings here.
+  // WP2: the restore drill's warning age (D5; seeded by 003_lookups.sql). WP6: re-authentication, the reveal limit and
+  // the rotation warning (seeded by 006_vault.sql), in the demo's order.
   {
     key: 'vault',
     label: 'Vault',
     items: [
+      item('vault.reauth_minutes', 'Confirm your password again after', 'minutes',
+        'Revealing a secret asks for your password or a 2FA code if you last confirmed longer ago than this.'),
+      item('vault.reveals_per_hour', 'Reveals per person per hour', 'reveals',
+        'More than this in an hour is refused.'),
+      item('vault.rotation_days', 'Warn when a secret is older than', 'days',
+        'Secrets not rotated for this long show an amber pill.'),
       item('vault.drill_days', 'Warn when the last restore drill is older than', 'days',
         'The Dashboard and the Restore Drill page warn the administrators when no drill is recorded within this time.'),
     ],
