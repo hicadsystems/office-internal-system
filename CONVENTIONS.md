@@ -413,7 +413,8 @@ module.exports = {
   `settings.groups.js` lists each group's settings with a unit and limits; most are whole numbers, and a time zone
   (unit `zone`, an IANA name such as `Africa/Lagos`, checked against the zones Node knows) is the one text kind. WP2
   added the **System** group (`system.time_zone`, placeholder `Africa/Lagos`) and `vault.drill_days` (90, D5) to the
-  **Vault** group, where WP6 adds the vault's other settings.
+  **Vault** group, where WP6 added `vault.reauth_minutes` (15), `vault.reveals_per_hour` (30, unit `reveals`) and
+  `vault.rotation_days` (180).
 
 ### Sign-in and 2FA
 
@@ -652,6 +653,50 @@ The vault is the highest-risk module. These rules come from the plan (sections 2
   pages are off in production.
 - **No real secret ever leaves the vault**: not in seeds, tests, fixtures, printouts, guide pictures, reports or
   commits. Demo secrets are made by a script with a development key, outside production.
+
+**As built (WP6):**
+
+- **Tables** (block `06`): `secrets` (`scope_type` and the scope's id in the one matching column, `project_id`,
+  `environment_id` or `server_id`, each with its foreign key, all NULL for a company secret, kept by a CHECK; `template`;
+  `label`; `key_version`, `iv`, `auth_tag`, `ciphertext`; `last_rotated_at`; `wiped_at`, `wiped_by`) and `secret_grants`
+  (`secret_id` or `environment_id`, exactly one; `user_id`, `granted_by`, `expires_on` a DATE, the last day included,
+  `revoked_at`, `revoked_by`; never deleted). The secret type is the column `template`: a column named like `secret_*` is
+  dropped by the audit trail's filter. Payload: `{ fields: {}, pairs: [{ key, value }], notes }`, one JSON object,
+  encrypted as one.
+- **Privileges**: `vault.secrets` (view, add, edit, delete: delete is Wipe), `vault.company` (view, add, edit, delete) and
+  `vault.offboarding` (view). The Developer role (`006_vault.sql`) has `vault.secrets` view, add and edit. A company
+  secret needs `vault.company`'s action, every other `vault.secrets`'; the service checks the secret's own screen.
+- **One access function**: `src/modules/vault/vault.access.js` (`canSee`, `canReveal`, `isListed`, `canAddAt`,
+  `canManageGrants`), built by `makeAccess(deps)` so `tests/unit/vault-access.test.js` proves every row without a
+  database. Membership through `projectsService.roleOf`; a server's secrets reach the leads of projects with an
+  **active** environment on it; a grant opens nothing to someone who is no longer a member (Remove Member closes it);
+  "today" for an expiry is the company's (`system.time_zone`). Every other secret is *listed* to everyone who opens the
+  vault ("Not allowed", label and scope only); a company secret only to those with `vault.company` view.
+- **Who adds where** (D2): an administrator anywhere; a lead on the project and its environments; a member on the
+  project and its non-production environments. A server's and the company's secrets are added by administrators.
+- **The routes** (`/api/vault`, `vault.routes.js` lists them): every answer is `Cache-Control: no-store`; only `POST
+  /secrets/:id/reveal` carries a value. The reveal runs `requireConfirmed(vault.reauth_minutes)`, then an
+  `express-rate-limit` keyed by the user (`vault.reveals_per_hour`, read on each request; refused reveals do not count;
+  429 `REVEAL_LIMIT`). Its counts live in the process's memory, so a restart of the app starts them again.
+- **Edit**: a field left empty keeps its value; Generic pairs typed replace the pairs (a pair's empty value keeps the
+  value it had under the same key); a changed password field or pair value sets `last_rotated_at`. The whole payload is
+  re-encrypted with the current key version. Mark Rotated is an `UPDATE` of `last_rotated_at`. Wipe NULLs the four
+  payload columns.
+- **Audit**: `INSERT`, `UPDATE` (the label, `values: Changed`, `last_rotated_at`), `REVEAL` (label and scope), `WIPE`,
+  `GRANT` and `REVOKE` (project, member, what, expiry) and `ROTATE` (by `SYSTEM`, the key version from and to). Never a
+  value: the trail's filter drops the payload columns as well.
+- **Key rotation**: `node scripts/vault/rotate-key.js --new-key` asks the key provider for a new version
+  (`keyProvider.addVersion()`, which writes it into `VAULT_KEY_FILE`; nothing else reads or writes the key), then
+  re-encrypts secrets and 2FA secrets in batches, each a transaction; a rerun finishes what is left. The key provider
+  reads the file again when it changes, so a running app reads the new version without a restart.
+- **The offboarding report** reads the trail's `REVEAL` rows (`table_name = 'secrets'`) for the person: last reveal,
+  reveals, rotated since (`last_rotated_at` after the last reveal). Print is `offboarding-checklist`
+  (CONFIDENTIAL); Export is Excel (`/api/vault/offboarding/export`, owner 17/12/2026). Labels and scopes only.
+- **Screens**: `js/sections/vault.js` (`#vault`, `#vault/company`), `vault-offboarding.js` (`#vault/offboarding?user=`),
+  `project-secrets.js` (the project's Secrets tab), `vault-common.js` (the masked row, the scope card, the secret's dialog,
+  Add and Edit), and the server's Secrets card in `servers.js`. A revealed value lives only in the open dialog's variables.
+- **Demo secrets**: `scripts/vault/seed-demo.js` (exports `DEMO_PLAINTEXTS`, which the walkthrough looks for everywhere a
+  value must not be), run by `src/db/seeds/demo/006_vault.js`.
 
 ## Search and imports (WP5)
 

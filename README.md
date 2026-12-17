@@ -78,6 +78,23 @@ transaction, each with its audit row. Lookups (a client, a status, a type, a lea
 found is a problem row, never a guess. The file is at most 5 MB and is deleted from `storage/imports/` as soon as it has
 been read.
 
+**The vault** (WP6) keeps the credentials, encrypted in the app (AES-256-GCM; the database holds only ciphertext, and
+the master key never goes in it). A secret is made from a template (VPS, cPanel, Database, or Generic key and value
+pairs, with notes) and belongs to a project, an environment, a server or the company. Lists show its label, template,
+scope and last rotation, never a value: a project's **Secrets** tab (its own secrets, one card per environment and the
+**Production Grants**), a server's **Secrets** card, the **Vault** page (every secret the person reaches; the rest show
+"Not allowed") and **Company Secrets** (administrators). Who reaches what is decided in one place
+(`src/modules/vault/vault.access.js`): administrators everything; a project's lead all its secrets; a member its
+non-production ones, and production only through a grant (to one secret or a whole production environment, with an
+optional last day; granted and revoked by an administrator or the lead); a server's secrets the leads of projects running
+on it. **Reveal** asks the person to confirm their password or a 2FA code (it lasts `vault.reauth_minutes`), allows
+`vault.reveals_per_hour` reveals a person an hour, is recorded as `REVEAL`, and shows the values in the secret's dialog
+with **Copy**; closing or **Hide** forgets them. **Edit** re-encrypts the whole payload (a changed password sets the last
+rotation), **Mark Rotated** sets it without a change (amber after `vault.rotation_days`), and **Wipe** destroys the value
+and keeps the row for the trail. The **Offboarding Report** (administrators) lists every secret a person revealed and
+whether it was rotated since: Print is the CONFIDENTIAL checklist, Export the same rows in Excel, never a value.
+`node scripts/vault/rotate-key.js --new-key` rotates the master key (see *Commands*).
+
 **Printouts** (P1) are PDFs made on the server from D3's approved templates (`src/templates/printouts/`, Handlebars)
 by Chromium (`src/shared/printouts/`, `renderPdf`), and opened in the app's own preview (`js/ui/pdf-preview.js`):
 Close, Download PDF and Print, never a new tab. On a desktop the browser's own viewer shows the PDF with its toolbar
@@ -180,6 +197,8 @@ invoices) are **settings** in the database, changed on the Settings page, not va
 | `npm run seed` | Run the seeds (demo seeds outside production only) |
 | `npm run admin:create` | Make the first administrator in production (prints a one-time password once) |
 | `npm run vault:keygen` | Write a new vault key file |
+| `node scripts/vault/rotate-key.js [--new-key] [--batch n]` | Key rotation (WP6): `--new-key` adds a new key version to `VAULT_KEY_FILE` and makes it current, then every secret and 2FA secret is re-encrypted to the current version in batches (each a transaction, audited `ROTATE` by `SYSTEM`); run it again without `--new-key` to finish after a failure. Keep the new key file's offline copies with the custodians |
+| `node scripts/vault/seed-demo.js` | The demo secrets and grants alone (development only; `npm run seed` runs it too) |
 | `npm run check:host` | Check the database, sessions, mail, encryption, one PDF and the photo images on this machine (prints no secret) |
 | `npm run cron:daily` / `npm run cron:backup` | What the host's cron jobs run: the daily jobs, the nightly backup (the database, `storage/photos/` and `storage/logos/`, encrypted with `BACKUP_KEY`; kept 14 days; the administrators are e-mailed when it fails) |
 | `npm run backup:restore -- <file> [--check]` | Check a backup (`--check` changes nothing) or restore it into an empty database, photos and logos included (`docs/runbooks/database-recovery.md`) |
@@ -230,6 +249,11 @@ The demo administrator is on no project: an administrator reaches every project 
 The demo hosting (`src/db/seeds/demo/005_hosting.sql`) has five servers, environments on several projects (two of them
 decommissioned) with their deployments, and domains counted from the day it is seeded: one due in 5 days, one in 24 (with
 its SSL renewed by hand) and one expired.
+The demo vault (`scripts/vault/seed-demo.js`, run by `src/db/seeds/demo/006_vault.js` and encrypted with this machine's
+key) has secrets on Fleet Tracker (its own, two on its Live environment and one on Staging), the Health Board's Live
+environment, Greenfield Results, two servers and the company, one wiped and some long unrotated; `dev1` holds a grant to
+Fleet Tracker's production database for 30 days and an expired one to its whole Live environment. Every value is visibly
+fake (`demo-Not-A-Real-Pass-7`).
 
 Each has two-step sign-in on, with a fixed demo secret that `src/db/seeds/demo/002_accounts.js` writes (encrypted
 with this machine's vault key, so run `npm run vault:keygen` before `npm run migrate:fresh`). The secrets are listed in
@@ -242,5 +266,7 @@ Playwright walkthroughs, one per module, in `tests/e2e/` (`<module>-walkthrough.
 (`npm run migrate:fresh` first), checks the rules, privileges and audit rows through the API, every action through
 the screens and every printout in the preview, on desktop and phone, light and dark, and finishes in 5 minutes at
 most. CI runs the rule checks and then every walkthrough on every push (`.github/workflows/ci.yml`); the run's
-summary page says which check or walkthrough failed and why. Run `npm run checks` before pushing. See
+summary page says which check or walkthrough failed and why. Run `npm run checks` before pushing. Unit tests that need
+no database live in `tests/unit/` (`node --test tests/unit/`); the vault's access table is proved there row by row, and
+the vault walkthrough runs it too. See
 `docs/waves/README.md`, section 3, and `CONVENTIONS.md`, *CI and deployment*.
