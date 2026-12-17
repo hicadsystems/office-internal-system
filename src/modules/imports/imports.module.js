@@ -18,5 +18,7 @@ module.exports = {
     { screen: 'imports.clients', label: 'Import Clients', actions: ['add'] },
     { screen: 'imports.projects', label: 'Import Projects', actions: ['add'] },
     { screen: 'imports.servers', label: 'Import Servers', actions: ['add'] },
+    // WP7: the one-time password import; its routes and rules are the vault's (/api/vault/import)
+    { screen: 'imports.secrets', label: 'Import Passwords', actions: ['add'] },
   ],
 };
