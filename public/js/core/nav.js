@@ -61,12 +61,14 @@ export const AREAS = [
     key: 'vault',
     label: 'Vault',
     modules: [
-      // WP6: what the person reaches, Company Secrets and the Offboarding Report (Import Passwords and the restore
-      // drill join with WP7)
+      // WP6: what the person reaches, Company Secrets and the Offboarding Report; WP7: Import Passwords and the
+      // restore drill with the key custodians (administrators)
       { key: 'vault', label: 'Vault', short: 'Vault', icon: 'key-round', href: 'vault', tabs: [
         { route: 'vault', label: 'My Secrets', screen: 'vault.secrets' },
         { route: 'vault/company', label: 'Company Secrets', screen: 'vault.company' },
         { route: 'vault/offboarding', label: 'Offboarding Report', screen: 'vault.offboarding' },
+        { route: 'vault/import', label: 'Import Passwords', screen: 'imports.secrets' },
+        { route: 'vault/operations', label: 'Restore Drill and Keys', screen: 'vault.operations' },
       ] },
     ],
   },
@@ -134,6 +136,9 @@ export const PAGES = [
   { pattern: 'vault', module: 'vault', tab: 'vault', title: 'Vault', subtitle: 'The secrets you reach. Values stay hidden until you reveal one, and every reveal is recorded.', short: 'Vault', screen: 'vault.secrets', view: { file: 'vault.js', mount: 'mountVault' } },
   { pattern: 'vault/company', module: 'vault', tab: 'vault/company', title: 'Company Secrets', subtitle: 'Accounts tied to no project: the registrar, the cloud root, the app stores. Administrators only.', short: 'Company', screen: 'vault.company', view: { file: 'vault.js', mount: 'mountCompanySecrets' } },
   { pattern: 'vault/offboarding', module: 'vault', tab: 'vault/offboarding', title: 'Offboarding Report', subtitle: 'When someone leaves: every secret they revealed, as a checklist of passwords to change', short: 'Offboarding', screen: 'vault.offboarding', view: { file: 'vault-offboarding.js', mount: 'mountOffboarding' } },
+  // WP7: the one-time password import and the restore drill with the key custodians (administrators)
+  { pattern: 'vault/import', module: 'vault', tab: 'vault/import', title: 'Import Passwords', subtitle: 'The one-time move of the passwords kept in spreadsheets into the vault', short: 'Import', screen: 'imports.secrets', action: 'add', view: { file: 'vault-ops.js', mount: 'mountVaultImport' } },
+  { pattern: 'vault/operations', module: 'vault', tab: 'vault/operations', title: 'Restore Drill and Keys', subtitle: 'Proof that a backup can be read, and who holds the offline copies of the master key', short: 'Drill and Keys', screen: 'vault.operations', view: { file: 'vault-ops.js', mount: 'mountVaultOperations' } },
   { pattern: 'domains', module: 'domains', title: 'Domains', subtitle: 'Domain names and the SSL certificates renewed by hand, soonest first', short: 'Domains', screen: 'hosting.domains', view: { file: 'domains.js', mount: 'mountDomains' } },
   ...TABLES.map((t) => ({
     pattern: `tables/${t.slug}`,

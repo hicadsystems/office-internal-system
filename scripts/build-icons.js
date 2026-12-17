@@ -42,6 +42,8 @@ const ICONS = [
   'file-up', 'file-check',
   // the vault (WP6): the cPanel template, Mark Rotated, Grant Access, the Offboarding Report
   'panels-top-left', 'rotate-cw', 'shield-plus', 'user-round-x',
+  // vault operations (WP7): Import Passwords' column map and import, the restore drill's history and result
+  'columns-3', 'file-lock-2', 'database-backup', 'circle-x',
   // light and dark
   'sun', 'moon',
 ];

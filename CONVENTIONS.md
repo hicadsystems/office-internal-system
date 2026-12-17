@@ -698,6 +698,44 @@ The vault is the highest-risk module. These rules come from the plan (sections 2
 - **Demo secrets**: `scripts/vault/seed-demo.js` (exports `DEMO_PLAINTEXTS`, which the walkthrough looks for everywhere a
   value must not be), run by `src/db/seeds/demo/006_vault.js`.
 
+**As built (WP7), the operations around the vault:**
+
+- **Tables** (block `07`): `restore_drills` (`drilled_on`, `done_by` an administrator, `result` passed, partial or
+  failed, `notes`; never changed or deleted) and `key_custodians` (`copy_code` A or B, unique; `user_id`; `holds_since`;
+  `last_checked_on`). Names, dates and results only: never a key or a secret. No seed: both privileges are for
+  administrators, who hold every privilege.
+- **Privileges**: `imports.secrets` (add; declared with the other imports in `imports.module.js`, served by the vault at
+  `/api/vault/import`) and `vault.operations` (view, add). No Developer grant.
+- **Import Passwords** (`src/modules/vault/vault.import.js`, `#vault/import`): the file is the request's raw bytes, an
+  `.xlsx` of at most 5 MB, read **in memory** (exceljs from the buffer) and never written to disk, `storage/imports/`
+  included; the browser keeps it and sends it again for each step (columns, review, import). The column map travels as
+  `map=<column number>:<target>;...`: target codes only, never a header or a value. A row is checked as Add Secret checks
+  it (`vault.templates.buildPayload`) and placed where Add Secret may place it (`vault.access.canAddAt`); Scope names a
+  server, a project, `Project · Environment` (a slash works too) or Company, any letter case; not found or naming two
+  places is a problem row. A label already in that scope, on file or earlier in the file, is a problem row. A password
+  field or a Generic value is taken exactly as typed (never trimmed); a Generic column's name is its key (characters
+  other than letters, digits, `_ . -` become `_`). The preview answers labels, scopes and problems only; the import is
+  one transaction (`expect=N`, 409 `IMPORT_CHANGED` when the count differs), each secret written by
+  `vault.service.insertImported` and audited as Add Secret's `INSERT` with `source: Import Passwords`.
+- **Restore Drill and Keys** (`vault.operations.js`, `#vault/operations`): the status (last drill, age, due at
+  `vault.drill_days` or with none, the next due day), the history 10 a page, Record Drill (a day not in the future, an
+  active administrator, a result; `INSERT` audited) and Record a Check (not before the copy was taken, not in the future;
+  `UPDATE` audited). Custodians are named and changed on the page (owner, 17/12/2026): **Name Custodian** while a copy
+  has no holder, **Change** on a row (`POST /api/vault/custodians`: an active administrator who does not hold the other
+  copy, a day not in the future; a new holder's last check starts again; `INSERT` or `UPDATE` audited), and a row
+  whose holder is no longer an active administrator (deactivated, or no longer in a full-access role) is flagged for a
+  new one. `npm run vault:custodian` does the same from the server (by `SYSTEM`), for a first install.
+- **The daily reminder** (`vault.jobs.js`, `vault.drill-reminder`): when a drill is due it e-mails the active
+  administrators, on Mondays only (the day the daily job runs for), until one is recorded.
+- **The restore drill** (`scripts/vault/restore-drill.js`, `docs/runbooks/restore-drill.md`): `--make-canary` once on the
+  live system (a company Generic secret `Restore drill canary <12 hex>`: a random value, not a credential, whose label
+  carries the start of its SHA-256); then, on a clean machine, the backup restored into an empty database and folder and
+  three checks: every migration present, the canary decrypted with the key (`--key-file`, a custodian's copy) and
+  matching its label, every photo and logo the records name present and decoded as an upload is. PASSED, PARTLY (no
+  photo or no logo to check) or FAILED. It never prints the canary's value or a key.
+- **Runbooks**: `restore-drill.md`, `key-custody.md`, `vps-migration.md` (the new master key and the credentials changed
+  after the move; the audit table restricted to `SELECT, INSERT` for the app's database user).
+
 ## Search and imports (WP5)
 
 - **No tables** (block `05` unused) and **no seed**: the search reads the other modules' tables, and an import writes

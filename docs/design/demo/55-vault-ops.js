@@ -87,13 +87,17 @@ function viewVaultOps() {
   const res = (r) => { const x = DRILL_RESULT[r]; return pill(x[0], x[1], x[2]); };
   const history = dataState(`<table class="w-full table-fixed text-sm phone:hidden"><thead><tr><th class="${TH} w-[14%]">Date</th><th class="${TH} w-[20%]">Done By</th><th class="${TH} w-[14%]">Result</th><th class="${TH}">Notes</th></tr></thead><tbody>${drills.map((x) => `<tr class="border-t border-border align-top"><td class="px-4 py-3 font-medium">${fmt(x.at)}</td><td class="truncate px-4 py-3">${esc(userName(x.by))}</td><td class="px-4 py-3">${res(x.result)}</td><td class="px-4 py-3 text-muted-foreground">${esc(x.notes)}</td></tr>`).join('')}</tbody></table>
     <ul class="divide-y divide-border/70 desk:hidden">${drills.map((x) => `<li class="px-4 py-3 text-sm"><span class="flex items-center gap-2"><b class="min-w-0 flex-1">${fmt(x.at)} · ${esc(userName(x.by))}</b>${res(x.result)}</span><span class="mt-1 block text-xs text-muted-foreground">${esc(x.notes)}</span></li>`).join('')}</ul>`, emptyState('database-backup', 'No Drill Recorded Yet', 'Record the first drill before the vault holds real data.', can('vault.operations', 'add') ? button('Record Drill', { icon: 'plus', variant: 'primary', act: 'drill-form' }) : ''));
-  const custodians = dataState(`<ul class="divide-y divide-border/70">${CUSTODIANS.map((c) => `<li class="flex items-center gap-3 px-4 py-3 text-sm">${avatar(userName(c.userId))}<span class="min-w-0 flex-1"><b class="block truncate font-medium">${esc(userName(c.userId))}</b><span class="block text-xs text-muted-foreground">Copy ${c.copy} · holds it since ${fmt(c.since)}</span></span><span class="flex-none text-right text-xs text-muted-foreground"><span class="block">Last checked</span><b class="text-sm font-medium text-foreground">${fmt(c.checked)}</b></span>${button('', { icon: 'calendar-check', variant: 'ghost', aria: `Record a check by ${userName(c.userId)}`, act: 'custodian-check', data: { copy: c.copy } })}</li>`).join('')}</ul>`, emptyState('key-round', 'No Custodians Named', 'The owner names the two administrators who each hold an offline copy of the key.'));
+  // owner, 17/12/2026: custodians are named and changed here (Name Custodian, Change), and a holder who is no longer an
+  // active administrator is flagged on their row
+  const stillAdmin = (id) => { const u = USERS.find((x) => x.id === id); return !!u && u.active && u.role === 'Administrator'; };
+  const canEdit = can('vault.operations', 'add');
+  const custodians = dataState(`<ul class="divide-y divide-border/70">${CUSTODIANS.map((c) => `<li class="px-4 py-3 text-sm"><div class="flex items-center gap-3">${avatar(userName(c.userId))}<span class="min-w-0 flex-1"><b class="block truncate font-medium">${esc(userName(c.userId))}</b><span class="block text-xs text-muted-foreground">Copy ${c.copy} · holds it since ${fmt(c.since)}</span></span><span class="flex-none text-right text-xs text-muted-foreground"><span class="block">Last checked</span><b class="text-sm font-medium text-foreground">${c.checked ? fmt(c.checked) : 'Never'}</b></span>${canEdit ? `<span class="flex flex-none">${button('', { icon: 'calendar-check', variant: 'ghost', aria: `Record a check by ${userName(c.userId)}`, act: 'custodian-check', data: { copy: c.copy } })}${button('', { icon: 'pencil', variant: 'ghost', aria: `Change the custodian of copy ${c.copy}`, act: 'custodian-form', data: { copy: c.copy } })}</span>` : ''}</div>${stillAdmin(c.userId) ? '' : `<p class="mt-2 flex items-start gap-2 rounded-ctl bg-warning-soft px-3 py-2 text-xs text-warning">${ic('triangle-alert', 'icon mt-0.5 flex-none')}<span>No longer an active administrator. Name a new holder for copy ${c.copy} and renew the copy (the key-custody runbook).</span></p>`}</li>`).join('')}</ul>`, emptyState('key-round', 'No Custodians Named', 'The owner names the two administrators who each hold an offline copy of the key.', canEdit ? button('Name Custodian', { icon: 'user-plus', variant: 'primary', act: 'custodian-form' }) : ''));
   return pageHeader('Restore Drill and Keys', 'Proof that a backup can be read, and who holds the offline copies of the master key', can('vault.operations', 'add') ? button('Record Drill', { icon: 'plus', variant: 'primary', act: 'drill-form' }) : '')
     + banner
     + `<div class="grid grid-cols-5 gap-4 phone:grid-cols-1">
       ${card(history, { title: 'Drill History', padded: false, cls: 'col-span-3 phone:col-span-1' })}
       <div class="col-span-2 grid content-start gap-4 phone:col-span-1">
-        ${card(custodians, { title: 'Key Custodians', padded: false })}
+        ${card(custodians, { title: 'Key Custodians', padded: false, actions: canEdit && CUSTODIANS.length < 2 ? button('Name Custodian', { icon: 'user-plus', variant: 'ghost', act: 'custodian-form' }) : '' })}
         ${card(`<p class="text-muted-foreground">The key itself is never on this page, and never in the system: each custodian keeps an offline copy. Where the copies are kept, how one is checked and what to do if one is lost is in the key-custody runbook.</p><p class="mt-2 text-muted-foreground">A drill restores an encrypted backup and the key onto a clean machine, then reads a canary secret made for the drill (the restore-drill runbook).</p>`, { title: 'About This Page', cls: 'text-sm' })}
       </div>
     </div>`;
@@ -110,6 +114,25 @@ function openDrillForm() {
     </form>`,
     foot: saveFoot('Record Drill', { act: 'drill-save', icon: 'database-backup' }),
   });
+}
+/* Name Custodian (a free copy) or Change (a row's copy): an active administrator, the day they took the copy. The two
+   copies are held by two different people; naming someone else replaces the holder, and their last check starts again. */
+function openCustodianForm(copy) {
+  const taken = CUSTODIANS.map((c) => c.copy);
+  const which = copy || ['A', 'B'].find((x) => !taken.includes(x)) || 'A';
+  const was = CUSTODIANS.find((c) => c.copy === which);
+  const admins = USERS.filter((u) => u.active && u.role === 'Administrator');
+  openDialog({
+    title: was ? `Change Custodian: Copy ${which}` : 'Name Custodian',
+    size: 'sm',
+    body: `<form class="grid gap-4" novalidate>
+      ${field('Copy', `<div class="rounded-ctl border border-border bg-subtle px-3 py-2 text-sm">Copy ${which}</div>`)}
+      ${field('Administrator *', select('custodian', admins.map((u) => ({ value: u.id, label: u.fullName })), was ? was.userId : '', null), { hint: 'An active administrator who does not hold the other copy.' })}
+      ${field('Holds It Since *', input('date', fmt(TODAY), { placeholder: 'dd/mm/yyyy' }), { hint: was ? 'The day the new holder took the copy. Their last check starts again.' : 'The day they took the copy.' })}
+    </form>`,
+    foot: saveFoot('Save Custodian', { act: 'custodian-name', icon: 'key-round' }),
+  });
+  window.custodianCopy = which;
 }
 function openCustodianCheck(copy) {
   const c = CUSTODIANS.find((x) => x.copy === copy);
@@ -128,6 +151,18 @@ Object.assign(ACTIONS_EXTRA, {
   'vi-restart': () => { VI.step = 'setup'; VI.ticked = {}; render(); },
   'drill-form': () => openDrillForm(),
   'drill-save': () => { const f = $('#dialog-body form'); DRILLS.unshift({ id: DRILLS.length + 1, at: TODAY, by: Number(f.by.value) || me().id, result: f.result.value, notes: f.notes.value || 'No notes.' }); closeDialog(); render(); toast('Drill recorded in the history. (Demo)'); },
+  'custodian-form': (el) => openCustodianForm(el.dataset.copy),
+  'custodian-name': () => {
+    const f = $('#dialog-body form');
+    const userId = Number(f.custodian.value);
+    const other = CUSTODIANS.find((c) => c.copy !== window.custodianCopy);
+    if (other && other.userId === userId) { toast('The two copies are held by two different administrators.', 'error'); return; }
+    const c = CUSTODIANS.find((x) => x.copy === window.custodianCopy);
+    if (c) Object.assign(c, { userId, since: TODAY, checked: null });
+    else CUSTODIANS.push({ copy: window.custodianCopy, userId, since: TODAY, checked: null });
+    CUSTODIANS.sort((a, b) => a.copy.localeCompare(b.copy));
+    closeDialog(); render(); toast(`Copy ${window.custodianCopy}: held by ${userName(userId)}. (Demo)`);
+  },
   'custodian-check': (el) => openCustodianCheck(el.dataset.copy),
   'custodian-save': () => { const c = CUSTODIANS.find((x) => x.copy === window.checkCopy); c.checked = TODAY; closeDialog(); render(); toast(`Check recorded for copy ${c.copy}. (Demo)`); },
 });

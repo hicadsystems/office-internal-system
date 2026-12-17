@@ -345,6 +345,27 @@ async function create(body = {}, ctx) {
   return get(id, ctx);
 }
 
+/**
+ * One imported secret (WP7, vault.import.js), inside the import's transaction: placed, encrypted and audited exactly as
+ * Add Secret does it (INSERT, never a value), the audit row marked as imported. The import has checked the row with
+ * buildPayload and canAddAt; canAddAt is asked again here, so nothing reaches the table around it.
+ */
+async function insertImported(tx, ctx, { place, template, label, payload }) {
+  requirePrivilegeFor(ctx, place.scopeType, 'add');
+  if (!(await access.canAddAt(userOf(ctx), place))) throw forbidden('You may not add a secret here.', 'NOT_ALLOWED');
+  const t = templates.templateOf(template);
+  const columns = {
+    scopeType: place.scopeType,
+    projectId: place.scopeType === 'project' ? place.projectId : null,
+    environmentId: place.scopeType === 'environment' ? place.environmentId : null,
+    serverId: place.scopeType === 'server' ? place.serverId : null,
+  };
+  const newId = await repo.insertSecret({ ...columns, template: t.code, label }, encryptPayload(payload), ctx.userId, tx.connection);
+  const after = await repo.findSecret(newId, tx.connection);
+  await audit.record(tx, ctx.actor, { action: 'INSERT', table: 'secrets', recordId: newId, after: { ...secretAudit(after), source: 'Import Passwords' } });
+  return Number(newId);
+}
+
 /** Edit: the label and the values, re-encrypted whole with the current key version. */
 async function update(idRaw, body = {}, ctx) {
   const id = await db.transaction(async (tx) => {
@@ -624,6 +645,7 @@ module.exports = {
   get,
   reveal,
   create,
+  insertImported,
   update,
   markRotated,
   wipe,

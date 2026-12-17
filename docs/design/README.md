@@ -529,7 +529,11 @@ Three pages in the Vault's tabs, for administrators; **never a secret value on a
   key"). A **banner** warns when the last drill is older than `vault.drill_days` (a new setting, 90) or none is
   recorded, and turns green with the next due date once a drill is recorded. The **key custodians** are the two
   administrators who each hold an offline copy: **names and dates only** (the date each took the copy and the date it
-  was last checked), with a check recorded from the row.
+  was last checked), with a check recorded from the row. **Named and changed on the page** (owner, 17/12/2026):
+  **Name Custodian** (the card's action while a copy has no holder) and **Change** on a row open one small dialog (the
+  copy, an active administrator who does not hold the other copy, the day they took it; a new holder's last check
+  starts again at Never), and a row whose holder is no longer an active administrator shows a warning to name a new
+  one.
 
 ### The dashboard (WP12)
 

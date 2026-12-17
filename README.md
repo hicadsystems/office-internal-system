@@ -95,6 +95,20 @@ and keeps the row for the trail. The **Offboarding Report** (administrators) lis
 whether it was rotated since: Print is the CONFIDENTIAL checklist, Export the same rows in Excel, never a value.
 `node scripts/vault/rotate-key.js --new-key` rotates the master key (see *Commands*).
 
+**The vault's operations** (WP7, administrators). **Vault → Import Passwords** is the one-time move of the passwords kept
+in spreadsheets: pick a template (VPS, cPanel, Database or Generic; **Download Template** gives its columns), choose the
+file, **map its columns** (each to Label, Scope, a template field, Notes or Ignore; the matching names are chosen for you),
+then a **preview with every value masked** (problem rows by row and column: an unknown scope, an empty label or password,
+a label already in that scope), **Import** (one transaction; each secret encrypted and audited as `INSERT` without its
+value) and the **closing checklist** (change each imported password, delete the spreadsheet and the chat and e-mail
+copies). The file is read in memory and never saved on the server. **Vault → Restore Drill and Keys** keeps the restore
+drill's history (**Record Drill**: date, who, Passed, Partly or Failed, notes), warns when the last drill is older than
+`vault.drill_days` (90; the daily job e-mails the administrators on Mondays until one is recorded), and lists the two
+**key custodians** with the date each took their copy and last checked it (**Record a Check**); **Name Custodian** and
+**Change** set who holds each copy, and a holder who is no longer an active administrator is flagged. Names and dates only:
+never a key. The runbooks: [restore drill](docs/runbooks/restore-drill.md), [key custody](docs/runbooks/key-custody.md),
+[moving to a VPS](docs/runbooks/vps-migration.md).
+
 **Printouts** (P1) are PDFs made on the server from D3's approved templates (`src/templates/printouts/`, Handlebars)
 by Chromium (`src/shared/printouts/`, `renderPdf`), and opened in the app's own preview (`js/ui/pdf-preview.js`):
 Close, Download PDF and Print, never a new tab. On a desktop the browser's own viewer shows the PDF with its toolbar
@@ -132,8 +146,10 @@ add theirs as `CONVENTIONS.md`, *Printouts*, says. `npm run check:host` makes on
   (D3, D4).
 - `docs/manual/`: the user guide's chapters (G1, G2).
 - `docs/development/` and `docs/handbook/`: the developer documents and the technical handbook (K1).
-- `docs/runbooks/`: hosting, deployment, database recovery, restore drill, key custody, VPS migration,
-  troubleshooting (as the packages write them).
+- `docs/runbooks/`: [hosting](docs/runbooks/hosting.md), [deployment](docs/runbooks/deployment.md),
+  [database recovery](docs/runbooks/database-recovery.md), [restore drill](docs/runbooks/restore-drill.md),
+  [key custody](docs/runbooks/key-custody.md), [moving to a VPS](docs/runbooks/vps-migration.md), troubleshooting (as the
+  packages write them).
 - `docs/reports/`: one report note per package.
 - CIRERMS (`hicadsystems/cirerms`): the standard this project follows; its `CONVENTIONS.md` holds the full frontend
   and printout rules.
@@ -198,6 +214,9 @@ invoices) are **settings** in the database, changed on the Settings page, not va
 | `npm run admin:create` | Make the first administrator in production (prints a one-time password once) |
 | `npm run vault:keygen` | Write a new vault key file |
 | `node scripts/vault/rotate-key.js [--new-key] [--batch n]` | Key rotation (WP6): `--new-key` adds a new key version to `VAULT_KEY_FILE` and makes it current, then every secret and 2FA secret is re-encrypted to the current version in batches (each a transaction, audited `ROTATE` by `SYSTEM`); run it again without `--new-key` to finish after a failure. Keep the new key file's offline copies with the custodians |
+| `npm run vault:custodian -- --copy A\|B --user <username> --since <dd/mm/yyyy>` | Name the administrator who holds copy A or B of the keys from the server, for a first install (the page does it too: Vault → Restore Drill and Keys; `docs/runbooks/key-custody.md`). Names and dates only |
+| `npm run vault:restore-drill -- --make-canary` | Once, on the live system: the canary secret the restore drill reads (its value is random, not a credential) |
+| `npm run vault:restore-drill -- <backup> --database <empty> --storage <empty folder> [--key-file <path>]` | The restore drill on a clean machine: restores the backup, then checks the schema, the canary with the key, and that the photos and logos read; PASSED, PARTLY or FAILED (`docs/runbooks/restore-drill.md`) |
 | `node scripts/vault/seed-demo.js` | The demo secrets and grants alone (development only; `npm run seed` runs it too) |
 | `npm run check:host` | Check the database, sessions, mail, encryption, one PDF and the photo images on this machine (prints no secret) |
 | `npm run cron:daily` / `npm run cron:backup` | What the host's cron jobs run: the daily jobs, the nightly backup (the database, `storage/photos/` and `storage/logos/`, encrypted with `BACKUP_KEY`; kept 14 days; the administrators are e-mailed when it fails) |
@@ -228,6 +247,9 @@ this host allows, `docs/runbooks/hosting.md`):
 **Shared hosting is an accepted risk**: the host can in principle read the key, so the vault protects against a
 database leak or a stolen backup, not against the host. It stands until the move to a VPS
 (`docs/runbooks/vps-migration.md`), after which the master key and the most sensitive credentials are changed.
+Before the vault holds real data, and every quarter after, a **restore drill** proves a backup and the key bring it back
+(`docs/runbooks/restore-drill.md`); the two administrators who hold the keys' offline copies follow
+`docs/runbooks/key-custody.md`.
 
 ## 8. Demo accounts (development only)
 

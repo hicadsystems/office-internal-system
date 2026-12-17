@@ -26,6 +26,8 @@
     "checks": "node scripts/checks/run-all.js",
     "admin:create": "node scripts/admin-create.js",
     "vault:keygen": "node scripts/vault/keygen.js",
+    "vault:custodian": "node scripts/vault/custodian.js",
+    "vault:restore-drill": "node scripts/vault/restore-drill.js",
     "check:host": "node scripts/check-host.js",
     "cron:daily": "node scripts/cron/daily.js",
     "cron:backup": "node scripts/cron/backup.js",
