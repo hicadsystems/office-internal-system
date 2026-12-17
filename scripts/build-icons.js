@@ -40,6 +40,8 @@ const ICONS = [
   'rocket', 'clock', 'calendar-check',
   // imports (WP5): Choose File and Import
   'file-up', 'file-check',
+  // the vault (WP6): the cPanel template, Mark Rotated, Grant Access, the Offboarding Report
+  'panels-top-left', 'rotate-cw', 'shield-plus', 'user-round-x',
   // light and dark
   'sun', 'moon',
 ];

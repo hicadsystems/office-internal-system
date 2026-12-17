@@ -9,8 +9,8 @@
  * and Reopen on a completed project (a lead or an administrator). A Legacy stub shows its note. Right after New
  * Project (?new=1) the Set Up This Project strip shows what is left to do.
  * The tabs (chips on a phone): Overview (details, Where It Runs), Members, Repos, Stack, Environments and Deployments
- * (WP4: project-environments.js, with the projects.environments view privilege), Links and Activity. Secrets (WP6)
- * and Tasks (WP8) join as their packages arrive.
+ * (WP4: project-environments.js, with the projects.environments view privilege), Secrets (WP6: project-secrets.js, with
+ * the vault.secrets view privilege), Links and Activity. Tasks (WP8) joins with its package.
  *
  * What a person may do comes from the record (`me`: role, canEdit, canManage), which the server works out with the
  * same rules it enforces: members and links are an administrator's or a lead's; repos and the stack any member's.
@@ -37,6 +37,7 @@ import { CARD } from '../ui/classes.js';
 import { stamp } from './admin-common.js';
 import { statusPill, openProjectForm, dmy } from './projects-common.js';
 import { loadEnvironments, environmentsTab, whereItRuns } from './project-environments.js';
+import { loadProjectSecrets, secretCount, projectSecretsTab } from './project-secrets.js';
 
 const TABS = [
   ['overview', 'Overview'],
@@ -44,6 +45,7 @@ const TABS = [
   ['repos', 'Repos'],
   ['stack', 'Stack'],
   ['environments', 'Environments and Deployments'],
+  ['secrets', 'Secrets'],
   ['links', 'Links'],
   ['activity', 'Activity'],
 ];
@@ -56,7 +58,9 @@ export async function mountProjectRecord(outlet, { params = {}, query = {} } = {
   const id = Number.parseInt(params.id, 10);
   // the environments are WP4's (projects.environments): the tab shows to those who may view them
   const seeEnvs = can('projects.environments', 'view');
-  const shownTabs = TABS.filter(([k]) => k !== 'environments' || seeEnvs);
+  // the secrets are WP6's (vault.secrets): the tab shows to those who may open the vault
+  const seeSecrets = can('vault.secrets', 'view');
+  const shownTabs = TABS.filter(([k]) => (k !== 'environments' || seeEnvs) && (k !== 'secrets' || seeSecrets));
   let tab = shownTabs.some(([k]) => k === params.tab) ? params.tab : 'overview';
   const fresh = query.new === '1';
   const [lookups, meta] = await Promise.all([getLookups(), api.get('/api/projects/meta').then((r) => r.data)]);
@@ -71,6 +75,13 @@ export async function mountProjectRecord(outlet, { params = {}, query = {} } = {
   // the first page of its environments (WP4): the tab's count, Where It Runs and the Set Up strip read it
   let envs = seeEnvs ? await loadEnvironments(p.id) : null;
   const envTotal = () => (envs && envs.meta ? envs.meta.total : 0);
+  // its secrets (WP6): the tab's count and the Set Up strip's secret and grant steps read them
+  let vault = seeSecrets ? await loadProjectSecrets(p.id).catch(() => null) : null;
+  async function reloadVault() {
+    vault = await loadProjectSecrets(p.id).catch(() => vault);
+    tabs.setCount('secrets', secretCount(vault));
+    drawStrip();
+  }
 
   const head = h('div');
   const strip = h('div');
@@ -97,7 +108,7 @@ export async function mountProjectRecord(outlet, { params = {}, query = {} } = {
     document.title = `${p.name} · OIS`;
     drawHead();
     drawStrip();
-    tabs = inPageTabs({ tabs: shownTabs.map(([key, label]) => ({ key, label, count: key === 'environments' ? envTotal() : p.counts[key] })), active: tab, onChange: setTab });
+    tabs = inPageTabs({ tabs: shownTabs.map(([key, label]) => ({ key, label, count: key === 'environments' ? envTotal() : key === 'secrets' ? secretCount(vault) : p.counts[key] })), active: tab, onChange: setTab });
     tabsHolder.replaceChildren(tabs.el);
     drawBody();
   }
@@ -157,7 +168,7 @@ export async function mountProjectRecord(outlet, { params = {}, query = {} } = {
   }
 
   // ---- Set Up This Project (after New Project): each step links to its tab and ticks when done. The environment and
-  // deployment steps are WP4's; the demo's other two (Add a secret to it, Grant production access) join with WP6.
+  // deployment steps are WP4's; the secret and grant steps WP6's.
   function drawStrip() {
     if (!fresh) { strip.replaceChildren(); return; }
     const steps = [
@@ -165,6 +176,10 @@ export async function mountProjectRecord(outlet, { params = {}, query = {} } = {
       ...(seeEnvs ? [
         ['Add an environment', envTotal() > 0, 'environments'],
         ['Log a deployment', !!(envs && envs.data.some((e) => e.lastDeployment)), 'environments'],
+      ] : []),
+      ...(seeSecrets ? [
+        ['Add a secret to it', secretCount(vault) > 0, 'secrets'],
+        ['Grant production access', !!(vault && vault.grantCount > 0), 'secrets'],
       ] : []),
     ];
     const done = steps.filter((s) => s[1]).length;
@@ -183,7 +198,7 @@ export async function mountProjectRecord(outlet, { params = {}, query = {} } = {
   }
 
   function drawBody() {
-    const draw = { overview, members, repos, stack, environments, links, activity }[tab] || overview;
+    const draw = { overview, members, repos, stack, environments, secrets, links, activity }[tab] || overview;
     body.replaceChildren(...[].concat(draw()));
   }
 
@@ -231,6 +246,7 @@ export async function mountProjectRecord(outlet, { params = {}, query = {} } = {
       h('p', { className: 'mt-3 text-sm text-muted-foreground' }, [
         icon('info', 'icon mr-1 inline'),
         'Only an administrator or the project\'s lead manages members. A member reaches the project\'s dev and staging secrets; production needs a grant.',
+        ...(can('vault.offboarding') ? [' When someone leaves, the ', h('a', { href: '#vault/offboarding', className: 'font-medium text-brand hover:underline', text: 'Offboarding Report' }), ' lists every secret they revealed.'] : []),
       ]),
     ];
   }
@@ -294,6 +310,16 @@ export async function mountProjectRecord(outlet, { params = {}, query = {} } = {
     try {
       refresh((await api.del(`/api/projects/${p.id}/members/${m.id}`)).data.project);
       toast(`${m.fullName} removed.`);
+      // WP6: what they revealed stays theirs to account for; the Offboarding Report lists it
+      if (can('vault.offboarding')) {
+        const open = await confirmDialog({
+          title: 'Check What They Reached',
+          message: `${m.fullName} is off the project. The Offboarding Report lists every secret they revealed, as a checklist of passwords to change. Open it now?`,
+          confirmLabel: 'Open Offboarding Report',
+          icon: 'user-round-x',
+        });
+        if (open) window.location.hash = `#vault/offboarding?user=${m.id}`;
+      }
     } catch (err) {
       toast(err.message || 'Could not remove the member.', 'error');
     }
@@ -417,6 +443,12 @@ export async function mountProjectRecord(outlet, { params = {}, query = {} } = {
       list: envs,
       onChanged: (next) => { envs = next; tabs.setCount('environments', envTotal()); drawStrip(); },
     });
+  }
+
+  // ---- Secrets (WP6: project-secrets.js)
+  function secrets() {
+    if (!vault) return card({ body: emptyState({ icon: 'wifi-off', title: 'Could Not Load', text: 'The secrets could not be loaded.' }), padded: false });
+    return projectSecretsTab({ project: p, data: vault, onChanged: () => reloadVault() });
   }
 
   // ---- Links

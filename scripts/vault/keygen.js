@@ -4,7 +4,7 @@
 /*
  * npm run vault:keygen: writes a new vault key file where VAULT_KEY_FILE points (default
  * storage/keys/vault.key.json). Refuses to overwrite an existing file: a lost key loses every secret it
- * encrypted. To add a new key version to an existing file (key rotation), see scripts/vault/rotate-key.js (WP7).
+ * encrypted. To add a new key version to an existing file (key rotation), run scripts/vault/rotate-key.js --new-key (WP6).
  *
  * The file is written with owner-only permissions and its key is never printed. Keep an offline copy with
  * the two key custodians (docs/runbooks/key-custody.md), and never next to a database backup.
