@@ -126,6 +126,19 @@ never undoes it); the daily job `tasks.due` e-mails each person their tasks over
 finds a task by its key or title. **Print** on each Tasks page is the task report (the page's filters, the tasks not done
 when no status is chosen, grouped by project), and the project sheet now shows Tasks Open.
 
+**Sprints** (WP9) belong to one project and hold only its tasks. **Backlog and Sprints** (`#sprints`) shows one project at
+a time: its **active sprint** (dates, days left, goal; its tasks, points and points done), then each **planned sprint**,
+then the **Backlog** (its tasks in no sprint and not done), then the **closed sprints** with Print; each list is 10 a page.
+A task moves between them with **Move to Sprint** (a row's menu, and Work on This Task in the task's dialog) or by dragging
+its row to another section on a desktop. Administrators and the project's leads add, edit, **Start** and **Complete**
+sprints and delete a planned one (its tasks go back to the backlog); the project's members move its tasks. A project has
+**one active sprint at a time**. Start records what the sprint holds (committed) and writes the day's snapshot;
+**Complete** sends the unfinished tasks to a planned sprint or the backlog, records them and the done tasks as they were,
+writes the final snapshot and closes the sprint, which then never changes. The daily job `sprints.snapshot` writes each
+active sprint's snapshot once a day: the **burndown** (points left a day against the ideal line) in the sprint's dialog
+reads them. A task gains **Sprint** and **Points** (optional, 0 to 100) in its dialog and form, a card shows its points,
+and the board's **Sprint** filter opens on the project's active sprint. **Print** on a sprint is the sprint report.
+
 **Printouts** (P1) are PDFs made on the server from D3's approved templates (`src/templates/printouts/`, Handlebars)
 by Chromium (`src/shared/printouts/`, `renderPdf`), and opened in the app's own preview (`js/ui/pdf-preview.js`):
 Close, Download PDF and Print, never a new tab. On a desktop the browser's own viewer shows the PDF with its toolbar
