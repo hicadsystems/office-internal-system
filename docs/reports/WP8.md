@@ -101,10 +101,12 @@
 - `npm run checks` (colours, `choices.js`, files, commit messages, secrets, design): all six passed.
 - Screens looked at: the board, the list, My Tasks, the task's dialog, New Task, the Move menu and a project's Tasks tab,
   at 1440 and 390 px, light and dark (the walkthrough's pictures and its layout rules on each).
-- CI: not yet run (the owner pushes the branch).
+- CI: the first run failed one check, "Delete removes it from the board": the walkthrough counted the board's cards
+  before the board had reloaded after the dialog closed (a timing race in the test, not in Delete). The walkthrough now
+  waits for the card to leave the board; it passed twice on a fresh database after the fix (107 passed, 0 failed).
 
 ## Not verified
-- CI on the branch: it runs once the owner pushes.
+- CI green on the branch's last push: it runs again on the push of this report.
 - The checks ran on MariaDB 10.11 (which the project supports), not on MySQL 8 in Docker.
 - Real phones, and real e-mail delivery (development writes the messages to `storage/mail/`).
 
