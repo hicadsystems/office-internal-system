@@ -122,7 +122,9 @@
 - `public/js/core/nav.js`: Backlog and Sprints under Work, and its page.
 - `scripts/build-icons.js` and `public/assets/icons.svg`: `iteration-ccw`, `grip-vertical`, `play`, `inbox`.
 - `public/css/output.css`: rebuilt (`npm run css:build`).
-- `tests/e2e/tasks-walkthrough.js`: the Sprint filter set to Every Task before the board's drag (*Decisions*).
+- `tests/e2e/tasks-walkthrough.js`: the Sprint filter set to Every Task before the board's drag (*Decisions*); and "the
+  list shows 10 a page" now waits for the list's Loading row to go before counting. It counted that row when CI ran a beat
+  slower (1 row, not 10): a race in the check, not in the list.
 - `README.md` and `CONVENTIONS.md`: the Sprints sections.
 
 ## For the next packages
