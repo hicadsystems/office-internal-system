@@ -403,6 +403,8 @@ async function screensActions(browser, { fleet }) {
   // the list: a filter, a row opens the task, Print
   await page.goto(`${BASE}/app.html#tasks/list`);
   await page.locator('tbody tr').first().waitFor();
+  // the list draws a "Loading" row first (a row of its own): count once the page's rows are there
+  await page.locator('tbody tr', { hasText: 'Loading' }).waitFor({ state: 'detached' });
   check(await page.locator('tbody tr').count() === 10, 'the list shows 10 a page');
   await page.fill('input[name="q"]', 'FLT-5');
   await page.locator('tbody tr', { hasText: 'Drivers cannot upload receipts' }).waitFor();
