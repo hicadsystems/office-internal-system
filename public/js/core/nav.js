@@ -45,7 +45,12 @@ export const AREAS = [
       { key: 'projects', label: 'Projects', short: 'Projects', icon: 'folder-kanban', href: 'projects', tabs: [] },
       { key: 'clients', label: 'Clients', short: 'Clients', icon: 'building-2', href: 'clients', tabs: [] },
       { key: 'works-done', label: 'Works Done', short: 'Works Done', icon: 'circle-check', href: 'works-done', tabs: [] },
-      { key: 'tasks', label: 'Tasks', short: 'Tasks', icon: 'list-checks', soon: true, tabs: [] },
+      // WP8: the board, the list and My Tasks
+      { key: 'tasks', label: 'Tasks', short: 'Tasks', icon: 'list-checks', href: 'tasks/board', tabs: [
+        { route: 'tasks/board', label: 'Board', screen: 'tasks.board' },
+        { route: 'tasks/list', label: 'List', screen: 'tasks.list' },
+        { route: 'tasks/mine', label: 'My Tasks', screen: 'tasks.list' },
+      ] },
     ],
   },
   {
@@ -139,6 +144,10 @@ export const PAGES = [
   // WP7: the one-time password import and the restore drill with the key custodians (administrators)
   { pattern: 'vault/import', module: 'vault', tab: 'vault/import', title: 'Import Passwords', subtitle: 'The one-time move of the passwords kept in spreadsheets into the vault', short: 'Import', screen: 'imports.secrets', action: 'add', view: { file: 'vault-ops.js', mount: 'mountVaultImport' } },
   { pattern: 'vault/operations', module: 'vault', tab: 'vault/operations', title: 'Restore Drill and Keys', subtitle: 'Proof that a backup can be read, and who holds the offline copies of the master key', short: 'Drill and Keys', screen: 'vault.operations', view: { file: 'vault-ops.js', mount: 'mountVaultOperations' } },
+  // WP8: tasks (a task opens in its dialog: ?open=<id> on the list)
+  { pattern: 'tasks/board', module: 'tasks', tab: 'tasks/board', title: 'Tasks', subtitle: 'The board: each project\'s tasks by status', short: 'Board', screen: 'tasks.board', view: { file: 'tasks.js', mount: 'mountTaskBoard' } },
+  { pattern: 'tasks/list', module: 'tasks', tab: 'tasks/list', title: 'Tasks', subtitle: 'Every task, 10 a page, filtered your way', short: 'Tasks', screen: 'tasks.list', view: { file: 'tasks.js', mount: 'mountTaskList' } },
+  { pattern: 'tasks/mine', module: 'tasks', tab: 'tasks/mine', title: 'My Tasks', subtitle: 'Assigned to you and not done, soonest first', short: 'My Tasks', screen: 'tasks.list', view: { file: 'tasks.js', mount: 'mountMyTasks' } },
   { pattern: 'domains', module: 'domains', title: 'Domains', subtitle: 'Domain names and the SSL certificates renewed by hand, soonest first', short: 'Domains', screen: 'hosting.domains', view: { file: 'domains.js', mount: 'mountDomains' } },
   ...TABLES.map((t) => ({
     pattern: `tables/${t.slug}`,
@@ -170,7 +179,7 @@ export const PAGES = [
 export const BOTTOM = [
   { key: 'dashboard', label: 'Home', icon: 'house', href: 'dashboard' },
   { key: 'projects', label: 'Projects', icon: 'folder-kanban', href: 'projects' },
-  { key: 'tasks', label: 'Tasks', icon: 'list-checks', href: 'soon/tasks' },
+  { key: 'tasks', label: 'Tasks', icon: 'list-checks', href: 'tasks/board' },
   { key: 'vault', label: 'Vault', icon: 'key-round', href: 'vault' },
   { key: 'more', label: 'More', icon: 'layout-grid' },
 ];

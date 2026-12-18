@@ -44,6 +44,8 @@ const ICONS = [
   'panels-top-left', 'rotate-cw', 'shield-plus', 'user-round-x',
   // vault operations (WP7): Import Passwords' column map and import, the restore drill's history and result
   'columns-3', 'file-lock-2', 'database-backup', 'circle-x',
+  // tasks (WP8): the card's type icons, Move, subtasks, comments, the board, mentions, an urgent priority
+  'sparkles', 'bug', 'wrench', 'life-buoy', 'move', 'list-tree', 'message-square', 'kanban', 'send', 'at-sign', 'flag',
   // light and dark
   'sun', 'moon',
 ];

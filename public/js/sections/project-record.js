@@ -10,7 +10,7 @@
  * Project (?new=1) the Set Up This Project strip shows what is left to do.
  * The tabs (chips on a phone): Overview (details, Where It Runs), Members, Repos, Stack, Environments and Deployments
  * (WP4: project-environments.js, with the projects.environments view privilege), Secrets (WP6: project-secrets.js, with
- * the vault.secrets view privilege), Links and Activity. Tasks (WP8) joins with its package.
+ * the vault.secrets view privilege), Tasks (WP8: project-tasks.js, with the tasks.list view privilege), Links and Activity.
  *
  * What a person may do comes from the record (`me`: role, canEdit, canManage), which the server works out with the
  * same rules it enforces: members and links are an administrator's or a lead's; repos and the stack any member's.
@@ -38,6 +38,7 @@ import { stamp } from './admin-common.js';
 import { statusPill, openProjectForm, dmy } from './projects-common.js';
 import { loadEnvironments, environmentsTab, whereItRuns } from './project-environments.js';
 import { loadProjectSecrets, secretCount, projectSecretsTab } from './project-secrets.js';
+import { projectTasksTab } from './project-tasks.js';
 
 const TABS = [
   ['overview', 'Overview'],
@@ -46,6 +47,7 @@ const TABS = [
   ['stack', 'Stack'],
   ['environments', 'Environments and Deployments'],
   ['secrets', 'Secrets'],
+  ['tasks', 'Tasks'],
   ['links', 'Links'],
   ['activity', 'Activity'],
 ];
@@ -60,7 +62,9 @@ export async function mountProjectRecord(outlet, { params = {}, query = {} } = {
   const seeEnvs = can('projects.environments', 'view');
   // the secrets are WP6's (vault.secrets): the tab shows to those who may open the vault
   const seeSecrets = can('vault.secrets', 'view');
-  const shownTabs = TABS.filter(([k]) => (k !== 'environments' || seeEnvs) && (k !== 'secrets' || seeSecrets));
+  // the tasks are WP8's (tasks.list): the tab shows to those who may view the task list
+  const seeTasks = can('tasks.list', 'view');
+  const shownTabs = TABS.filter(([k]) => (k !== 'environments' || seeEnvs) && (k !== 'secrets' || seeSecrets) && (k !== 'tasks' || seeTasks));
   let tab = shownTabs.some(([k]) => k === params.tab) ? params.tab : 'overview';
   const fresh = query.new === '1';
   const [lookups, meta] = await Promise.all([getLookups(), api.get('/api/projects/meta').then((r) => r.data)]);
@@ -198,7 +202,7 @@ export async function mountProjectRecord(outlet, { params = {}, query = {} } = {
   }
 
   function drawBody() {
-    const draw = { overview, members, repos, stack, environments, secrets, links, activity }[tab] || overview;
+    const draw = { overview, members, repos, stack, environments, secrets, tasks, links, activity }[tab] || overview;
     body.replaceChildren(...[].concat(draw()));
   }
 
@@ -443,6 +447,11 @@ export async function mountProjectRecord(outlet, { params = {}, query = {} } = {
       list: envs,
       onChanged: (next) => { envs = next; tabs.setCount('environments', envTotal()); drawStrip(); },
     });
+  }
+
+  // ---- Tasks (WP8: project-tasks.js)
+  function tasks() {
+    return projectTasksTab({ project: p });
   }
 
   // ---- Secrets (WP6: project-secrets.js)

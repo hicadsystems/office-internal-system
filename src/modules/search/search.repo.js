@@ -109,4 +109,23 @@ async function repos(term, limit) {
   );
 }
 
-module.exports = { projects, clients, servers, environments, domains, repos };
+/**
+ * Tasks (WP8) by key (FLT-42, or its start) and title, each with its project. A deleted task, and every task of a
+ * deleted project, is never found. Ordered: the key exactly, then a key or title starting with the term, then newest.
+ */
+async function tasks(term, limit) {
+  const like = escapeLike(term);
+  return db.query(
+    `SELECT t.id, t.number, t.title, st.name AS status_name, st.category AS status_category, ${PROJECT_AS}
+       FROM tasks t
+       JOIN projects p ON p.id = t.project_id AND p.deleted_at IS NULL
+       JOIN ref_task_status st ON st.id = t.status_id
+      WHERE t.deleted_at IS NULL
+        AND (CONCAT(p.task_prefix, '-', t.number) LIKE CONCAT(?, '%') OR ${contains('t.title')})
+      ORDER BY (CONCAT(p.task_prefix, '-', t.number) = ?) DESC, (t.title LIKE CONCAT(?, '%')) DESC, t.id DESC
+      LIMIT ?`,
+    [like, like, term, like, limit]
+  );
+}
+
+module.exports = { projects, clients, servers, environments, domains, repos, tasks };

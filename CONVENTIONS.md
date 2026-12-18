@@ -768,6 +768,52 @@ The vault is the highest-risk module. These rules come from the plan (sections 2
   the file again. The review's problem rows, its ready rows and the imported records are paged 10 at a time in the
   browser, from the review the server returned (see the WP5 report, *Rule changes*).
 
+## Tasks (WP8)
+
+- **Tables** (block `08`): `tasks` (project, number, title, description, type, status, priority, assignee, reporter, due
+  date, parent task, `deleted_at` and `deleted_by`; unique project and number) and `task_comments` (task, author, body,
+  `edited_at`; a comment is never deleted). Seed `007_tasks.sql`: the Developer role has `tasks.board` and `tasks.list`
+  view, add and edit; demo data in `src/db/seeds/demo/007_tasks.sql` (every category, subtasks, a mention, one overdue and
+  one due tomorrow, the dates counted from the day the seed runs).
+- **Keys**: a new task locks its project's row (`SELECT ... FOR UPDATE`, the row alone: MariaDB has no `FOR UPDATE OF`),
+  writes `task_counter + 1` back and inserts the task in the same transaction; a number is never reused, a deleted task
+  keeps its row and its number.
+- **Two screens over the same tasks**: `tasks.board` (the board) and `tasks.list` (the list and My Tasks). A task is read
+  with either screen's view and added or changed with either's add or edit; the list, My Tasks and the task report need
+  `tasks.list` view, the board `tasks.board` view. **Delete is guarded by the edit privilege** and decided by the service
+  (administrators and the project's leads: a lead holds the Developer role, which has no delete); a comment is guarded by
+  view (anyone who sees a task may comment on it).
+- **The rules** (all in `tasks.service.js`; membership through `projectsService.roleOf`, `canEdit`): the project's members,
+  leads and administrators add and change its tasks (fields, status, subtasks); only a comment's author edits it (403
+  `NOT_THE_AUTHOR`); administrators and leads delete (403 `NOT_A_LEAD`), and the task's subtasks go with it; a Legacy stub
+  or a project without a prefix takes no task (409 `NO_TASK_PREFIX`); subtasks are one level deep (the parent is a task of
+  the same project that is not a subtask, and a task with subtasks never becomes one; 422 on `parentId`). A done task is
+  the done category, never a status's name. A missing status is To Do's system row and a missing priority Normal (by code).
+- **API** (`/api/tasks`): `GET /meta` (statuses in board order, the projects with their next key, `canAdd` and `open`,
+  the active people), `GET /board?projectId=` (one project's tasks, not its subtasks, **not paged**: owner, 10/12/2026),
+  `GET /` (10 a page; `mine=1` is My Tasks; `status=open` leaves out the done category; `assigneeId=none` the
+  unassigned), `GET /print`, `GET /parent-choices`, `POST /`, `GET|PUT|DELETE /:id`, `POST /:id/move`,
+  `GET|POST /:id/comments` (`page=last` opens on the newest), `PUT /:id/comments/:commentId`, `GET /:id/activity`. A task
+  carries its project as `projectDto` and its assignee and reporter (and a comment its author) as `personDto`.
+- **E-mails** (`tasks.mail.js`, D5's designs): assigned (to the new assignee, unless they assigned themselves) and
+  mentioned (`@username`, to active people who may see tasks, never the author; an edit e-mails only those newly
+  mentioned) are sent **after the transaction commits**: a failure is logged without the message and the change stands.
+  The daily job `tasks.due` (`tasks.jobs.js`) e-mails each person their tasks overdue and due tomorrow, one message a
+  person; its `job_runs` row keeps a second run the same day from sending again.
+- **The Activity tab** reads the audit trail: `tasks` `'<id>'` and `task_comments` `'<taskId>/<commentId>'`; a task's
+  audit rows keep plain names (status, priority, assignee, key), so `describe` in the service says "moved it from To Do
+  to In Progress".
+- **Search**: `search.repo.js` `tasks` (key or title; never a deleted task), for those with either view; the palette
+  opens `#tasks/list?open=<id>`.
+- **Screens**: `js/sections/tasks.js` (`#tasks/board?project=`, `#tasks/list?open=`, `#tasks/mine`),
+  `tasks-common.js` (the card, the pills, the task's dialog, New Task and Edit, Move, Print) and `project-tasks.js` (a
+  project's Tasks tab). **Extending the dialog** (WP9, WP10): `TASK_EXTRAS` in `tasks-common.js` takes more side rows
+  (`facts`), tabs (`tabs`: WP10's Time), form fields (`formFields`: WP9's Sprint and Points), card pills (`cardPills`:
+  points) and the Work on This Task buttons (`work`: Move to Sprint, Start Timer, Log Time). The board's filters are the
+  picker's selects in `mountTaskBoard`; a Sprint filter joins them there.
+- **Printouts** (`tasks.printouts.js`): `GET /api/tasks/print` (`task-report`, the list's filters, the tasks not done when
+  no status is chosen, grouped by project, landscape); the project sheet's Tasks Open (`tasks.service.openCount`).
+
 ## Sprints, time and billing
 
 Brought into scope by the owner (03/12/2026): the plan's "a task board is enough" (section 10) no longer holds. D4

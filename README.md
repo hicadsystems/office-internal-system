@@ -70,7 +70,7 @@ settings), once per item. Print is the server sheet on a server, the **Renewals 
 
 **Search and imports** (WP5): **Ctrl K** (the top bar's search, the phone header's search button) finds screens and,
 from 2 characters, records: projects (by name or task prefix), clients, servers by name or **IP** (each saying what runs
-on it), environments and repos by **URL**, and domains. It returns only what the person may view, never anything from the
+on it), environments and repos by **URL**, domains, and tasks by key or title (WP8). It returns only what the person may view, never anything from the
 vault, and each result opens its record. **Administration → Imports** (administrators only) loads clients, projects and
 servers from Excel: pick the type, **Download Template**, **Choose File**; every row is read and checked first (problem
 rows by row, field and problem, and **Download** gives them as a file to fix); **Import** writes the ready rows in one
@@ -108,6 +108,23 @@ drill's history (**Record Drill**: date, who, Passed, Partly or Failed, notes), 
 **Change** set who holds each copy, and a holder who is no longer an active administrator is flagged. Names and dates only:
 never a key. The runbooks: [restore drill](docs/runbooks/restore-drill.md), [key custody](docs/runbooks/key-custody.md),
 [moving to a VPS](docs/runbooks/vps-migration.md).
+
+**Tasks** (WP8) are each project's work items, keyed by the project's prefix and a number (`FLT-42`; a new task takes the
+project's next number inside its transaction, and a number is never given again, not even after a delete). **Tasks →
+Board** shows one project at a time (the picker, and the Assignee, Type and Priority filters) in columns by status,
+grouped by category (To Do, In Progress, Done), every task of a column (a board is not paged); a card is dragged to
+another column on a desktop, or moved with **Move** (from the keyboard, and on a phone, where the status chips show one
+column at a time). **List** is 10 a page with search by key or title and the Project, Assignee, Status, Priority and Type
+filters; **My Tasks** is the list of what is assigned to the person and not done, soonest first, under Overdue, Due This
+Week and Later. A project's record gains a **Tasks** tab (its tasks, the next key, Open the Board, New Task). A task opens
+in its dialog: status, priority and type, the description, **subtasks one level deep** (Add Subtask), **comments with
+@mentions** and the **Activity** tab (the audit trail in plain words), with Edit and Delete. Every Developer sees every
+task; the project's members, its leads and administrators add and change its tasks; anyone who sees a task comments on
+it, and only a comment's author edits it; administrators and the project's leads delete (a soft delete: its subtasks go
+with it). A person assigned a task or mentioned in a comment gets an e-mail once the change is saved (a failure to send
+never undoes it); the daily job `tasks.due` e-mails each person their tasks overdue and due tomorrow, once a day. Ctrl K
+finds a task by its key or title. **Print** on each Tasks page is the task report (the page's filters, the tasks not done
+when no status is chosen, grouped by project), and the project sheet now shows Tasks Open.
 
 **Printouts** (P1) are PDFs made on the server from D3's approved templates (`src/templates/printouts/`, Handlebars)
 by Chromium (`src/shared/printouts/`, `renderPdf`), and opened in the app's own preview (`js/ui/pdf-preview.js`):

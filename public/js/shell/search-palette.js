@@ -26,7 +26,7 @@ import { avatar } from '../ui/avatar.js';
 
 // the server's search needs 2 characters (src/modules/search); it searches only what these screens show
 const MIN_RECORD_QUERY = 2;
-const RECORD_SCREENS = ['projects.list', 'projects.clients', 'hosting.servers', 'projects.environments', 'hosting.domains'];
+const RECORD_SCREENS = ['projects.list', 'projects.clients', 'hosting.servers', 'projects.environments', 'hosting.domains', 'tasks.board', 'tasks.list'];
 const mayFindRecords = () => RECORD_SCREENS.some((s) => can(s, 'view'));
 const noScheme = (url) => String(url || '').replace(/^https?:\/\//i, '');
 
@@ -55,6 +55,9 @@ function recordItem(r) {
       return { label: r.label, sub: `Domain${r.expiryDate ? ` · expires ${formatDisplayDate(r.expiryDate)}` : ''}`, href: `domains?open=${r.id}`, icon: 'globe' };
     case 'repo':
       return { label: noScheme(r.label), sub: `Repo · ${r.project.name}`, href: `projects/${r.project.id}/repos`, icon: 'git-branch' };
+    case 'task':
+      // WP8: a task by its key or title; it opens in its dialog over the task list
+      return { label: `${r.key} ${r.label}`, sub: `Task · ${r.project.name} · ${r.status}`, href: `tasks/list?open=${r.id}`, project: r.project };
     default:
       return null;
   }
