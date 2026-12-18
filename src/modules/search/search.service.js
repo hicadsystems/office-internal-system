@@ -14,6 +14,7 @@
  *   environment   URL                           projects.environments and projects.list           #projects/:id/environments
  *   domain        name                          hosting.domains                                   #domains?open=:id
  *   repo          URL                           projects.list                                     #projects/:id/repos
+ *   task          key (FLT-42), title           tasks.board or tasks.list (WP8)                   #tasks/list?open=:id
  *
  * A project travels as projectDto (its logo), on a project, an environment and a repo. A server's result names the
  * projects that run on it only for a person who may view projects. The vault is never searched.
@@ -27,7 +28,7 @@ const MAX_LENGTH = 100;
 const SEARCH_LIMIT = 5;
 
 // the screens the search reads (the route is open to anyone who may view one of them)
-const SCREENS = ['projects.list', 'projects.clients', 'hosting.servers', 'projects.environments', 'hosting.domains'];
+const SCREENS = ['projects.list', 'projects.clients', 'hosting.servers', 'projects.environments', 'hosting.domains', 'tasks.board', 'tasks.list'];
 
 const projectOf = (r) => projectDto(r, { prefix: 'project_' });
 
@@ -89,6 +90,21 @@ const KINDS = [
     may: (can) => can('projects.list', 'view'),
     find: repo.repos,
     dto: (r) => ({ kind: 'repo', id: r.id, label: r.url, provider: r.provider, project: projectOf(r) }),
+  },
+  {
+    // WP8: a task by its key or title, for a person who may view the board or the list
+    kind: 'task',
+    may: (can) => can('tasks.board', 'view') || can('tasks.list', 'view'),
+    find: repo.tasks,
+    dto: (r) => ({
+      kind: 'task',
+      id: r.id,
+      key: `${r.project_task_prefix}-${r.number}`,
+      label: r.title,
+      status: r.status_name,
+      done: r.status_category === 'done',
+      project: projectOf(r),
+    }),
   },
 ];
 
