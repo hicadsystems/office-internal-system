@@ -814,6 +814,47 @@ The vault is the highest-risk module. These rules come from the plan (sections 2
 - **Printouts** (`tasks.printouts.js`): `GET /api/tasks/print` (`task-report`, the list's filters, the tasks not done when
   no status is chosen, grouped by project, landscape); the project sheet's Tasks Open (`tasks.service.openCount`).
 
+## Sprints (WP9)
+
+- **Tables** (block `09`): `sprints` (project, name, goal, start and end dates, status: planned, active or closed, a code
+  enum; `committed_tasks` and `committed_points`, written by Start; `closed_at`; a name is used once a project),
+  `sprint_snapshots` (one row a sprint and day: open and done tasks and points), `sprint_carryovers` (the tasks not done at
+  Complete, where each went: a planned sprint or `NULL` for the backlog, and its title, status and points then) and
+  `sprint_done_tasks` (the tasks done at Complete, with their title, assignee and points then). `tasks` gains `sprint_id`
+  and `estimate_points`. Seed `008_sprints.sql`: the Developer role has `sprints.backlog` view, add and edit; demo data in
+  `src/db/seeds/demo/008_sprints.sql` (Fleet Tracker: a closed sprint with its record, an active one halfway through, a
+  planned one and a backlog; the dates counted from the day the seed runs).
+- **The rules** (all in `sprints.service.js`; membership through `projectsService.roleOf`): administrators and the
+  project's leads create, edit, start, complete and delete its sprints (403 `NOT_A_LEAD`); its members, leads and
+  administrators move its tasks (403 `NOT_A_MEMBER`); a sprint holds only its project's tasks and never a subtask (422); a
+  closed sprint takes no task (409 `SPRINT_CLOSED`) and is never edited, though a task may leave it; only a planned sprint
+  is deleted (409 `SPRINT_NOT_PLANNED`), its tasks going back to the backlog; the end date is on or after the start.
+  **One active sprint a project**: Start locks the project's row and reads the active sprint with a locking read
+  (`FOR UPDATE`; a plain read sees the transaction's first snapshot under REPEATABLE READ), so two Starts at once never
+  both succeed (409 `SPRINT_ACTIVE`). **The backlog** is a project's tasks in no sprint (or left in a closed one), not done,
+  not subtasks. "Today" is the company's (`system.time_zone`); days left count to the end date, as the demo.
+- **A closed sprint reads its own record**: its numbers and burndown from its snapshots, its done and carried-over tasks
+  from `sprint_done_tasks` and `sprint_carryovers`, so a later change to a task never rewrites its dialog or report.
+- **The daily job** `sprints.snapshot` (`sprints.jobs.js`) writes each active sprint's snapshot for the day only when the
+  day has none (`INSERT IGNORE`), so a second run writes nothing even without its `job_runs` row.
+- **API** (`/api/sprints`): `GET /projects`, `GET /choices?projectId=` (the planned and active sprints: the board's filter,
+  the task form, Move to Sprint; any of `sprints.backlog`, `tasks.board` or `tasks.list` view), `GET /backlog?projectId=`,
+  `GET /closed?projectId=` and `GET /tasks?sprintId=|projectId=&backlog=1` (10 a page), `POST /tasks/:taskId/move`
+  (`{ sprintId }`, empty for the backlog), `POST /`, `GET|PUT|DELETE /:id`, `POST /:id/start`, `POST /:id/complete`
+  (`{ to }`: a planned sprint's id or `backlog`), `GET /:id/print`. Start and Complete take the edit privilege; Delete the
+  delete or edit privilege; the service decides who.
+- **A task's sprint and points** go through the task's own routes (`tasks.service`: `sprintId`, `points`; a field left out
+  keeps its value; a task made a subtask leaves its sprint), checked by `sprints.service.sprintForTask`. A move is an
+  `UPDATE` of `tasks` with the field `sprint` (the Activity tab says "moved it to Sprint 2"); `tasks.repo.taskWhere` takes
+  `sprintId` and `backlog`.
+- **Screens**: `js/sections/sprints.js` (`#sprints?project=`), `sprints-common.js` (the points pill, the sprint's dialog and
+  its burndown, New and Edit Sprint, Start, Complete, Move to Sprint, Print) and `sprints-task-extras.js` (Sprint and
+  Points in the task's dialog, form and card, and Move to Sprint, through `TASK_EXTRAS`; imported by every page that opens a
+  task). The board's Sprint filter is in `tasks.js`.
+- **Printout** (`sprints.printouts.js`): `GET /api/sprints/:id/print`, D4's `sprint-report` (portrait). An active sprint
+  prints its tasks now (the unfinished under "Not Done Yet"); a planned one has none (409). Time Logged and each task's
+  Time stay empty until time tracking (WP10) fills them.
+
 ## Sprints, time and billing
 
 Brought into scope by the owner (03/12/2026): the plan's "a task board is enough" (section 10) no longer holds. D4

@@ -25,6 +25,7 @@ const TASK_COLUMNS = `t.id, t.project_id, t.number, t.title, t.description, t.du
        p.name AS project_name, p.task_prefix AS project_task_prefix, p.logo_file AS project_logo_file,
        p.logo_updated_at AS project_logo_updated_at, ps.category AS project_category,
        pt.number AS parent_number, pt.title AS parent_title,
+       t.sprint_id, t.estimate_points, sp.name AS sprint_name, sp.status AS sprint_status,
        (SELECT COUNT(*) FROM tasks s WHERE s.parent_id = t.id AND s.deleted_at IS NULL) AS subtask_count,
        (SELECT COUNT(*) FROM tasks s JOIN ref_task_status ss ON ss.id = s.status_id
          WHERE s.parent_id = t.id AND s.deleted_at IS NULL AND ss.category = 'done') AS subtask_done,
@@ -37,7 +38,8 @@ const TASK_FROM = `FROM tasks t
        JOIN ref_task_priority pr ON pr.id = t.priority_id
        JOIN users r ON r.id = t.reporter_id
        LEFT JOIN users a ON a.id = t.assignee_id
-       LEFT JOIN tasks pt ON pt.id = t.parent_id`;
+       LEFT JOIN tasks pt ON pt.id = t.parent_id
+       LEFT JOIN sprints sp ON sp.id = t.sprint_id`;
 
 // the orders a list may take (the service names one; nothing from a request reaches the SQL)
 const ORDERS = Object.freeze({
@@ -46,11 +48,14 @@ const ORDERS = Object.freeze({
   board: 'st.sort_order, pr.sort_order, t.due_date IS NULL, t.due_date, t.number',
   print: 'p.name, p.id, st.sort_order, t.due_date IS NULL, t.due_date, t.number',
   subtasks: 't.number',
+  sprint: 't.number', // WP9: a sprint's tasks and the backlog, oldest key first
 });
 
 /**
  * The WHERE of the task lists. filters: { q, projectId, assigneeId, unassigned, statusId, priorityId, typeId, open,
- * topLevel, parentId }; `open` leaves out the done category, `topLevel` the subtasks (the board's cards).
+ * topLevel, parentId, sprintId, backlog }; `open` leaves out the done category, `topLevel` the subtasks (the board's
+ * cards). WP9: `sprintId` keeps one sprint's tasks; `backlog` the tasks in no sprint (or left in a closed one) that are
+ * not done and not subtasks.
  */
 function taskWhere(f = {}) {
   const where = ['t.deleted_at IS NULL'];
@@ -69,6 +74,8 @@ function taskWhere(f = {}) {
   if (f.open) where.push("st.category <> 'done'");
   if (f.topLevel) where.push('t.parent_id IS NULL');
   if (f.parentId) { where.push('t.parent_id = ?'); params.push(f.parentId); }
+  if (f.sprintId) { where.push('t.sprint_id = ?'); params.push(f.sprintId); }
+  if (f.backlog) where.push("(t.sprint_id IS NULL OR sp.status = 'closed') AND st.category <> 'done' AND t.parent_id IS NULL");
   return { sql: `WHERE ${where.join(' AND ')}`, params };
 }
 
@@ -102,7 +109,7 @@ async function findTask(id, conn = null, { lock = false } = {}) {
 /** The task's own row, locked: its project, parent and status (for the rules), whatever it joins. */
 async function lockTask(id, conn) {
   const rows = await db.query(
-    'SELECT id, project_id, parent_id, status_id FROM tasks WHERE id = ? AND deleted_at IS NULL LIMIT 1 FOR UPDATE',
+    'SELECT id, project_id, parent_id, status_id, sprint_id FROM tasks WHERE id = ? AND deleted_at IS NULL LIMIT 1 FOR UPDATE',
     [id],
     conn
   );
@@ -131,10 +138,10 @@ async function setCounter(projectId, number, conn) {
 async function insertTask(f, by, conn) {
   const res = await db.query(
     `INSERT INTO tasks (project_id, number, title, description, task_type_id, status_id, priority_id, assignee_id,
-                        reporter_id, due_date, parent_id, created_by, updated_by)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                        reporter_id, due_date, parent_id, sprint_id, estimate_points, created_by, updated_by)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [f.projectId, f.number, f.title, f.description, f.typeId, f.statusId, f.priorityId, f.assigneeId, by, f.dueDate,
-      f.parentId, by, by],
+      f.parentId, f.sprintId || null, f.points ?? null, by, by],
     conn
   );
   return res.insertId;
@@ -143,9 +150,10 @@ async function insertTask(f, by, conn) {
 async function updateTask(id, f, by, conn) {
   await db.query(
     `UPDATE tasks SET title = ?, description = ?, task_type_id = ?, status_id = ?, priority_id = ?, assignee_id = ?,
-            due_date = ?, parent_id = ?, updated_by = ?
+            due_date = ?, parent_id = ?, sprint_id = ?, estimate_points = ?, updated_by = ?
       WHERE id = ?`,
-    [f.title, f.description, f.typeId, f.statusId, f.priorityId, f.assigneeId, f.dueDate, f.parentId, by, id],
+    [f.title, f.description, f.typeId, f.statusId, f.priorityId, f.assigneeId, f.dueDate, f.parentId, f.sprintId || null,
+      f.points ?? null, by, id],
     conn
   );
 }

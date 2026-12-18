@@ -13,6 +13,9 @@
  * the person signed in and not done, soonest first, 10 a page, each page's cards under Overdue, Due This Week and Later.
  * Each page's header has Print (the task report, with the page's filters) and New Task.
  * Export (Excel and CSV) is WP12's: the demo's Export button arrives with it.
+ * WP9: the board's Sprint filter (the project's planned and active sprints; the active one by default, as D4 drew it)
+ * with the active sprint's days left and points done; points on the cards, Sprint and Points in the task's dialog and
+ * form, and Move to Sprint (sprints-task-extras.js).
  */
 import { api } from '../core/api.js';
 import { can } from '../core/access.js';
@@ -34,6 +37,8 @@ import {
   loadMeta, taskCard, openTask, openTaskForm, openMove, moveTask, printTasks, priorityPill, statusPill, personLine,
   mayEdit, addableProjects, daysUntil,
 } from './tasks-common.js';
+import './sprints-task-extras.js';
+import { sprintChoices, plural as countOf } from './sprints-common.js';
 
 const mayAdd = () => can('tasks.board', 'add') || can('tasks.list', 'add');
 
@@ -90,6 +95,8 @@ export async function mountTaskBoard(outlet, { info, query = {} } = {}) {
   let projectId = first ? first.id : null;
   let phoneColumn = null;
   let data = { columns: [], tasks: [] };
+  let sprints = []; // WP9: the project's planned and active sprints
+  let sprintId = ''; // the Sprint filter: '' is every task
 
   const header = tasksHeader({
     info,
@@ -103,18 +110,48 @@ export async function mountTaskBoard(outlet, { info, query = {} } = {}) {
   const people = (meta.people || []).map((u) => ({ value: u.id, label: u.fullName }));
   const picker = h('div', { className: 'mb-4 flex flex-wrap items-end gap-3', dataset: { boardFilters: '' } }, [
     field({ label: 'Project', className: 'w-full desk:w-96', control: selectInput({ name: 'board-project', options: projects.map((p) => ({ value: p.id, label: `${p.name} (${p.taskPrefix})` })), value: projectId || '', placeholder: projects.length ? null : 'No projects' }) }),
+    // WP9: the Sprint filter and the active sprint's line, filled for each project (loadSprints)
+    h('div', { className: 'hidden w-56 phone:w-full', dataset: { sprintFilter: '' } }),
+    h('span', { className: 'hidden text-sm text-muted-foreground phone:hidden', dataset: { sprintLine: '' } }),
     h('div', { className: 'w-48 phone:hidden' }, selectInput({ name: 'assigneeId', options: [{ value: 'none', label: 'Unassigned' }, ...people], placeholder: 'Everyone', 'aria-label': 'Assignee' })),
     h('div', { className: 'w-40 phone:hidden' }, selectInput({ name: 'typeId', options: (lookups.taskTypes || []).map((x) => ({ value: x.id, label: x.name })), placeholder: 'All Types', 'aria-label': 'Type' })),
     h('div', { className: 'w-40 phone:hidden' }, selectInput({ name: 'priorityId', options: (lookups.taskPriorities || []).map((x) => ({ value: x.id, label: x.name })), placeholder: 'All Priorities', 'aria-label': 'Priority' })),
   ]);
   function filterValues() {
     const v = (n) => { const x = picker.querySelector(`[name="${n}"]`); return x ? x.value : ''; };
-    return { assigneeId: v('assigneeId'), typeId: v('typeId'), priorityId: v('priorityId') };
+    return { assigneeId: v('assigneeId'), typeId: v('typeId'), priorityId: v('priorityId'), sprintId };
   }
-  picker.addEventListener('change', (e) => {
+  const sprintBox = picker.querySelector('[data-sprint-filter]');
+  const sprintLine = picker.querySelector('[data-sprint-line]');
+  /** The project's sprints for the Sprint filter, set to the active one when there is one (D4). */
+  async function loadSprints() {
+    try { sprints = projectId ? await sprintChoices(projectId) : []; } catch (_) { sprints = []; }
+    const active = sprints.find((x) => x.status === 'active');
+    sprintId = active ? String(active.id) : '';
+    sprintBox.replaceChildren(selectInput({
+      name: 'sprintId',
+      options: sprints.map((x) => ({ value: x.id, label: `${x.name}${x.status === 'active' ? ' (active)' : ''}` })),
+      value: sprintId,
+      placeholder: 'Every Task',
+      'aria-label': 'Sprint',
+    }));
+    sprintBox.classList.toggle('hidden', !sprints.length);
+  }
+  /** The active sprint's line beside the filters: days left and points done of the points it holds. */
+  function drawSprintLine() {
+    const active = sprints.find((x) => x.status === 'active');
+    const on = !!active && String(active.id) === String(sprintId);
+    sprintLine.classList.toggle('hidden', !on);
+    if (!on) return;
+    const pts = (list) => list.reduce((a, t) => a + (t.points || 0), 0);
+    const done = data.tasks.filter((t) => t.status.category === 'done');
+    sprintLine.textContent = `${active.name}: ${countOf(active.daysLeft || 0, 'day')} left · ${pts(done)} of ${pts(data.tasks)} points done`;
+  }
+  picker.addEventListener('change', async (e) => {
     const n = e.target && e.target.getAttribute && e.target.getAttribute('name');
-    if (n === 'board-project') { projectId = Number(e.target.value) || null; phoneColumn = null; }
-    if (['board-project', 'assigneeId', 'typeId', 'priorityId'].includes(n)) load();
+    if (n === 'board-project') { projectId = Number(e.target.value) || null; phoneColumn = null; await loadSprints(); }
+    if (n === 'sprintId') sprintId = e.target.value || '';
+    if (['board-project', 'assigneeId', 'typeId', 'priorityId', 'sprintId'].includes(n)) load();
   });
 
   const holder = h('div', { dataset: { board: '' } });
@@ -133,6 +170,7 @@ export async function mountTaskBoard(outlet, { info, query = {} } = {}) {
       Object.entries(filterValues()).forEach(([k, v]) => { if (v) qs.set(k, v); });
       data = (await api.get(`/api/tasks/board?${qs}`)).data;
       draw();
+      drawSprintLine();
     } catch (err) {
       holder.replaceChildren(card({ body: emptyState({ icon: 'wifi-off', title: 'Could Not Load', text: err.message || 'The board could not be loaded.' }), padded: false }));
     }
@@ -222,6 +260,7 @@ export async function mountTaskBoard(outlet, { info, query = {} } = {}) {
     });
   }
 
+  await loadSprints();
   await load();
   return null;
 }

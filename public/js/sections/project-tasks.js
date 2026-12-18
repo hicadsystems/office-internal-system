@@ -10,6 +10,7 @@ import { can } from '../core/access.js';
 import { h } from '../ui/html.js';
 import { button } from '../ui/button.js';
 import { loadMeta, openTask, openTaskForm, mayEdit } from './tasks-common.js';
+import './sprints-task-extras.js'; // WP9: Sprint and Points in the task's dialog and form
 import { taskListView } from './tasks.js';
 
 export function projectTasksTab({ project: p }) {
