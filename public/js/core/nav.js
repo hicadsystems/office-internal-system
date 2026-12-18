@@ -51,6 +51,8 @@ export const AREAS = [
         { route: 'tasks/list', label: 'List', screen: 'tasks.list' },
         { route: 'tasks/mine', label: 'My Tasks', screen: 'tasks.list' },
       ] },
+      // WP9: Backlog and Sprints
+      { key: 'sprints', label: 'Backlog and Sprints', short: 'Sprints', icon: 'iteration-ccw', href: 'sprints', tabs: [] },
     ],
   },
   {
@@ -148,6 +150,8 @@ export const PAGES = [
   { pattern: 'tasks/board', module: 'tasks', tab: 'tasks/board', title: 'Tasks', subtitle: 'The board: each project\'s tasks by status', short: 'Board', screen: 'tasks.board', view: { file: 'tasks.js', mount: 'mountTaskBoard' } },
   { pattern: 'tasks/list', module: 'tasks', tab: 'tasks/list', title: 'Tasks', subtitle: 'Every task, 10 a page, filtered your way', short: 'Tasks', screen: 'tasks.list', view: { file: 'tasks.js', mount: 'mountTaskList' } },
   { pattern: 'tasks/mine', module: 'tasks', tab: 'tasks/mine', title: 'My Tasks', subtitle: 'Assigned to you and not done, soonest first', short: 'My Tasks', screen: 'tasks.list', view: { file: 'tasks.js', mount: 'mountMyTasks' } },
+  // WP9: Backlog and Sprints (a sprint opens in its dialog)
+  { pattern: 'sprints', module: 'sprints', title: 'Backlog and Sprints', subtitle: 'A project\'s active sprint, its planned sprints and its backlog', short: 'Sprints', screen: 'sprints.backlog', view: { file: 'sprints.js', mount: 'mountBacklog' } },
   { pattern: 'domains', module: 'domains', title: 'Domains', subtitle: 'Domain names and the SSL certificates renewed by hand, soonest first', short: 'Domains', screen: 'hosting.domains', view: { file: 'domains.js', mount: 'mountDomains' } },
   ...TABLES.map((t) => ({
     pattern: `tables/${t.slug}`,

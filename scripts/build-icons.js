@@ -46,6 +46,8 @@ const ICONS = [
   'columns-3', 'file-lock-2', 'database-backup', 'circle-x',
   // tasks (WP8): the card's type icons, Move, subtasks, comments, the board, mentions, an urgent priority
   'sparkles', 'bug', 'wrench', 'life-buoy', 'move', 'list-tree', 'message-square', 'kanban', 'send', 'at-sign', 'flag',
+  // sprints (WP9): the rail's Backlog and Sprints, a row's grip, Start, the backlog
+  'iteration-ccw', 'grip-vertical', 'play', 'inbox',
   // light and dark
   'sun', 'moon',
 ];
