@@ -3,8 +3,8 @@
 /*
  * The projects module's printouts (WP3), as P1 says a module adds one (CONVENTIONS.md, Printouts):
  *
- *   printSheet(projectId, ctx, generatedBy)       D3's `project-sheet`: the record's facts, members, repos, stack,
- *                                                 environments (each with its last deployment; WP4) and links
+ *   printSheet(projectId, ctx, generatedBy)       D3's `project-sheet`: the record's facts (with Tasks Open, WP8), members,
+ *                                                 repos, stack, environments (each with its last deployment; WP4) and links
  *   printWorksDone(query, generatedBy)            D3's `works-done-report`: the Works Done list the filters match,
  *                                                 not paged, grouped by year (422 TOO_MANY_LINES over 3,000)
  *
@@ -14,6 +14,7 @@
 const printouts = require('../../shared/printouts');
 const service = require('./projects.service');
 const { environmentsSection } = require('../hosting/hosting.printouts');
+const tasks = require('../tasks/tasks.service');
 
 const CATEGORY_GROUPS = [['frontend', 'Frontend'], ['backend', 'Backend'], ['database', 'Database'], ['hosting', 'Hosting']];
 const stripScheme = (url) => String(url || '').replace(/^https?:\/\//i, '');
@@ -38,6 +39,8 @@ async function printSheet(projectId, ctx, generatedBy) {
       { label: 'Start Date', value: p.startDate || '', kind: 'date' },
       { label: 'End Date', value: p.endDate || '', kind: 'date' },
       { label: 'Completed On', value: p.completedOn || '', kind: 'date' },
+      // WP8: the tasks of the project that are not done
+      { label: 'Tasks Open', value: p.taskPrefix ? String(await tasks.openCount(p.id)) : '' },
     ],
     description: p.description || '',
     members: {
