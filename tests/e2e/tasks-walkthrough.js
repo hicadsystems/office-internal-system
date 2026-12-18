@@ -388,7 +388,9 @@ async function screensActions(browser, { fleet }) {
   await t.footBtn(dlg, 'Delete').click();
   await t.footBtn(top(page), 'Delete').click();
   await dlg.waitFor({ state: 'detached' });
-  check(await page.locator(`[data-board] article`, { hasText: `${TAG} made on screen` }).count() === 0, 'Delete removes it from the board');
+  // the board reloads after the dialog closes: wait for the card to go
+  await page.locator('[data-board] article', { hasText: `${TAG} made on screen` }).first().waitFor({ state: 'detached' });
+  check(true, 'Delete removes it from the board');
 
   // the list: a filter, a row opens the task, Print
   await page.goto(`${BASE}/app.html#tasks/list`);
