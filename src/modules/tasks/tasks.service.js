@@ -17,6 +17,10 @@
  * A new task takes the project's next number inside its transaction: the project's row is locked (SELECT ... FOR
  * UPDATE), task_counter + 1 is written back and the task inserted, so two tasks made at once never share a number.
  *
+ * WP9 adds each task's sprint and points: the form sets them (sprints.service.sprintForTask checks the sprint: one of the
+ * task's own project, planned or active, never on a subtask), Move to Sprint is the sprints module's, and the list takes
+ * a sprint (sprintId) or the backlog (backlog=1).
+ *
  * Every write runs in one transaction with its audit row. Record ids in the trail, so the task's Activity tab reads them
  * back (tasks.repo.activity): tasks '<id>'; task_comments '<taskId>/<commentId>'. The e-mails (assigned, mentioned) are
  * sent after the transaction commits: a failure to send never undoes the change, and is logged without the message.
@@ -38,6 +42,8 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const MENTION = /(^|[^A-Za-z0-9._@-])@([A-Za-z0-9][A-Za-z0-9._-]{2,49})/g;
 // the categories of a project that takes new tasks in the form (the service refuses only a Legacy stub)
 const OPEN_CATEGORIES = ['planned', 'active', 'on_hold'];
+// the sprints module checks a task's sprint (WP9); required when first used, as it requires this module
+const sprints = () => require('../sprints/sprints.service'); // eslint-disable-line global-require
 const CATEGORY_LABEL = { todo: 'To Do', in_progress: 'In Progress', done: 'Done' };
 
 // ---------------------------------------------------------------------------------------------------- helpers
@@ -95,6 +101,8 @@ function taskDto(r) {
     subtaskCount: Number(r.subtask_count) || 0,
     subtaskDone: Number(r.subtask_done) || 0,
     commentCount: Number(r.comment_count) || 0,
+    sprint: r.sprint_id ? { id: Number(r.sprint_id), name: r.sprint_name, status: r.sprint_status } : null,
+    points: r.estimate_points === null || r.estimate_points === undefined ? null : Number(r.estimate_points),
     createdAt: iso(r.created_at),
     updatedAt: iso(r.updated_at),
   };
@@ -123,6 +131,8 @@ const auditOf = (r) => ({
   assignee: r.assignee_full_name || null,
   due_date: plainDate(r.due_date),
   parent: r.parent_id ? `${r.project_task_prefix}-${r.parent_number}` : null,
+  sprint: r.sprint_name || null,
+  points: r.estimate_points === null || r.estimate_points === undefined ? null : Number(r.estimate_points),
 });
 
 // what an e-mail says of a task
@@ -193,6 +203,9 @@ function filtersOf(query = {}, ctx = null) {
   if (query.assigneeId === 'none') f.unassigned = true;
   else f.assigneeId = idOf(query.assigneeId);
   if (query.status === 'open') f.open = true;
+  // WP9: one sprint's tasks, or the backlog (a project's tasks in no sprint, or left in a closed one, not done)
+  f.sprintId = idOf(query.sprintId);
+  if (query.backlog === '1') f.backlog = true;
   if (query.mine === '1' && ctx) {
     // My Tasks: assigned to the person signed in and not done
     f.assigneeId = ctx.userId;
@@ -206,8 +219,15 @@ function filtersOf(query = {}, ctx = null) {
 async function list(query = {}, ctx) {
   const p = pageOf(query);
   const f = filtersOf(query, ctx);
-  const { items, total } = await repo.listTasks(f, query.mine === '1' ? 'mine' : 'list', p);
+  const order = query.mine === '1' ? 'mine' : query.order === 'sprint' ? 'sprint' : 'list';
+  const { items, total } = await repo.listTasks(f, order, p);
   return paged(items.map(taskDto), total, p);
+}
+
+/** Every task of a sprint, not paged (the sprint report of an active sprint, WP9). */
+async function sprintTasks(sprintId) {
+  const { items } = await repo.listTasks({ sprintId }, 'sprint');
+  return items.map(taskDto);
 }
 
 /** The board's columns: the active statuses in board order, and any inactive one that still holds a task. */
@@ -309,6 +329,8 @@ async function parseTask(body, { projectId, current = null, conn }) {
     assigneeId: null,
     dueDate: isoDate(body.dueDate, 'dueDate', errors),
     parentId: null,
+    sprintId: null,
+    points: null,
   };
   if (!f.title) errors.title = 'Enter the title.';
 
@@ -345,6 +367,21 @@ async function parseTask(body, { projectId, current = null, conn }) {
     else if (current && Number(parent.id) === Number(current.id)) errors.parentId = 'A task cannot be its own subtask.';
     else if (parent.parent_id) errors.parentId = 'That task is a subtask: subtasks are one level deep.';
     else f.parentId = pid;
+  }
+
+  // WP9: Points (optional, a whole number from 0 to 100) and Sprint (the backlog when empty). A field the request leaves
+  // out keeps what the task has (Add Subtask sends neither).
+  const pointsRaw = body.points !== undefined ? body.points : current && current.estimate_points;
+  if (pointsRaw !== undefined && pointsRaw !== null && String(pointsRaw).trim() !== '') {
+    const n = Number(String(pointsRaw).trim());
+    if (!Number.isInteger(n) || n < 0 || n > 100) errors.points = 'A whole number from 0 to 100.';
+    else f.points = n;
+  }
+  // a task made a subtask goes with its parent: it leaves its sprint unless the request names one (which is refused)
+  const sprintRaw = body.sprintId !== undefined ? body.sprintId : (f.parentId ? null : current && current.sprint_id);
+  if (sprintRaw !== undefined && sprintRaw !== null && sprintRaw !== '') {
+    const s = await sprints().sprintForTask({ projectId, sprintId: sprintRaw, isSubtask: !!f.parentId, currentSprintId: current && current.sprint_id }, errors, conn);
+    if (s) f.sprintId = Number(s.id);
   }
 
   if (Object.keys(errors).length) throw validationError('Check the highlighted fields.', errors);
@@ -559,6 +596,8 @@ function describe(row) {
       case 'priority': return `set the priority to ${x.to}`;
       case 'type': return `set the type to ${x.to}`;
       case 'parent': return x.to ? `made it a subtask of ${x.to}` : 'made it a task of its own';
+      case 'sprint': return x.to && x.to !== 'the backlog' ? `moved it to ${x.to}` : 'moved it to the backlog';
+      case 'points': return x.to !== null && x.to !== undefined && x.to !== '' ? `set the points to ${x.to}` : 'cleared the points';
       default: return `changed ${x.field.replace(/_/g, ' ')}`;
     }
   });
@@ -632,6 +671,7 @@ async function dueByPerson(today, conn) {
 
 module.exports = {
   list,
+  sprintTasks,
   board,
   meta,
   parentChoices,
