@@ -323,6 +323,14 @@ async function screensActions(browser, { fleet }) {
   // the board: columns by category, a card dragged to another column
   await page.goto(`${BASE}/app.html#tasks/board?project=${fleet.id}`);
   await page.locator('[data-column="TODO"] [data-key="FLT-5"]').waitFor();
+  // WP9: the board opens on the project's active sprint; the drag below moves FLT-6, which is in a planned sprint, so
+  // the Sprint filter is set to Every Task first
+  await page.evaluate(() => {
+    const sel = document.querySelector('[data-sprint-filter] select[name="sprintId"]');
+    sel.value = '';
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await page.locator('[data-key="FLT-6"]').waitFor();
   check(await page.locator('[data-columns] > section').count() === 5 && await page.locator('[data-columns] header p', { hasText: 'In Progress' }).count() === 1, 'the board: five columns under their categories');
   check(await page.locator('[data-key="FLT-5"]').locator('text=/Overdue/').count() === 1 && await page.locator('[data-key="FLT-5"] img, [data-key="FLT-5"] [class*="rounded-full"]').count() >= 1,
     'a card shows the overdue due date and the assignee');
