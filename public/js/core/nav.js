@@ -53,6 +53,9 @@ export const AREAS = [
       ] },
       // WP9: Backlog and Sprints
       { key: 'sprints', label: 'Backlog and Sprints', short: 'Sprints', icon: 'iteration-ccw', href: 'sprints', tabs: [] },
+      // WP10: My Time and Team Time
+      { key: 'my-time', label: 'My Time', short: 'My Time', icon: 'timer', href: 'time/mine', tabs: [] },
+      { key: 'team-time', label: 'Team Time', short: 'Team Time', icon: 'users-round', href: 'time/team', tabs: [] },
     ],
   },
   {
@@ -152,6 +155,9 @@ export const PAGES = [
   { pattern: 'tasks/mine', module: 'tasks', tab: 'tasks/mine', title: 'My Tasks', subtitle: 'Assigned to you and not done, soonest first', short: 'My Tasks', screen: 'tasks.list', view: { file: 'tasks.js', mount: 'mountMyTasks' } },
   // WP9: Backlog and Sprints (a sprint opens in its dialog)
   { pattern: 'sprints', module: 'sprints', title: 'Backlog and Sprints', subtitle: 'A project\'s active sprint, its planned sprints and its backlog', short: 'Sprints', screen: 'sprints.backlog', view: { file: 'sprints.js', mount: 'mountBacklog' } },
+  // WP10: My Time (the week, the timer, Log Time) and Team Time
+  { pattern: 'time/mine', module: 'my-time', title: 'My Time', subtitle: 'Your week, from Monday: each day\'s time, the timer and Log Time', short: 'My Time', screen: 'time.mine', view: { file: 'time.js', mount: 'mountMyTime' } },
+  { pattern: 'time/team', module: 'team-time', title: 'Team Time', subtitle: 'The time logged on the projects you lead; administrators see everyone\'s', short: 'Team Time', screen: 'time.team', view: { file: 'time.js', mount: 'mountTeamTime' } },
   { pattern: 'domains', module: 'domains', title: 'Domains', subtitle: 'Domain names and the SSL certificates renewed by hand, soonest first', short: 'Domains', screen: 'hosting.domains', view: { file: 'domains.js', mount: 'mountDomains' } },
   ...TABLES.map((t) => ({
     pattern: `tables/${t.slug}`,

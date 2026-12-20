@@ -11,6 +11,7 @@ import { h } from '../ui/html.js';
 import { button } from '../ui/button.js';
 import { loadMeta, openTask, openTaskForm, mayEdit } from './tasks-common.js';
 import './sprints-task-extras.js'; // WP9: Sprint and Points in the task's dialog and form
+import './time-task-extras.js'; // WP10: the Time tab, Start Timer and Log Time
 import { taskListView } from './tasks.js';
 
 export function projectTasksTab({ project: p }) {
