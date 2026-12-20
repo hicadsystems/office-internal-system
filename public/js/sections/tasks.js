@@ -38,6 +38,7 @@ import {
   mayEdit, addableProjects, daysUntil,
 } from './tasks-common.js';
 import './sprints-task-extras.js';
+import './time-task-extras.js';
 import { sprintChoices, plural as countOf } from './sprints-common.js';
 
 const mayAdd = () => can('tasks.board', 'add') || can('tasks.list', 'add');

@@ -492,12 +492,12 @@ async function reportData(idRaw) {
   let done;
   let carried;
   if (r.status === 'closed') {
-    done = (await repo.doneTasks(r.id)).map((d) => ({ key: keyOf(d), title: d.title, who: (personDto(d, { prefix: 'assignee_' }) || {}).fullName || '', points: d.points === null ? null : num(d.points) }));
-    carried = (await repo.carryovers(r.id)).map((c) => ({ key: keyOf(c), title: c.title, status: c.status_name, points: c.points === null ? null : num(c.points), to: c.to_sprint_id ? c.to_sprint_name : 'Backlog' }));
+    done = (await repo.doneTasks(r.id)).map((d) => ({ taskId: Number(d.task_id), key: keyOf(d), title: d.title, who: (personDto(d, { prefix: 'assignee_' }) || {}).fullName || '', points: d.points === null ? null : num(d.points) }));
+    carried = (await repo.carryovers(r.id)).map((c) => ({ taskId: Number(c.task_id), key: keyOf(c), title: c.title, status: c.status_name, points: c.points === null ? null : num(c.points), to: c.to_sprint_id ? c.to_sprint_name : 'Backlog' }));
   } else {
     const list = await tasks.sprintTasks(r.id);
-    done = list.filter((t) => t.status.category === 'done').map((t) => ({ key: t.key, title: t.title, who: t.assignee ? t.assignee.fullName : '', points: t.points }));
-    carried = list.filter((t) => t.status.category !== 'done').map((t) => ({ key: t.key, title: t.title, status: t.status.name, points: t.points, to: '' }));
+    done = list.filter((t) => t.status.category === 'done').map((t) => ({ taskId: t.id, key: t.key, title: t.title, who: t.assignee ? t.assignee.fullName : '', points: t.points }));
+    carried = list.filter((t) => t.status.category !== 'done').map((t) => ({ taskId: t.id, key: t.key, title: t.title, status: t.status.name, points: t.points, to: '' }));
   }
   printouts.checkLines(done.length + carried.length);
   let next = null;

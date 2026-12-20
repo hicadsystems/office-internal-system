@@ -10,10 +10,12 @@
  *                                        prints its tasks now (the unfinished under "Not Done Yet").
  *
  * The data shape is docs/design/printouts/sprint-report.sample.json. Time Logged and each task's Time come from time
- * tracking (WP10), which this package does not have: they print empty ("N/A" and "-"). Never a secret.
+ * tracking (WP10): every entry on the sprint's tasks (done and not) on the days from its start to its end (or to the
+ * day it closed, if later), as D4 noted. Never a secret.
  */
 const printouts = require('../../shared/printouts');
 const service = require('./sprints.service');
+const time = require('../time/time.service');
 
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const pts = (n) => `${n} pts`;
@@ -30,6 +32,11 @@ async function printSprintReport(id, generatedBy) {
   let completed = 0;
   if (committed.points > 0) completed = Math.round((donePoints / committed.points) * 100);
   else if (committed.tasks > 0) completed = Math.round((doneTasks / committed.tasks) * 100);
+
+  // WP10: the time logged on the sprint's tasks between its dates
+  const lastDay = closed && d.closedDay && d.closedDay > s.endDate ? d.closedDay : s.endDate;
+  const spent = await time.minutesOnTasks([...d.done, ...d.carried].map((t) => t.taskId), s.startDate, lastDay);
+  const timeLogged = Object.values(spent).reduce((a, m) => a + m, 0);
 
   const when = closed
     ? `${service.dmy(s.startDate)} to ${service.dmy(s.endDate)}, closed ${service.dmy(d.closedDay)}`
@@ -54,7 +61,7 @@ async function printSprintReport(id, generatedBy) {
       { label: 'Client', value: d.project.client || '' },
       { label: 'Goal', value: s.goal || '' },
       { label: 'Lead', value: d.project.leads.join(', ') },
-      { label: 'Time Logged', value: '' },
+      { label: 'Time Logged', value: time.hm(timeLogged) },
       { label: 'Next Sprint', value: d.next || '' },
     ],
     burn: d.burn.left,
@@ -69,8 +76,8 @@ async function printSprintReport(id, generatedBy) {
         { label: 'Points', key: 'pts', kind: 'num', w: '10%' },
         { label: 'Time', key: 'time', kind: 'hours', w: '14%' },
       ],
-      rows: d.done.map((t) => ({ key: t.key, title: t.title, who: t.who, pts: t.points, time: null })),
-      totals: { title: 'Total', pts: sum(d.done) },
+      rows: d.done.map((t) => ({ key: t.key, title: t.title, who: t.who, pts: t.points, time: spent[t.taskId] || null })),
+      totals: { title: 'Total', pts: sum(d.done), time: d.done.reduce((a, t) => a + (spent[t.taskId] || 0), 0) },
       empty: 'No task was done in this sprint.',
     },
     carried: {

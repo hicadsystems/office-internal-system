@@ -48,6 +48,8 @@ const ICONS = [
   'sparkles', 'bug', 'wrench', 'life-buoy', 'move', 'list-tree', 'message-square', 'kanban', 'send', 'at-sign', 'flag',
   // sprints (WP9): the rail's Backlog and Sprints, a row's grip, Start, the backlog
   'iteration-ccw', 'grip-vertical', 'play', 'inbox',
+  // time (WP10): the rail's My Time and Team Time, the timer's Stop, Team Time's note of time not yet invoiced
+  'timer', 'users-round', 'square', 'hourglass',
   // light and dark
   'sun', 'moon',
 ];

@@ -855,6 +855,51 @@ The vault is the highest-risk module. These rules come from the plan (sections 2
   prints its tasks now (the unfinished under "Not Done Yet"); a planned one has none (409). Time Logged and each task's
   Time stay empty until time tracking (WP10) fills them.
 
+## Time (WP10)
+
+- **Tables** (block `10`): `time_entries` (person, project, task or none, `work_date`, `minutes` as a whole number,
+  note, `billable`, and `invoice_id`, left empty for WP11, which adds its foreign key) and `time_timers` (one row a person,
+  unique `user_id`: project, task, note, `started_at` in UTC). Seed `009_time.sql`: the Developer role has `time.mine`
+  view, add, edit and delete and `time.team` view; the `time.edit_days` setting (31, the Settings page's **Time** group).
+  Demo data in `src/db/seeds/demo/009_time.sql` (two weeks of working days, billable and not, and `dev1`'s running timer,
+  counted from the day the seed runs).
+- **The rules** (all in `time.service.js`; membership through `projectsService.roleOf`): a person logs time on the
+  projects they are a lead or member of, administrators on any (403 `NOT_A_MEMBER`); the task belongs to the entry's
+  project and is not deleted (422 on `taskId`); 1 to 1,440 minutes an entry and 1,440 in all for a person's day (422 on
+  `minutes`), decided under a lock on the person's `users` row so two saves at once never pass it; no future date (422
+  on `date`; "today" is the company's, `system.time_zone`); the author edits and deletes their own entries,
+  administrators anyone's (403 `NOT_THE_AUTHOR`); an entry for a day more than `time.edit_days` days ago is added,
+  changed or deleted only by an administrator (403 `EDIT_WINDOW`, also for moving an entry back past it); **an entry
+  with an `invoice_id` is never changed or deleted, by anyone** (409 `ENTRY_INVOICED`; the repo's `UPDATE` and `DELETE`
+  also require `invoice_id IS NULL`). An administrator may move an entry to any project; anyone else to a project the
+  entry's person belongs to.
+- **The timer**: one a person (409 `TIMER_RUNNING`); Start stores `started_at` from the database's clock
+  (`UTC_TIMESTAMP()`), and `GET /api/time/timer` answers it with the server's time now, so the page counts from it
+  without trusting the device's clock. **Nothing runs on the server.** Stop deletes the row and answers the day it
+  started (the company's), the minutes elapsed **rounded up** to the next whole minute (at least 1), its project, task
+  and note: the page opens Log Time with them, and nothing is logged until the person saves. Start and Stop are audited
+  (`time_timers`, `INSERT` and `DELETE`).
+- **Team Time's scope**: administrators everyone's entries; a lead the entries on the projects they lead; anyone else
+  none (an empty list, not a 403: the Developer role holds `time.team` view, and the service decides). The totals by
+  person and by project cover every entry the filters match, not just the page; `filter=unbilled` is billable time on
+  no invoice, and an administrator's answer also carries its count (D5's note; the note shows to those with
+  `billing.invoices` view, so from WP11 on).
+- **API** (`/api/time`): `GET /meta`, `GET /tasks?projectId=`, `GET /mine?week=` (the week from Monday holding that
+  day), `GET /mine/print?from=&to=`, `GET|POST /timer`, `POST /timer/stop`, `GET /team/meta`, `GET /team` (10 a page,
+  with `summary`: the scope and the totals), `GET /team/print`, `GET /task/:taskId` (a task's Time tab, 10 people a
+  page), `POST /entries`, `GET|PUT|DELETE /entries/:id`. An entry carries its person as `personDto` and its project as
+  `projectDto`, and `canEdit` for the person asking (the server decides again on save).
+- **Screens**: `js/sections/time.js` (`#time/mine?week=`, `#time/team?filter=unbilled`), `time-common.js` (Log Time and
+  Edit Time with Delete, the read-only entry, Start and Stop, Print) and `time-task-extras.js` (the task's Time tab, and
+  Start Timer, Stop Timer and Log Time under Work on This Task, through `TASK_EXTRAS`; imported beside
+  `sprints-task-extras.js` by every page that opens a task). The top bar's chip is `js/shell/timer-chip.js` (started by
+  the shell; it tells the pages `ois:timer` when the timer starts or stops).
+- **Printouts** (`time.printouts.js`): `GET /api/time/mine/print` and `GET /api/time/team/print` (the list's filters, in
+  the person's scope), D4's `timesheet` (portrait); a team's timesheet with no one person adds a Person column. The
+  sprint report's Time Logged and each done task's Time (`sprints.printouts.js`) are the time on the sprint's tasks from
+  its start to its end (or the day it closed, if later), from `time.service.minutesOnTasks`.
+- Time shows as `h:mm` everywhere (whole minutes underneath); dates `dd/mm/yyyy`.
+
 ## Sprints, time and billing
 
 Brought into scope by the owner (03/12/2026): the plan's "a task board is enough" (section 10) no longer holds. D4

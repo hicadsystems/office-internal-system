@@ -139,6 +139,24 @@ active sprint's snapshot once a day: the **burndown** (points left a day against
 reads them. A task gains **Sprint** and **Points** (optional, 0 to 100) in its dialog and form, a card shows its points,
 and the board's **Sprint** filter opens on the project's active sprint. **Print** on a sprint is the sprint report.
 
+**Time** (WP10) is kept in whole minutes and shows as `h:mm`. **My Time** (`#time/mine`) is a week from Monday (today
+ringed): each day's entries as small cards (the time, the project with its logo, the task and note, Not billable, a lock
+when on an invoice) with the day's total and **Log**, then this week, billable and not billable; Previous and Next
+week; on a phone a strip of the week's days, one day at a time. **Log Time** takes the date, a project the person
+belongs to (an administrator: any), an optional task of that project, hours and minutes, Billable (ticked by default)
+and a note; an entry is 1 minute to 24 hours, a person's day holds 24 hours in all, and no date is in the future. The
+author edits and deletes their own entries, administrators anyone's; time more than `time.edit_days` days old (a
+setting, 31) is added or changed only by an administrator, and **an entry on an invoice never changes**. The **timer**
+(one a person) keeps only when it started on the server, so it survives a reload or another device; while it runs a
+green chip shows the time in the top bar on every page, and **Stop** opens Log Time filled in (the start date, the
+minutes rounded up) for the person to check and save. A task's dialog gains a **Time** tab (who logged time on it,
+their days and the total) and **Start Timer** (or Stop Timer) and **Log Time** under Work on This Task. **Team Time**
+(`#time/team`) shows an administrator everyone's time and a lead the time on the projects they lead (anyone else
+sees none): from and to, the Person, Project and Billable filters and a search of the notes, the totals **by person**
+and **by project**, then the entries, 10 a page; `?filter=unbilled` lists the billable time on no invoice. **Print** on
+My Time and Team Time is the timesheet (the entries by day, the time by project, signatures), and the sprint report now
+shows its Time Logged and each done task's time.
+
 **Printouts** (P1) are PDFs made on the server from D3's approved templates (`src/templates/printouts/`, Handlebars)
 by Chromium (`src/shared/printouts/`, `renderPdf`), and opened in the app's own preview (`js/ui/pdf-preview.js`):
 Close, Download PDF and Print, never a new tab. On a desktop the browser's own viewer shows the PDF with its toolbar
@@ -306,6 +324,9 @@ key) has secrets on Fleet Tracker (its own, two on its Live environment and one 
 environment, Greenfield Results, two servers and the company, one wiped and some long unrotated; `dev1` holds a grant to
 Fleet Tracker's production database for 30 days and an expired one to its whole Live environment. Every value is visibly
 fake (`demo-Not-A-Real-Pass-7`).
+The demo time (`src/db/seeds/demo/009_time.sql`) is two weeks of working days for `dev1`, `lead1` and `dev2` on
+their projects, billable and not, counted back from the day it is seeded, and a timer running for
+`dev1` on FLT-3.
 
 Each has two-step sign-in on, with a fixed demo secret that `src/db/seeds/demo/002_accounts.js` writes (encrypted
 with this machine's vault key, so run `npm run vault:keygen` before `npm run migrate:fresh`). The secrets are listed in

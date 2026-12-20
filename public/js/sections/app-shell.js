@@ -25,6 +25,7 @@ import { renderRail, isFolded, toggleRail, onRailChange, closeRailOverlay } from
 import { renderModuleTabs } from '../shell/module-tabs.js';
 import { renderPhone } from '../shell/phone.js';
 import { openPalette, closePalette } from '../shell/search-palette.js';
+import { startTimerChip } from '../shell/timer-chip.js';
 
 /** The signed-in user ({ username, fullName, role, email }). */
 export let currentSessionUser = null;
@@ -136,6 +137,7 @@ async function initAppShell() {
   setAccess({ privileges: me.privileges, user: me.user });
 
   bindChrome();
+  startTimerChip();
   // a locked session shows the lock first; the page draws once it is unlocked
   await startLock(me.session || {});
   // a new photo (My Photo) shows at once on the account button and the phone header

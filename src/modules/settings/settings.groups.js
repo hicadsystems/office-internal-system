@@ -64,6 +64,15 @@ const GROUPS = [
         'The second reminder, this many days before. It is fewer days than the first.'),
     ],
   },
+  // WP10: the time edit window (seeded by 009_time.sql; time.service reads it). D4: Settings group Time (31 days).
+  {
+    key: 'time',
+    label: 'Time',
+    items: [
+      item('time.edit_days', 'Only an administrator changes time older than', 'days',
+        'A time entry for a day longer ago than this is added, changed or deleted only by an administrator.'),
+    ],
+  },
   // WP2: the company's time zone (seeded by 003_lookups.sql); the printouts' footer prints its time in it
   {
     key: 'system',

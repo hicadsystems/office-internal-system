@@ -27,6 +27,7 @@ import { emptyState } from '../ui/empty-state.js';
 import { field, selectInput } from '../ui/field.js';
 import { loadMeta, openTask, openTaskForm, statusPill, mayEdit } from './tasks-common.js';
 import './sprints-task-extras.js';
+import './time-task-extras.js';
 import {
   plural, pointsPill, statusTone, statusLabel, openSprint, openSprintForm, startSprint, openComplete, openMoveToSprint,
   moveToSprint, printSprint,
