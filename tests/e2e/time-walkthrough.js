@@ -419,8 +419,10 @@ async function screensActions(browser, { flt3, today }) {
 
   // the previous week
   await page.getByRole('button', { name: 'Previous week' }).click();
-  await page.waitForLoadState('networkidle');
-  check((await page.locator('[data-page-header] p').first().textContent()).startsWith(dmy(addDays(weekFrom, -7))), 'Previous week shows the week before');
+  // the page redraws once the week before arrives: wait for its dates, not for the network (already idle)
+  const before = await page.locator('[data-page-header] p', { hasText: `${dmy(addDays(weekFrom, -7))} to ${dmy(addDays(weekFrom, -1))}` }).first()
+    .waitFor({ timeout: 15000 }).then(() => true).catch(() => false);
+  check(before, 'Previous week shows the week before');
 
   // the task's dialog: the Time tab, Start Timer and Log Time
   await page.goto(`${BASE}/app.html#tasks/list?open=${flt3}`);
@@ -471,7 +473,9 @@ async function screensActions(browser, { flt3, today }) {
   check(/^Timesheet: Team Time/.test(await t.dialogOf(a.page).locator('h2').textContent()), 'Print opens the timesheet for the filter in the preview');
   await t.footBtn(t.dialogOf(a.page), 'Close').click();
   await openTeamTime(a.page, '?filter=unbilled');
-  check(await a.page.locator('[data-filter-strip="unbilled"]').isVisible(), 'filter=unbilled shows its strip, with Clear Filter');
+  // the same page with a new address redraws: wait for the strip rather than reading the page that was there
+  const strip = await a.page.locator('[data-filter-strip="unbilled"]').waitFor({ timeout: 15000 }).then(() => true).catch(() => false);
+  check(strip && await a.page.getByRole('link', { name: 'Clear Filter' }).isVisible(), 'filter=unbilled shows its strip, with Clear Filter');
   check(a.errors.length === 0, `no browser errors for the administrator at ${name}`, a.errors.join(' | '));
   await a.context.close();
 
