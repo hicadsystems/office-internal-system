@@ -2,15 +2,16 @@
 'use strict';
 
 /*
- * Walkthrough of the dashboard and the exports (WP12).
+ * Walkthrough of the dashboard (WP12, redesigned by D6) and the exports (WP12).
  *
- * Through the API, with more than a page of rows of its own in every list: each tile's figure against the list it opens and
- * against the database (projects, renewals, deployments, my tasks, my hours, my sprints, secrets not rotated, the restore
+ * Through the API, with more than a page of rows of its own in every list: each tile's and card's figure against the list it opens
+ * and against the database (projects, renewals, deployments, works done, my tasks, my hours, my sprints, secrets not rotated, the restore
  * drill, time not invoiced, money owed and overdue); a Developer's summary without the administrators' figures, and a role
  * that may open only the dashboard told nothing; every export in CSV and Excel, row by row against the whole filtered list
  * (never the 10 on screen), its columns, dates and exact amounts, a formula in a name made harmless, and no secret in any; a
  * Developer refused the billing exports and never told an invoice's number; an unknown format refused.
- * On screen at 1440 px light: every tile opens its filtered list under its strip, with as many rows as the tile says, and
+ * On screen at 1440 px light: the four main tiles, the At a glance row (the cards that need attention first, neutral when nothing
+ * is late, its arrows and its fade), the two lists of five; every tile and card opens its filtered list under its strip, with as many rows as the tile says, and
  * Clear Filter; the Export dialog on every list that has one, the file downloaded; a Developer's dashboard. At 1440 dark, 820
  * light and 390 light and dark: the dashboard, a filtered list and the dialog. The layout rules hold and no browser errors.
  *
@@ -166,14 +167,19 @@ async function tileChecks(admin, dev, db, ids) {
   const dates = domains.flatMap((x) => [x.expiryDate, x.sslExpiryDate]).filter((x) => x && x <= until);
   check(d.renewals.count === servers + dates.length, `Renewals Due (${d.renewals.count}) is the servers and the domain and SSL dates its two lists hold`, `${servers} + ${dates.length}`);
   check(domains.some((x) => x.expiryDate < d.today), 'an expired domain is still counted and listed');
-  check(d.renewals.items.length === 4 && d.renewals.items.every((r, i, a) => !i || a[i - 1].dueDate <= r.dueDate), 'the list shows the four soonest');
+  check(d.renewals.expired === dates.filter((x) => x < d.today).length + (await whole(admin, '/api/hosting/servers?filter=due30')).filter((x) => x.renewalDate < d.today).length && d.renewals.expired > 0, `${d.renewals.expired} of them are past the date`);
+  check(d.renewals.items.length === 5 && d.renewals.items.every((r, i, a) => !i || a[i - 1].dueDate <= r.dueDate), 'the list shows the five soonest');
 
   const since = 'deployed_at >= DATE_SUB(UTC_TIMESTAMP(), INTERVAL 7 DAY)';
   check(d.deployments.count === await one(db, `SELECT COUNT(*) FROM deployments WHERE ${since}`), `Deployments (${d.deployments.count}) is the last 7 days'`);
   const deployed = await whole(admin, '/api/projects?filter=deployed7');
   check(deployed.length === await one(db, `SELECT COUNT(DISTINCT e.project_id) FROM deployments x JOIN environments e ON e.id = x.environment_id WHERE ${since}`) && deployed.some((p) => p.id === ids.project),
     'its list holds the projects they were made to');
-  check(d.deployments.items.every((x) => x.deployedBy.fullName && 'photoUrl' in x.deployedBy && 'logoUrl' in x.project), 'a deployment carries its person and project for the avatars');
+  check(d.deployments.items.length === 5 && d.deployments.items.every((x) => x.deployedBy.fullName && 'photoUrl' in x.deployedBy && 'logoUrl' in x.project), 'a deployment carries its person and project for the avatars');
+
+  const year = Number(d.today.slice(0, 4));
+  check(d.worksDone.count === await total(admin, '/api/projects/works-done') && d.worksDone.count >= MANY, `Works Done (${d.worksDone.count}) is its list's count`);
+  check(d.worksDone.year === year && d.worksDone.thisYear === await total(admin, `/api/projects/works-done?year=${year}`), `and ${d.worksDone.thisYear} of them this year, as its Year filter says`);
 
   const open = await whole(admin, '/api/tasks?mine=1&filter=open');
   const overdue = await whole(admin, '/api/tasks?mine=1&filter=overdue');
@@ -185,28 +191,28 @@ async function tileChecks(admin, dev, db, ids) {
   const dd = (await t.api(dev, 'GET', '/api/dashboard/summary')).body.data;
   check(dd.hours.minutes === mine.totals.minutes && dd.hours.billable === mine.totals.billable && dd.hours.minutes >= MANY * 7, `My Hours This Week (${hm(dd.hours.minutes)}) is My Time's total`);
 
-  const sprint = d.sprints[0];
-  const backlog = (await t.api(admin, 'GET', `/api/sprints/backlog?projectId=${sprint.project.id}`)).body.data.active;
-  check(sprint.daysLeft === backlog.daysLeft && sprint.donePoints === backlog.donePoints && sprint.committed.points === backlog.committed.points, 'My Sprints: the days left and the points done and committed are the sprint\'s');
-  check(d.sprints.length === await one(db, "SELECT COUNT(*) FROM sprints WHERE status = 'active'"), 'an administrator\'s are every project\'s');
-  const dev2 = await one(db, "SELECT COUNT(*) FROM sprints s JOIN project_members m ON m.project_id = s.project_id AND m.user_id = ? WHERE s.status = 'active'", [ids.dev1]);
-  check(dd.sprints.length === dev2, 'a developer\'s only those of the projects they belong to');
+  check(d.sprints.count === await one(db, "SELECT COUNT(*) FROM sprints WHERE status = 'active'") && d.sprints.count > 0, 'Active Sprints: an administrator\'s are every project\'s');
+  const [{ project_id: soonest }] = (await db.query("SELECT project_id FROM sprints WHERE status = 'active' ORDER BY end_date LIMIT 1"))[0];
+  const backlog = (await t.api(admin, 'GET', `/api/sprints/backlog?projectId=${soonest}`)).body.data.active;
+  check(d.sprints.nextEndsIn === backlog.daysLeft, `the next one ends in the days its sprint has left (${backlog.daysLeft})`);
+  const own = await one(db, "SELECT COUNT(*) FROM sprints s JOIN project_members m ON m.project_id = s.project_id AND m.user_id = ? WHERE s.status = 'active'", [ids.dev1]);
+  check(dd.sprints.count === own, 'a developer\'s only those of the projects they belong to');
   const offered = (await t.api(dev, 'GET', '/api/sprints/projects?filter=mine')).body.data;
-  check(offered.length === dd.sprints.length && offered.every((p) => p.hasActive), 'and the page they open offers just those projects');
+  check(offered.length === dd.sprints.count && offered.every((p) => p.hasActive), 'and the page they open offers just those projects');
 
-  section('The administrators\' tiles');
+  section('The administrators\' cards');
   const a = d.administrators;
   check(a.rotation.count === await total(admin, '/api/vault/secrets?filter=rotation') && a.rotation.count > 0 && a.rotation.days === 180, `Secrets Not Rotated (${a.rotation.count}) is the Vault list's count`);
   await db.query("UPDATE settings SET value = '100000' WHERE setting_key = 'vault.rotation_days'");
   const none = (await t.api(admin, 'GET', '/api/dashboard/summary')).body.data.administrators.rotation;
   await db.query("UPDATE settings SET value = '180' WHERE setting_key = 'vault.rotation_days'");
   check(none.count === 0 && none.days === 100000, 'it follows the setting vault.rotation_days');
-  check(a.drill.on === null && a.drill.overdue === true, 'with no restore drill the tile says so, and that one is due');
+  check(a.drill.on === null && a.drill.overdue === true, 'with no restore drill the card says so, and that one is due');
   const drill = await t.api(admin, 'POST', '/api/vault/drills', { drilledOn: d.today, doneBy: ids.admin, result: 'passed', notes: TAG });
   const after = (await t.api(admin, 'GET', '/api/dashboard/summary')).body.data.administrators.drill;
   check(drill.status === 201 && after.on === d.today && after.ageDays === 0 && after.overdue === false, 'a recorded drill shows its date', JSON.stringify(drill.body));
   const unbilled = await whole(admin, '/api/time/team?filter=unbilled');
-  check(a.unbilled.entries === unbilled.length && a.unbilled.minutes === unbilled.reduce((n, e) => n + e.minutes, 0), `Billable, Not Invoiced (${hm(a.unbilled.minutes)}) is the sum of its list`);
+  check(a.unbilled.entries === unbilled.length && a.unbilled.minutes === unbilled.reduce((n, e) => n + e.minutes, 0), `Unbilled Hours (${hm(a.unbilled.minutes)}) is the sum of its list`);
   const owed = await whole(admin, '/api/billing/invoices?filter=outstanding');
   const late = await whole(admin, '/api/billing/invoices?filter=overdue');
   const sum = (rows) => rows.reduce((n, x) => n + x.balance, 0);
@@ -214,7 +220,7 @@ async function tileChecks(admin, dev, db, ids) {
   check(a.overdue.invoices === late.length && a.overdue.amount === sum(late) && late.length >= 6, `Overdue Invoices (${a.overdue.invoices}) is its list's count and sum`);
 
   section('Only what the person may open');
-  check(!('administrators' in dd) && !/currency|outstanding|rotation|unbilled/i.test(JSON.stringify(dd)), 'a Developer\'s summary has nothing of the administrators\' tiles');
+  check(!('administrators' in dd) && !/currency|outstanding|rotation|unbilled/i.test(JSON.stringify(dd)), 'a Developer\'s summary has nothing of the administrators\' cards');
   const role = (await db.query('INSERT INTO roles (name, description, full_access) VALUES (?, ?, 0)', [`${TAG} Viewer`, 'Dashboard only']))[0].insertId;
   await db.query("INSERT INTO role_privileges (role_id, privilege_id) SELECT ?, id FROM privileges WHERE screen = 'dashboard.home' AND action = 'view'", [role]);
   const was = await one(db, 'SELECT role_id FROM users WHERE id = ?', [ids.dev1]);
@@ -299,8 +305,40 @@ const layout = async (page, what, name) => {
 const layoutQuiet = async (page) => (await t.layoutIssues(page)).length === 0;
 async function openDashboard(page) {
   await page.goto(`${BASE}/app.html#dashboard`);
-  await page.locator('[data-surface="At a Glance"]').waitFor();
+  await page.locator('[data-glance-row]').waitFor();
   await page.waitForLoadState('networkidle');
+}
+
+const GLANCE = '[data-glance-row]';
+/** The At a glance row on a desktop: its order and colours, its arrows and fade, and its neutral state. */
+async function glanceChecks(page, name) {
+  const cards = () => page.locator(`${GLANCE} [data-tile]`).evaluateAll((els) => els.map((e) => ({ label: e.dataset.tile, warn: e.dataset.warn, coloured: !!e.querySelector('.text-warning, .text-error'), figure: /text-(warning|error)/.test(e.querySelector('[data-value]').className) })));
+  const row = await cards();
+  const first = row.findIndex((c) => !c.warn);
+  check(first > 0 && row.slice(first).every((c) => !c.warn) && row.slice(0, first).some((c) => c.label === 'My Open Tasks' && c.warn === 'error'), 'the cards that need attention come first', row.map((c) => `${c.label}:${c.warn}`).join());
+  check(row.every((c) => c.coloured === !!c.warn && !c.figure), 'only those are coloured, and never the figure');
+  const [left, right] = [page.getByRole('button', { name: 'Earlier cards' }), page.getByRole('button', { name: 'More cards' })];
+  const more = (want) => page.waitForFunction(([s, w]) => document.querySelector(s).dataset.more === w, [GLANCE, want], { timeout: 5000 }).then(() => true, () => false);
+  check(await more('right') && await left.isDisabled() && await right.isEnabled(), 'at its start the row fades on the right, and only the right arrow works');
+  await right.click();
+  check(await page.waitForFunction((s) => document.querySelector(s).scrollLeft > 100, GLANCE).then(() => true) && await left.isEnabled(), 'the right arrow moves the row');
+  await page.locator(GLANCE).evaluate((e) => e.scrollTo({ left: e.scrollWidth, behavior: 'instant' }));
+  check(await more('left') && await right.isDisabled() && await t.noSideScroll(page), 'at its end it fades on the left, and the page itself never scrolled sideways');
+  // nothing late: the row is neutral, in its own order
+  await page.route('**/api/dashboard/summary', async (r) => {
+    const res = await r.fetch();
+    const body = await res.json();
+    const { tasks, renewals, administrators: a } = body.data;
+    tasks.overdue = 0; renewals.expired = 0; a.rotation.count = 0; a.drill.overdue = false; a.overdue = { invoices: 0, amount: 0 };
+    await r.fulfill({ response: res, json: body });
+  });
+  await page.reload();
+  await page.locator(GLANCE).waitFor();
+  const calm = await cards();
+  check(calm[0].label === 'My Open Tasks' && calm[1].label === 'Active Sprints' && calm.every((c) => !c.warn && !c.coloured) && await page.locator('#app-main [data-tile] .text-warning').count() === 0, `with nothing late the row is neutral (${name})`);
+  await page.unroute('**/api/dashboard/summary');
+  await page.reload();
+  await page.locator(`${GLANCE} [data-warn="error"]`).first().waitFor();
 }
 
 async function screens(browser, ids) {
@@ -312,8 +350,10 @@ async function screens(browser, ids) {
   const { page } = s;
   await openDashboard(page);
   check(/^Good (morning|afternoon|evening), Demo$/.test(await page.textContent('#app-main h1')), 'the dashboard greets the person');
-  check(await page.locator('[data-surface="At a Glance"] [data-tile]').count() === 6 && await page.locator('[data-surface="Administrators"] [data-tile]').count() === 5, 'six tiles At a Glance and five for administrators');
-  check(await page.locator('[data-list]').count() === 4 && await page.locator('[data-list="Recent Deployments"] [data-avatar]').count() >= 8, 'four lists; a deployment shows its project and its person');
+  const labels = await page.locator('[data-tile]').evaluateAll((els) => els.map((e) => e.dataset.tile));
+  check(labels.slice(0, 4).join() === 'Active Projects,Renewals Due,Deployments,Works Done' && labels.length === 12, 'four main tiles, and eight cards At a glance for an administrator', labels.join());
+  check(await page.locator('[data-list]').count() === 2 && await page.locator('[data-list] li').count() === 10 && await page.locator('[data-list="Recent Deployments"] [data-avatar]').count() === 10, 'two lists of five; a deployment shows its project and its person');
+  await glanceChecks(page, name);
   await layout(page, 'the dashboard', name);
   await t.shot(page, 'dashboard-1440-light');
 
@@ -322,13 +362,14 @@ async function screens(browser, ids) {
     ['Active Projects', 'projects?filter=active', 'active', /projects$/],
     ['Renewals Due', 'domains?filter=due30', 'due30', null],
     ['Deployments', 'projects?filter=deployed7', 'deployed7', null],
+    ['Works Done', 'works-done', null, /projects$/],
     ['My Open Tasks', 'tasks/mine?filter=open', 'open', 'groups'],
-    ['My Overdue Tasks', 'tasks/mine?filter=overdue', 'overdue', 'groups'],
+    ['Active Sprints', 'sprints?filter=mine', 'mine', null],
     ['My Hours This Week', 'time/mine', null, 'week'],
     ['Secrets Not Rotated', 'vault?filter=rotation', 'rotation', /secrets$/],
     ['Last Restore Drill', 'vault/operations', null, null],
-    ['Billable, Not Invoiced', 'time/team?filter=unbilled', 'unbilled', null],
-    ['Outstanding', 'billing/invoices?filter=outstanding', 'outstanding', null],
+    ['Unbilled Hours', 'time/team?filter=unbilled', 'unbilled', null],
+    ['Outstanding Amount', 'billing/invoices?filter=outstanding', 'outstanding', null],
     ['Overdue Invoices', 'billing/invoices?filter=overdue', 'overdue', /invoices$/],
   ];
   for (const [label, href, strip, where] of tiles) {
@@ -350,9 +391,11 @@ async function screens(browser, ids) {
     check(ok, `${label} (${value}) opens #${href}${where ? ', which shows as many' : ''}`);
   }
   await openDashboard(page);
-  await page.locator('[data-list="My Sprints"] a').first().click();
-  await page.locator('[data-filter-strip="mine"]').waitFor();
-  check(/filter=mine&project=\d+/.test(page.url()) && await page.locator('[data-sprint]').first().waitFor().then(() => true), 'a sprint opens Backlog and Sprints on its project');
+  for (const [title, href] of [['Recent Deployments', 'projects?filter=deployed7'], ['Renewals', 'domains?filter=due30']]) {
+    await openDashboard(page);
+    await page.getByRole('link', { name: `View All: ${title}` }).click();
+    check(await page.waitForFunction((h) => window.location.hash === `#${h}`, href, { timeout: 5000 }).then(() => true, () => false), `View All of ${title} opens #${href}`);
+  }
   for (const [route, strip] of [['projects?filter=active', 'active'], ['domains?filter=due30', 'due30'], ['servers?filter=due30', 'due30'], ['tasks/mine?filter=overdue', 'overdue'], ['sprints?filter=mine', 'mine']]) {
     await page.goto(`${BASE}/app.html#${route}`);
     await page.locator(`[data-filter-strip="${strip}"]`).waitFor();
@@ -405,8 +448,8 @@ async function screens(browser, ids) {
   await t.signIn(d.page, DEV);
   await openDashboard(d.page);
   const text = await d.page.textContent('#app-main');
-  check(await d.page.locator('[data-surface="Administrators"]').count() === 0 && !/Outstanding|Invoiced|Restore Drill|Not Rotated|NGN/.test(text), 'has no administrators\' surface and nothing of billing');
-  check(await d.page.locator('[data-tile]').count() === 6, 'and its own six tiles');
+  check(await d.page.locator('[data-glance-row] [data-tile]').count() === 3 && !/Outstanding|Unbilled|Invoices|Restore Drill|Not Rotated|NGN/.test(text), 'has three cards, none of the administrators\' and nothing of billing');
+  check(await d.page.locator('[data-tile]').count() === 7 && await d.page.locator('[data-glance-arrows]').isHidden(), 'and the four main tiles; every card fits, so there are no arrows');
   await t.shot(d.page, 'dashboard-developer');
   await d.page.goto(`${BASE}/app.html#time/team`);
   await d.page.locator('[data-page-header]').waitFor();
@@ -427,7 +470,7 @@ async function looks(browser) {
     await layout(page, 'the dashboard', name);
     const cut = await page.locator('[data-value]').evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent));
     check(cut.length === 0, `no figure is cut off at ${name}`, cut.join(' | '));
-    // a much larger sum still fits its tile
+    // a much larger sum still fits its card
     await page.route('**/api/dashboard/summary', async (r) => {
       const res = await r.fetch();
       const body = await res.json();
@@ -436,14 +479,16 @@ async function looks(browser) {
       await r.fulfill({ response: res, json: body });
     });
     await page.reload();
-    await page.locator('[data-surface="Administrators"]').waitFor();
+    await page.locator('[data-glance-row]').waitFor();
     const wide = await page.locator('[data-value]').evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent));
     check(wide.length === 0 && (await layoutQuiet(page)), `nor is one of NGN 1,234,567,890.12 (${name})`, wide.join(' | '));
     await page.unroute('**/api/dashboard/summary');
     await openDashboard(page);
     if (s.phone) {
       const across = await page.locator('[data-tile]').evaluateAll((els) => els.filter((e) => Math.abs(e.getBoundingClientRect().top - els[0].getBoundingClientRect().top) < 2).length);
-      check(across === 2, `a phone shows two tiles across (${name})`);
+      check(across === 2, `a phone shows two main tiles across (${name})`);
+      const peek = await page.locator('[data-glance-row] [data-tile]').evaluateAll((els) => els.some((e) => { const r = e.getBoundingClientRect(); return r.left < innerWidth - 24 && r.right > innerWidth; }));
+      check(peek && await page.locator('[data-glance-arrows]').isHidden(), `the next card peeks in, with no arrows (${name})`);
     }
     await t.shot(page, `dashboard-${viewport.width}-${theme}`);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/dashboard-full-${viewport.width}-${theme}.png`, fullPage: true });
