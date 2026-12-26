@@ -40,7 +40,7 @@ const DEV = { username: 'dev1', password: 'Dev12345' };
 const TAG = String(Date.now()).slice(-6);
 const CODE = (s) => `WT${TAG}_${s}`;
 const TABLES = ['project-statuses', 'project-types', 'engagement-types', 'environment-types', 'deployment-statuses',
-  'tech-stack', 'task-statuses', 'task-types', 'task-priorities', 'payment-methods'];
+  'tech-stack', 'task-statuses', 'task-types', 'task-priorities', 'payment-methods', 'repo-providers', 'server-providers', 'registrars'];
 const USAGE_TABLE = `wt_usage_${TAG}`;
 const RESTORE_DB = `${process.env.DB_NAME || 'ois'}_wt${TAG}`;
 const STORAGE = path.join(ROOT, 'storage');
@@ -101,8 +101,8 @@ async function api(page, db) {
   check(off.status === 200 && off.body.data.is_active === 0 && off.body.data.sort_order === 7, 'it is made inactive (an empty order keeps its place)');
   check(!lookups.taskTypes.some((x) => x.id === row.id) && lookups.inactive.taskTypes.some((x) => x.id === row.id),
     'the dropdowns leave it out, and keep it apart for the records that hold it');
-  check(Object.keys(lookups).filter((k) => k !== 'inactive').length === 10 && lookups.environmentTypes.every((x) => 'is_production' in x)
-    && lookups.projectStatuses.every((x) => x.category), 'the dropdown lists carry all ten tables, with the categories and Production');
+  check(Object.keys(lookups).filter((k) => k !== 'inactive').length === 13 && lookups.environmentTypes.every((x) => 'is_production' in x)
+    && lookups.projectStatuses.every((x) => x.category), 'the dropdown lists carry all thirteen tables, with the categories and Production');
 
   section('In use: refused, then deleted once nothing holds it');
   await db.query(`CREATE TABLE ${USAGE_TABLE} (id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, task_type_id INT UNSIGNED NOT NULL,
@@ -173,6 +173,8 @@ async function settings(page) {
   const vault = groups.find((g) => g.key === 'vault');
   check(sys && sys.items[0].key === 'system.time_zone' && sys.items[0].value === 'Africa/Lagos', 'System shows the time zone, Africa/Lagos');
   check(vault && vault.items.some((i) => i.key === 'vault.drill_days' && i.value === '90'), 'Vault shows the restore drill\'s age, 90 days');
+  const money = groups.find((g) => g.key === 'billing').items.find((i) => i.key === 'billing.currency');
+  check(sys.items[0].options.some((o) => o.value === 'Africa/Lagos') && money.options.some((o) => o.value === 'NGN'), 'the time zones and currencies come with them, for their dropdowns');
   const wrongZone = await t.api(page, 'PUT', '/api/settings/system', { values: { 'system.time_zone': 'Mars/Olympus' } });
   check(wrongZone.status === 422 && wrongZone.body.error.fields['system.time_zone'], 'an unknown time zone is refused (422)');
   const zone = await t.api(page, 'PUT', '/api/settings/system', { values: { 'system.time_zone': 'Europe/London' } });
@@ -251,6 +253,22 @@ async function looks(browser) {
       check(await page.locator('[data-setting="vault.drill_days"] [data-value]').innerText() === '90 days', `and the drill age at ${name}`);
       check(await t.noSideScroll(page) && await t.layoutOk(page), `Settings holds the layout rules at ${name}`, (await t.layoutIssues(page)).join(' | '));
       await t.shot(page, `settings-${viewport.width}-${theme}`);
+      if (viewport === DESKTOP && theme === 'light') {
+        await page.getByRole('button', { name: 'Edit System settings' }).click();
+        const dlg = t.dialogOf(page);
+        const zone = await dlg.evaluate((d) => { const z = d.querySelector('[name="system.time_zone"]'); z.value = 'Europe/London'; return z.value; });
+        await t.footBtn(dlg, 'Save').click();
+        await t.footBtn(t.dialogOf(page), 'Change').click();
+        await page.locator('[data-setting="system.time_zone"] [data-value]', { hasText: 'Europe/London' }).waitFor();
+        await t.api(page, 'PUT', '/api/settings/system', { values: { 'system.time_zone': 'Africa/Lagos' } });
+        check(zone === 'Europe/London', 'the time zone is chosen from a dropdown and saved');
+        await page.goto(`${BASE}/app.html#admin/audit`);
+        await page.locator('#audit-filters').waitFor();
+        await page.evaluate(() => { const u = document.querySelector('#audit-filters [name="user"]'); u.value = [...u.options].find((o) => /\(admin\)/.test(o.text)).value; });
+        const asked = page.waitForRequest((r) => /\/api\/audit\?.*userId=\d+/.test(r.url()));
+        await page.getByRole('button', { name: 'Search', exact: true }).last().click();
+        check(!!(await asked), 'the Audit Trail\'s Performed By is a dropdown of the people in it');
+      }
       check(s.errors.length === 0, `no browser errors at ${name}`, s.errors.join(' | '));
       await s.context.close();
     }

@@ -225,8 +225,10 @@ async function menuFolding(browser) {
   await page.goto(`${BASE}/app.html#servers`);
   await page.getByRole('button', { name: 'New Server' }).waitFor();
   const [first, second] = await page.evaluate(async () => {
+    const opened = async () => { while (!document.querySelector('[role="dialog"] [name="address"]')) await new Promise((done) => setTimeout(done, 5)); };
     [...document.querySelectorAll('#app-main button')].find((b) => /New Server/.test(b.textContent)).click();
-    document.querySelector('[role="dialog"] [name="provider"]').focus();
+    await opened();
+    document.querySelector('[role="dialog"] [name="address"]').focus();
     await new Promise((done) => setTimeout(done, 100));
     const typing = document.activeElement.name;
     document.querySelector('[role="dialog"] [aria-label="Close"]').click();
@@ -234,7 +236,7 @@ async function menuFolding(browser) {
     await new Promise((done) => setTimeout(done, 100));
     return [typing, document.activeElement.name];
   });
-  check(first === 'provider' && second === 'name', 'a dialog starts in its first field, and leaves the cursor where the person has put it', `${first}, ${second}`);
+  check(first === 'address' && second === 'name', 'a dialog starts in its first field, and leaves the cursor where the person has put it', `${first}, ${second}`);
   await page.keyboard.press('Escape');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.locator('#rail-toggle').click();

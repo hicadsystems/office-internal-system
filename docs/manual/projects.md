@@ -44,7 +44,7 @@ The client must be on file first. If it is not, ask an administrator to add it.
 | **Engagement Type** | New work, an improvement, a migration or maintenance. | Yes |
 | **Status** | Where it stands now. A new project starts as **Planned**. | Yes |
 | **Lead** | The person who runs it. | Yes |
-| **Start Date**, **End Date** | As dd/mm/yyyy. | No |
+| **Start Date**, **End Date** | As dd/mm/yyyy, or picked from the calendar. | No |
 | **Description** | What it does, in a sentence. | No |
 | **Logo** | A JPEG, PNG or WebP picture of 2 MB at most. It shows only if you are an administrator or you chose yourself as the lead. | No |
 

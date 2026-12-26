@@ -1,7 +1,7 @@
 {
   "clients-dialog": {
     "spec": "82134f1bcae38867",
-    "source": "6e3e46d8b0db7b75",
+    "source": "9ece9181fbc95d96",
     "devices": [
       "desktop",
       "phone"
@@ -9,7 +9,7 @@
   },
   "clients-list": {
     "spec": "2a19f7d9fe6c791b",
-    "source": "6e3e46d8b0db7b75",
+    "source": "9ece9181fbc95d96",
     "devices": [
       "desktop",
       "phone"

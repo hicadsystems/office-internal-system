@@ -30,13 +30,12 @@ import { button } from '../ui/button.js';
 import { card } from '../ui/card.js';
 import { emptyState } from '../ui/empty-state.js';
 import { pager } from '../ui/pager.js';
-import { field, textInput, setFieldErrors, clearFieldErrors } from '../ui/field.js';
+import { field, textInput, textArea, setFieldErrors, clearFieldErrors } from '../ui/field.js';
 import { openDialog } from '../ui/dialog.js';
 import { confirmDialog } from '../ui/confirm.js';
 import { toast } from '../ui/toast.js';
 import { confirmIdentity } from '../shell/confirm-identity.js';
 
-const TEXTAREA = 'w-full rounded-ctl border border-input bg-background px-3 py-2 text-sm text-foreground shadow-card focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/15';
 const pad = (n) => String(n).padStart(2, '0');
 
 /** dd/mm/yyyy of an ISO time, on the person's own clock. */
@@ -404,7 +403,7 @@ export async function openSecretForm({ scope = null, secret = null, revealed = n
         optional: true,
         className: 'col-span-2 phone:col-span-1',
         hint: 'Encrypted with the values.',
-        control: h('textarea', { name: 'notes', rows: '2', className: TEXTAREA, maxlength: '5000', placeholder: editing && !revealed ? keep : '' }, notesValue),
+        control: textArea({ name: 'notes', rows: '2', maxlength: '5000', placeholder: editing && !revealed ? keep : '', value: notesValue }),
       }),
     );
   }

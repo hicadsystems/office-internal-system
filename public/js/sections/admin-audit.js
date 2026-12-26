@@ -7,7 +7,7 @@
  *   mountAdminAudit(outlet, { info })      (the page's `view` in core/nav.js)
  */
 import { api } from '../core/api.js';
-import { parseDisplayDate, wireDateField } from '../core/dates.js';
+import { parseDisplayDate } from '../core/dates.js';
 import { h, cx } from '../ui/html.js';
 import { pageHeader } from '../ui/page-header.js';
 import { card } from '../ui/card.js';
@@ -15,7 +15,7 @@ import { listView } from '../ui/list-view.js';
 import { button } from '../ui/button.js';
 import { pill } from '../ui/pill.js';
 import { facts } from '../ui/facts.js';
-import { field, textInput, selectInput, setFieldError, clearFieldErrors } from '../ui/field.js';
+import { field, textInput, selectInput, setFieldError, clearFieldErrors, dateInput } from '../ui/field.js';
 import { openDialog } from '../ui/dialog.js';
 import { emptyState } from '../ui/empty-state.js';
 import { toast } from '../ui/toast.js';
@@ -42,11 +42,16 @@ export async function mountAdminAudit(outlet, { info } = {}) {
   const options = (await api.get('/api/audit/filters')).data;
   let applied = {};
 
-  const date = (name, label) => field({ label, control: wireDateField(textInput({ name, placeholder: 'dd/mm/yyyy', maxlength: 10, inputmode: 'numeric', autocomplete: 'off' })) });
+  // everyone in the trail, and SYSTEM for the scheduled jobs; a refused sign-in with an unknown name is found by Record
+  const people = [
+    ...options.users.map((u) => ({ value: u.id, label: u.fullName ? `${u.fullName} (${u.username})` : u.username })),
+    ...(options.system ? [{ value: 'SYSTEM', label: 'SYSTEM (scheduled jobs)' }] : []),
+  ];
+  const date = (name, label) => field({ label, control: dateInput({ name }) });
   const filters = h('form', { id: 'audit-filters', className: 'grid grid-cols-6 gap-3 phone:grid-cols-2 [&>*]:min-w-0', novalidate: true, autocomplete: 'off' }, [
     field({ label: 'Action', control: selectInput({ name: 'action', options: options.actions, placeholder: 'All Actions' }) }),
     field({ label: 'Table', control: selectInput({ name: 'table', options: options.tables, placeholder: 'All Tables' }) }),
-    field({ label: 'Performed By', control: textInput({ name: 'user', placeholder: 'Username', maxlength: 50 }) }),
+    field({ label: 'Performed By', control: selectInput({ name: 'user', options: people, placeholder: 'Everyone' }) }),
     field({ label: 'Record', control: textInput({ name: 'record', placeholder: 'Username or record id', maxlength: 100 }) }),
     date('from', 'From'),
     date('to', 'To'),
@@ -112,7 +117,7 @@ export async function mountAdminAudit(outlet, { info } = {}) {
     applied = {};
     if (val('action')) applied.action = val('action');
     if (val('table')) applied.table = val('table');
-    if (val('user').trim()) applied.user = val('user').trim();
+    if (val('user')) applied[val('user') === 'SYSTEM' ? 'user' : 'userId'] = val('user');
     if (val('record').trim()) applied.record = val('record').trim();
     if (from) applied.from = from;
     if (to) applied.to = to;

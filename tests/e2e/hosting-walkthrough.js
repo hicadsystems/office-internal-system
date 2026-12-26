@@ -115,16 +115,30 @@ async function apiChecks(pages, db) {
   const failed = lookups.deploymentStatuses.find((x) => x.code === 'FAILED');
   const fleet = (await t.api(admin, 'GET', `/api/projects?q=${encodeURIComponent('Fleet Tracker')}`)).body.data.find((p) => p.name === 'Fleet Tracker');
   const today = utcToday();
+  const provider = (name) => lookups.serverProviders.find((x) => x.name === name).id;
+  const registrar = (name) => lookups.registrars.find((x) => x.name === name).id;
 
   section('Servers');
-  const srv = await t.api(admin, 'POST', '/api/hosting/servers', { name: `${TAG}-srv`, provider: 'Contabo', address: '203.0.113.99', os: 'Ubuntu 24.04', renewalDate: addDays(today, 60), notes: 'Made by the walkthrough.' });
+  const srv = await t.api(admin, 'POST', '/api/hosting/servers', { name: `${TAG}-srv`, providerId: provider('Contabo'), address: '203.0.113.99', os: 'Ubuntu 24.04', renewalDate: addDays(today, 60), notes: 'Made by the walkthrough.' });
   check(srv.status === 201 && srv.body.data.name === `${TAG}-srv` && srv.body.data.runs.length === 0, 'an administrator adds a server; nothing runs on it yet');
   const server = srv.body.data;
-  const dup = await t.api(admin, 'POST', '/api/hosting/servers', { name: `${TAG}-srv`, provider: 'X', address: '203.0.113.98' });
+  const dup = await t.api(admin, 'POST', '/api/hosting/servers', { name: `${TAG}-srv`, providerId: provider('Azure'), address: '203.0.113.98' });
   check(dup.status === 409 && dup.body.error.code === 'DUPLICATE_SERVER', 'a second server with the same name is refused (409)');
   const bad = await t.api(admin, 'POST', '/api/hosting/servers', { name: `${TAG}-bad`, renewalDate: '2026-02-30' });
-  check(bad.status === 422 && bad.body.error.fields.provider && bad.body.error.fields.address && bad.body.error.fields.renewalDate, 'its provider, address and date are checked (422)');
-  check((await t.api(member, 'POST', '/api/hosting/servers', { name: `${TAG}-dev`, provider: 'X', address: '203.0.113.97' })).status === 403, 'a Developer may not add a server (403)');
+  check(bad.status === 422 && bad.body.error.fields.providerId && bad.body.error.fields.address && bad.body.error.fields.renewalDate, 'its provider, address and date are checked (422)');
+  check((await t.api(member, 'POST', '/api/hosting/servers', { name: `${TAG}-dev`, providerId: provider('Azure'), address: '203.0.113.97' })).status === 403, 'a Developer may not add a server (403)');
+  const spareRow = (await t.api(admin, 'POST', '/api/tables/server-providers', { name: `${TAG} Host`, code: `${TAG}_HOST`.toUpperCase(), color: 'info', is_active: true })).body.data;
+  const held = (await t.api(admin, 'POST', '/api/hosting/servers', { name: `${TAG}-held`, providerId: spareRow.id, address: '203.0.113.95' })).body.data;
+  await t.api(admin, 'PUT', `/api/tables/server-providers/${spareRow.id}`, { name: spareRow.name, code: spareRow.code, color: 'info', is_active: false });
+  const kept = await t.api(admin, 'PUT', `/api/hosting/servers/${held.id}`, { ...held, notes: 'Still there.' });
+  const newOff = await t.api(admin, 'POST', '/api/hosting/servers', { name: `${TAG}-off`, providerId: spareRow.id, address: '203.0.113.94' });
+  const noSuch = await t.api(admin, 'POST', '/api/hosting/servers', { name: `${TAG}-none`, providerId: 999999, address: '203.0.113.94' });
+  check(kept.status === 200 && kept.body.data.provider === `${TAG} Host` && newOff.status === 422 && noSuch.status === 422 && noSuch.body.error.fields.providerId,
+    'a provider made inactive stays on the server that has it, and a new server can choose neither it nor one that does not exist (422)');
+  const usedRow = await t.api(admin, 'DELETE', `/api/tables/server-providers/${spareRow.id}`);
+  await t.api(admin, 'DELETE', `/api/hosting/servers/${held.id}`);
+  const freeRow = await t.api(admin, 'DELETE', `/api/tables/server-providers/${spareRow.id}`);
+  check(usedRow.status === 409 && freeRow.status < 300, 'a provider in use is not deleted (409); one nothing uses is');
   const srvList = await t.api(member, 'GET', '/api/hosting/servers?q=203.0.113.99');
   check(srvList.status === 200 && srvList.body.meta.pageSize === 10 && srvList.body.data.length === 1 && srvList.body.data[0].name === `${TAG}-srv`, 'a Developer sees the servers, 10 a page, found by their IP');
   const edited = await t.api(admin, 'PUT', `/api/hosting/servers/${server.id}`, { ...server, notes: 'Edited by the walkthrough.' });
@@ -181,22 +195,22 @@ async function apiChecks(pages, db) {
   const history = await t.api(admin, 'DELETE', `/api/hosting/servers/${server.id}`);
   check(history.status === 409 && history.body.error.code === 'SERVER_HAS_HISTORY', 'nor deleted while a decommissioned environment\'s history names it (409)');
   check((await t.api(member, 'DELETE', `/api/hosting/servers/${server.id}`)).status === 403, 'a Developer may not delete a server (403)');
-  const spare = await t.api(admin, 'POST', '/api/hosting/servers', { name: `${TAG}-spare`, provider: 'Contabo', address: '203.0.113.96' });
+  const spare = await t.api(admin, 'POST', '/api/hosting/servers', { name: `${TAG}-spare`, providerId: provider('Contabo'), address: '203.0.113.96' });
   const gone = await t.api(admin, 'DELETE', `/api/hosting/servers/${spare.body.data.id}`);
   check(gone.status === 200 && (await t.api(admin, 'GET', `/api/hosting/servers/${spare.body.data.id}`)).status === 404, 'a server nothing names is deleted');
   const back = await t.api(lead, 'PUT', `/api/hosting/environments/${env.id}`, { ...envBody, lifecycle: 'active' });
   check(back.status === 200 && back.body.data.lifecycle === 'active', 'and the environment can be made active again');
 
   section('Domains');
-  const dom = await t.api(admin, 'POST', '/api/hosting/domains', { name: `${TAG}.example`, registrar: 'Qservers', expiryDate: addDays(today, 3), autoRenew: false, environmentIds: [env.id] });
+  const dom = await t.api(admin, 'POST', '/api/hosting/domains', { name: `${TAG}.example`, registrarId: registrar('Qservers'), expiryDate: addDays(today, 3), autoRenew: false, environmentIds: [env.id] });
   check(dom.status === 201 && dom.body.data.environments.length === 1 && dom.body.data.envCount === 1, 'an administrator adds a domain due in 3 days, linked to the environment');
   const domain = dom.body.data;
-  const dupDom = await t.api(admin, 'POST', '/api/hosting/domains', { name: `https://${TAG.toUpperCase()}.example/`, registrar: 'X', expiryDate: today });
+  const dupDom = await t.api(admin, 'POST', '/api/hosting/domains', { name: `https://${TAG.toUpperCase()}.example/`, registrarId: registrar('Qservers'), expiryDate: today });
   check(dupDom.status === 409 && dupDom.body.error.code === 'DUPLICATE_DOMAIN', 'the same domain again (as a URL, in capitals) is refused (409)');
-  const badDom = await t.api(admin, 'POST', '/api/hosting/domains', { name: 'not a domain', registrar: '', environmentIds: [999999] });
-  check(badDom.status === 422 && ['name', 'registrar', 'expiryDate', 'environmentIds'].every((f) => badDom.body.error.fields[f]), 'its name, registrar, expiry and environments are checked (422)');
-  check((await t.api(member, 'POST', '/api/hosting/domains', { name: `${TAG}-dev.example`, registrar: 'X', expiryDate: today })).status === 403, 'a Developer may not add a domain (403)');
-  const ssl = await t.api(admin, 'POST', '/api/hosting/domains', { name: `${TAG}-ssl.example`, registrar: 'Whogohost', expiryDate: addDays(today, 200), autoRenew: true, sslExpiryDate: addDays(today, 20), environmentIds: [] });
+  const badDom = await t.api(admin, 'POST', '/api/hosting/domains', { name: 'not a domain', registrarId: '', environmentIds: [999999] });
+  check(badDom.status === 422 && ['name', 'registrarId', 'expiryDate', 'environmentIds'].every((f) => badDom.body.error.fields[f]), 'its name, registrar, expiry and environments are checked (422)');
+  check((await t.api(member, 'POST', '/api/hosting/domains', { name: `${TAG}-dev.example`, registrarId: registrar('Qservers'), expiryDate: today })).status === 403, 'a Developer may not add a domain (403)');
+  const ssl = await t.api(admin, 'POST', '/api/hosting/domains', { name: `${TAG}-ssl.example`, registrarId: registrar('Whogohost'), expiryDate: addDays(today, 200), autoRenew: true, sslExpiryDate: addDays(today, 20), environmentIds: [] });
   check(ssl.status === 201 && ssl.body.data.sslExpiryDate === addDays(today, 20), 'a domain with a certificate renewed by hand, due in 20 days');
   const due7 = await t.api(member, 'GET', `/api/hosting/domains?due=7&q=${TAG}`);
   const due30 = await t.api(member, 'GET', `/api/hosting/domains?due=30&q=${TAG}`);
@@ -240,7 +254,7 @@ async function apiChecks(pages, db) {
   check((await t.api(member, 'POST', `/api/hosting/domains/${domain.id}/renew`)).status === 403, 'a Developer may not (403)');
 
   section('Deleting a domain');
-  const doomed = await t.api(admin, 'POST', '/api/hosting/domains', { name: `${TAG}-gone.example`, registrar: 'GoDaddy', expiryDate: addDays(today, 2), environmentIds: [env.id] });
+  const doomed = await t.api(admin, 'POST', '/api/hosting/domains', { name: `${TAG}-gone.example`, registrarId: registrar('GoDaddy'), expiryDate: addDays(today, 2), environmentIds: [env.id] });
   check((await t.api(member, 'DELETE', `/api/hosting/domains/${doomed.body.data.id}`)).status === 403, 'a Developer may not delete a domain (403)');
   const removed = await t.api(admin, 'DELETE', `/api/hosting/domains/${doomed.body.data.id}`);
   const [[links]] = await db.query('SELECT COUNT(*) AS n FROM domain_environments WHERE domain_id = ?', [doomed.body.data.id]);
@@ -321,9 +335,21 @@ async function screensActions(browser, { fleet }) {
   await page.getByRole('button', { name: 'New Server' }).click();
   let dlg = t.dialogOf(page);
   await dlg.locator('input[name="name"]').fill(`${TAG}-screen`);
-  await dlg.locator('input[name="provider"]').fill('Hetzner');
+  await choose(dlg, 'providerId', 'Contabo');
   await dlg.locator('input[name="address"]').fill('192.0.2.10');
   await dlg.locator('input[name="renewalDate"]').fill('01/06/2027');
+  // the calendar button opens the browser's own picker on the day typed, and what is picked there fills the field
+  const picked = await dlg.evaluate((d) => {
+    const input = d.querySelector('[name="renewalDate"]');
+    const native = input.parentElement.querySelector('[data-date-picker]');
+    let opened = '';
+    native.showPicker = () => { opened = native.value; };
+    input.parentElement.querySelector('button').click();
+    native.value = '2027-06-02';
+    native.dispatchEvent(new Event('change', { bubbles: true }));
+    return { opened, now: input.value, label: d.querySelector(`label[for="${input.id}"]`).textContent };
+  });
+  check(picked.opened === '2027-06-01' && picked.now === '02/06/2027' && /Renewal Date/.test(picked.label), 'a date is typed as dd/mm/yyyy or picked from the calendar', JSON.stringify(picked));
   check(await dlg.locator('text=No passwords here').count() === 1, 'the server dialog says passwords go in the vault');
   await layout(page, 'New Server', name);
   await t.footBtn(dlg, 'Add Server').click();
@@ -352,7 +378,7 @@ async function screensActions(browser, { fleet }) {
   dlg = t.dialogOf(page);
   await dlg.locator('[data-env-picker]').waitFor();
   await dlg.locator('input[name="name"]').fill(`${TAG}-screen.example`);
-  await dlg.locator('input[name="registrar"]').fill('Namecheap');
+  await choose(dlg, 'registrarId', 'Namecheap');
   await dlg.locator('input[name="expiryDate"]').fill('20/08/2027');
   await dlg.locator('[data-env="https://fleet.lagoon.example"]').click();
   await layout(page, 'New Domain', name);

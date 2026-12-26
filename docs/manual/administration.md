@@ -86,7 +86,7 @@ Some things do not come from a role. Leading a project, and reaching its passwor
 ### Find out who changed something {#administration-audit-find}
 
 1. Open [Audit Trail](#admin/audit).
-2. Fill in any of **Action**, **Table**, **Performed By**, **Record**, **From** and **To**.
+2. Fill in any of **Action**, **Table**, **Performed By**, **Record**, **From** and **To**. A refused sign-in with a name that is no account is found by typing the name in **Record**.
 3. Press **Search**.
 4. Press an entry to see each field before and after. ![An audit entry](shot:administration-audit-entry)
 
@@ -156,6 +156,18 @@ A value that no record uses can be deleted: press **Delete** in the same place. 
 ## Payment Methods {#administration-payment-methods screen=tables.payment-methods}
 
 [Payment Methods](#tables/payment-methods) holds how a client can pay an invoice. See [Change a value](#administration-table-edit).
+
+## Repo Providers {#administration-repo-providers screen=tables.repo-providers}
+
+[Repo Providers](#tables/repo-providers) holds the places code is kept, such as **GitHub**. A project's **Repos** tab offers them. See [Change a value](#administration-table-edit).
+
+## Server Providers {#administration-server-providers screen=tables.server-providers}
+
+[Server Providers](#tables/server-providers) holds the companies we rent servers from. Add a new one here before you add its first server or import a file that names it. See [Change a value](#administration-table-edit).
+
+## Registrars {#administration-registrars screen=tables.registrars}
+
+[Registrars](#tables/registrars) holds the companies our domains are registered with. Add a new one here before you add its first domain. See [Change a value](#administration-table-edit).
 
 ## Settings {#administration-settings screen=admin.settings}
 

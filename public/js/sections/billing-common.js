@@ -8,13 +8,13 @@
  *   hoursText(m), hm(m)            '4h 00m' and '4:00'
  *   statusPill(state)              an invoice's state as its pill
  *   pagedTable({ url, head, row, empty })   a table in a dialog, 10 rows a page from the server; .reload({ first })
- *   textArea({ name, value, rows }) and val(form, name)
+ *   val(form, name)
  *
  * Amounts are whole minor units in every answer: never a float, on the screen either.
  */
 import { api } from '../core/api.js';
 import { h, cx, toNodes } from '../ui/html.js';
-import { INPUT, TH } from '../ui/classes.js';
+import { TH } from '../ui/classes.js';
 import { pager } from '../ui/pager.js';
 import { pill } from '../ui/pill.js';
 
@@ -42,11 +42,6 @@ export const TABLE_BOX = 'overflow-hidden rounded-card border border-border/70';
 export const th = (label, className = '') => h('th', { className: cx(TH, className), scope: 'col', text: label });
 export const thHidden = (label, className = '') => h('th', { className: cx(TH, className), scope: 'col' }, h('span', { className: 'sr-only', text: label }));
 
-export function textArea({ name, value = '', rows = 3, maxlength = 500 }) {
-  const t = h('textarea', { name, rows: String(rows), maxlength: String(maxlength), className: cx(INPUT, 'phone:h-auto') });
-  t.value = value;
-  return t;
-}
 export const val = (form, name) => { const el = form.querySelector(`[name="${name}"]`); return el ? el.value : ''; };
 
 /** `row(item)` gives the row's element; `body(items, res)` instead gives every tbody (Add Time's groups). */

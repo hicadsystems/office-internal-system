@@ -12,6 +12,15 @@ const isZone = (v) => {
   try { new Intl.DateTimeFormat('en-GB', { timeZone: v }); return /^[A-Za-z_]+(\/[A-Za-z0-9_+-]+)*$/.test(v); } catch (_e) { return false; }
 };
 
+/** The currencies this Node knows, named in English, for the Currency dropdown. */
+const CURRENCIES = (() => {
+  if (typeof Intl.supportedValuesOf !== 'function') return [];
+  const names = new Intl.DisplayNames(['en'], { type: 'currency' });
+  return Intl.supportedValuesOf('currency').map((c) => ({ value: c, label: `${c} (${names.of(c)})` }));
+})();
+// what a setting's dropdown offers, by its unit; the page draws one for a setting that has options
+const OPTIONS = { zone: [...ZONES].map((z) => ({ value: z, label: z })), currency: CURRENCIES };
+
 /** The groups with each setting's current value and description. */
 async function listGroups(conn = null) {
   const rows = new Map((await settings.list('', conn)).map((r) => [r.key, r]));
@@ -21,7 +30,7 @@ async function listGroups(conn = null) {
     legend: g.legend || [],
     items: g.items.map((i) => {
       const r = rows.get(i.key);
-      return { key: i.key, label: i.label, unit: i.unit, min: i.min, max: i.max, optional: i.optional, value: r ? r.value : null, description: r ? r.description : '', help: i.help };
+      return { key: i.key, label: i.label, unit: i.unit, min: i.min, max: i.max, optional: i.optional, options: OPTIONS[i.unit], value: r ? r.value : null, description: r ? r.description : '', help: i.help };
     }),
   }));
 }

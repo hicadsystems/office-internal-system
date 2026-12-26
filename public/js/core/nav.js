@@ -33,6 +33,9 @@ export const TABLES = [
   { slug: 'task-types', tab: 'Task Types', title: 'Task Types' },
   { slug: 'task-priorities', tab: 'Task Priorities', title: 'Task Priorities' },
   { slug: 'payment-methods', tab: 'Payment Methods', title: 'Payment Methods' }, // WP11
+  { slug: 'repo-providers', tab: 'Repo Providers', title: 'Repo Providers' },
+  { slug: 'server-providers', tab: 'Server Providers', title: 'Server Providers' },
+  { slug: 'registrars', tab: 'Registrars', title: 'Registrars' },
 ];
 
 // The rail, grouped by area. A module marked `soon` has no screens yet (its package builds them).

@@ -13,25 +13,24 @@ import { api } from '../core/api.js';
 import { can } from '../core/access.js';
 import { icon } from '../core/icons.js';
 import { getLookups, optionsWithHeld } from '../core/lookups.js';
-import { formatDisplayDate as dmy, parseDisplayDate, wireDateField } from '../core/dates.js';
+import { formatDisplayDate as dmy, parseDisplayDate } from '../core/dates.js';
 import { h, cx } from '../ui/html.js';
 import { avatar } from '../ui/avatar.js';
 import { button } from '../ui/button.js';
 import { facts } from '../ui/facts.js';
 import { emptyState } from '../ui/empty-state.js';
-import { field, textInput, selectInput, setFieldError, setFieldErrors, clearFieldErrors } from '../ui/field.js';
+import { field, textInput, selectInput, setFieldError, setFieldErrors, clearFieldErrors, dateInput, textArea } from '../ui/field.js';
 import { openDialog } from '../ui/dialog.js';
 import { confirmDialog } from '../ui/confirm.js';
 import { toast } from '../ui/toast.js';
 import { openPdfPreview } from '../ui/pdf-preview.js';
 import { personLine, projectLine } from './time-common.js';
 import {
-  formatMoney, money, toInput, amountFor, hm, hoursText, statusPill, na, notSet, TABLE_BOX, th, thHidden, textArea, val, pagedTable,
+  formatMoney, money, toInput, amountFor, hm, hoursText, statusPill, na, notSet, TABLE_BOX, th, thHidden, val, pagedTable,
 } from './billing-common.js';
 
 const may = (action) => can('billing.invoices', action);
 const url = (id, rest = '') => `/api/billing/invoices/${id}${rest}`;
-const dateInput = (name, iso) => wireDateField(textInput({ name, value: dmy(iso), placeholder: 'dd/mm/yyyy', inputmode: 'numeric', maxlength: '10' }));
 const heading = (text) => h('h3', { className: 'mb-2 mt-5 text-sm font-semibold', text });
 const small = (text, className = '') => h('span', { className: cx('block text-xs text-muted-foreground', className), text });
 const note = (text) => h('p', { className: 'mt-3 text-xs text-muted-foreground', text });
@@ -99,8 +98,8 @@ export async function openNewInvoice({ projectId = '', from = '', to = '', onCha
   const form = formOf('grid grid-cols-2 gap-4 phone:grid-cols-1', [
     field({ label: 'Client *', className: 'col-span-2 phone:col-span-1', control: selectInput({ name: 'clientId', options: clients.map((c) => ({ value: c.id, label: c.name })), value: client.id, placeholder: null }) }),
     projectHolder,
-    field({ label: 'Period From *', control: dateInput('from', from || `${month}01`) }),
-    field({ label: 'Period To *', control: dateInput('to', to || lastDay) }),
+    field({ label: 'Period From *', control: dateInput({ name: 'from', value: from || `${month}01` }) }),
+    field({ label: 'Period To *', control: dateInput({ name: 'to', value: to || lastDay }) }),
     h('p', { className: 'col-span-2 text-xs text-muted-foreground phone:col-span-1', text: 'The draft takes the period\'s billable time that is on no invoice. It has no number until it is issued.' }),
   ]);
   form.addEventListener('change', (e) => {
@@ -411,7 +410,7 @@ export async function openInvoice(id, { onChanged = () => {} } = {}) {
     formDialog({
       title: `Record Payment: ${inv.number}`, size: 'sm',
       form: formOf('grid gap-4', [
-        field({ label: 'Date *', control: dateInput('date', inv.today) }),
+        field({ label: 'Date *', control: dateInput({ name: 'date', value: inv.today }) }),
         field({ label: `Amount (${inv.currency}) *`, control: textInput({ name: 'amount', value: toInput(b), inputmode: 'decimal', maxlength: '20' }), hint: `The balance is ${formatMoney(b, inv.currency)}: a payment can be no more.` }),
         field({ label: 'Method *', control: selectInput({ name: 'methodId', options, value: options.length ? options[0].value : '', placeholder: null }) }),
         field({ label: 'Reference', optional: true, control: textInput({ name: 'reference', maxlength: '100' }) }),

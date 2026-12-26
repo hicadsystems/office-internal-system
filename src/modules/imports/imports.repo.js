@@ -2,7 +2,7 @@
 
 /*
  * The SQL the imports read (WP5): what a file's rows are checked against. Each list is small (the clients, servers,
- * task prefixes, users and three lookup tables), so a review reads each once and checks every row against it in
+ * task prefixes, users and four lookup tables), so a review reads each once and checks every row against it in
  * memory. `?` placeholders only. The rows themselves are written by the owning modules' repos (projects.repo.js,
  * hosting.repo.js), inside the import's one transaction, so an imported record is the same row New Client, New Project
  * and New Server write.
@@ -46,4 +46,9 @@ async function engagementTypes(conn = null) {
   return db.query('SELECT id, code, name, is_active FROM ref_engagement_type ORDER BY sort_order, id', [], conn);
 }
 
-module.exports = { clients, serverNames, taskPrefixes, users, projectStatuses, projectTypes, engagementTypes };
+/** Server providers. */
+async function serverProviders(conn = null) {
+  return db.query('SELECT id, code, name, is_active FROM ref_server_provider ORDER BY sort_order, id', [], conn);
+}
+
+module.exports = { clients, serverNames, serverProviders, taskPrefixes, users, projectStatuses, projectTypes, engagementTypes };

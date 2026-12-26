@@ -109,7 +109,14 @@
  * to win over both. Delete this block to get its own look back.
  */
 html .custom-dropdown-search {
-  @apply rounded-ctl border-input bg-background text-sm text-foreground shadow-sm transition !important;
+  @apply rounded-ctl border-input bg-background text-sm text-foreground shadow-sm transition phone:h-tap !important;
+}
+/* a select that always has a value (selectInput with no empty option) has nothing to clear */
+html .custom-dropdown-wrapper[data-always-set] .custom-dropdown-clear {
+  display: none !important;
+}
+html .custom-dropdown-wrapper[data-always-set] .custom-dropdown-search {
+  padding-right: 2.5rem !important;
 }
 html .custom-dropdown-search:focus {
   @apply border-ring ring-4 ring-ring/15 !important;

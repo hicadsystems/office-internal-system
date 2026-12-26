@@ -606,7 +606,6 @@ import { api } from '../core/api.js';
 import { can } from '../core/access.js';
 import { formatDisplayDate } from '../core/dates.js';
 import { h } from '../ui/html.js';
-import { INPUT } from '../ui/classes.js';
 import { pageHeader } from '../ui/page-header.js';
 import { toolbar } from '../ui/toolbar.js';
 import { listView } from '../ui/list-view.js';
@@ -614,7 +613,7 @@ import { avatar } from '../ui/avatar.js';
 import { button } from '../ui/button.js';
 import { pill } from '../ui/pill.js';
 import { facts } from '../ui/facts.js';
-import { field, textInput, selectInput, setFieldErrors, clearFieldErrors } from '../ui/field.js';
+import { field, textInput, textArea, selectInput, setFieldErrors, clearFieldErrors } from '../ui/field.js';
 import { openDialog } from '../ui/dialog.js';
 import { confirmDialog } from '../ui/confirm.js';
 import { toast } from '../ui/toast.js';
@@ -699,7 +698,7 @@ export async function mountNotices(outlet, { info } = {}) {
         label: 'Priority',
         control: selectInput({ name: 'priority', placeholder: null, value: n ? n.priority : 'normal', options: [{ value: 'normal', label: 'Normal' }, { value: 'urgent', label: 'Urgent' }] }),
       }),
-      field({ label: 'Notice', optional: true, control: h('textarea', { name: 'body', rows: '4', maxlength: '2000', className: `${INPUT} phone:h-auto`, text: n ? n.body || '' : '' }) }),
+      field({ label: 'Notice', optional: true, control: textArea({ name: 'body', rows: 4, maxlength: 2000, value: n && n.body }) }),
     ]);
     const dlg = openDialog({ title: n ? 'Edit Notice' : 'New Notice', size: 'md', body: form, initialFocus: 'input[name="title"]' });
     const save = button({ label: n ? 'Save' : 'Post Notice', icon: 'check', variant: 'primary', onClick: () => submit() });

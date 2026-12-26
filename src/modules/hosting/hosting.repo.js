@@ -21,12 +21,13 @@ const PERSON_AS = `u.id AS by_id, u.username AS by_username, u.full_name AS by_f
 
 // ---------------------------------------------------------------------------------------------------- servers
 
-const SERVER_COLUMNS = `s.id, s.name, s.provider, s.address, s.os, s.renewal_date, s.notes, s.created_at, s.updated_at,
+const SERVER_COLUMNS = `s.id, s.name, s.provider_id, sp.name AS provider, s.address, s.os, s.renewal_date, s.notes, s.created_at, s.updated_at,
        (SELECT COUNT(*) FROM environments e JOIN projects p ON p.id = e.project_id AND p.deleted_at IS NULL
          WHERE e.server_id = s.id AND e.lifecycle = 'active') AS active_count,
        (SELECT GROUP_CONCAT(DISTINCT p.name ORDER BY p.name SEPARATOR '\n') FROM environments e
           JOIN projects p ON p.id = e.project_id AND p.deleted_at IS NULL
          WHERE e.server_id = s.id AND e.lifecycle = 'active') AS project_names`;
+const SERVER_FROM = 'FROM servers s JOIN ref_server_provider sp ON sp.id = s.provider_id';
 
 // `dueBy` (WP12): the servers whose renewal date is on or before that day, expired ones included
 function serverWhere({ q, dueBy }) {
@@ -34,7 +35,7 @@ function serverWhere({ q, dueBy }) {
   const params = [];
   if (q) {
     const like = escapeLike(q);
-    where.push(`(s.name LIKE CONCAT('%', ?, '%') OR s.provider LIKE CONCAT('%', ?, '%') OR s.address LIKE CONCAT('%', ?, '%')
+    where.push(`(s.name LIKE CONCAT('%', ?, '%') OR sp.name LIKE CONCAT('%', ?, '%') OR s.address LIKE CONCAT('%', ?, '%')
                  OR s.os LIKE CONCAT('%', ?, '%'))`);
     params.push(like, like, like, like);
   }
@@ -45,13 +46,13 @@ function serverWhere({ q, dueBy }) {
 /** Servers by name: paged when `paging` is given, else every row (the export). */
 async function listServers(filters, paging = null) {
   const { sql, params } = serverWhere(filters);
-  const [count] = await db.query(`SELECT COUNT(*) AS total FROM servers s ${sql}`, params);
-  const items = await db.query(`SELECT ${SERVER_COLUMNS} FROM servers s ${sql} ORDER BY s.name, s.id${paging ? ' LIMIT ? OFFSET ?' : ''}`, paging ? [...params, ...page(paging)] : params);
+  const [count] = await db.query(`SELECT COUNT(*) AS total ${SERVER_FROM} ${sql}`, params);
+  const items = await db.query(`SELECT ${SERVER_COLUMNS} ${SERVER_FROM} ${sql} ORDER BY s.name, s.id${paging ? ' LIMIT ? OFFSET ?' : ''}`, paging ? [...params, ...page(paging)] : params);
   return { items, total: Number(count.total) || 0 };
 }
 
 async function findServer(id, conn = null, { lock = false } = {}) {
-  const rows = await db.query(`SELECT ${SERVER_COLUMNS} FROM servers s WHERE s.id = ? LIMIT 1${lock ? ' FOR UPDATE' : ''}`, [id], conn);
+  const rows = await db.query(`SELECT ${SERVER_COLUMNS} ${SERVER_FROM} WHERE s.id = ? LIMIT 1${lock ? ' FOR UPDATE' : ''}`, [id], conn);
   return rows[0] || null;
 }
 
@@ -65,11 +66,18 @@ async function allServers(conn = null) {
   return db.query('SELECT id, name, address FROM servers ORDER BY name', [], conn);
 }
 
+/** A server's provider or a domain's registrar (`list`: 'provider' or 'registrar'), active or not, or null. */
+async function findSupplier(list, id, conn = null) {
+  const table = { provider: 'ref_server_provider', registrar: 'ref_registrar' }[list];
+  const rows = await db.query(`SELECT id, code, name, is_active FROM ${table} WHERE id = ? LIMIT 1`, [id], conn);
+  return rows[0] || null;
+}
+
 async function insertServer(f, by, conn) {
   const res = await db.query(
-    `INSERT INTO servers (name, provider, address, os, renewal_date, notes, created_by, updated_by)
+    `INSERT INTO servers (name, provider_id, address, os, renewal_date, notes, created_by, updated_by)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-    [f.name, f.provider, f.address, f.os, f.renewalDate, f.notes, by, by],
+    [f.name, f.providerId, f.address, f.os, f.renewalDate, f.notes, by, by],
     conn
   );
   return res.insertId;
@@ -77,8 +85,8 @@ async function insertServer(f, by, conn) {
 
 async function updateServer(id, f, by, conn) {
   await db.query(
-    'UPDATE servers SET name = ?, provider = ?, address = ?, os = ?, renewal_date = ?, notes = ?, updated_by = ? WHERE id = ?',
-    [f.name, f.provider, f.address, f.os, f.renewalDate, f.notes, by, id],
+    'UPDATE servers SET name = ?, provider_id = ?, address = ?, os = ?, renewal_date = ?, notes = ?, updated_by = ? WHERE id = ?',
+    [f.name, f.providerId, f.address, f.os, f.renewalDate, f.notes, by, id],
     conn
   );
 }
@@ -240,10 +248,11 @@ async function insertDeployment(envId, f, by, conn) {
 
 // ---------------------------------------------------------------------------------------------------- domains
 
-const DOMAIN_COLUMNS = `d.id, d.name, d.registrar, d.expiry_date, d.auto_renew, d.ssl_expiry_date, d.created_at, d.updated_at,
+const DOMAIN_COLUMNS = `d.id, d.name, d.registrar_id, rg.name AS registrar, d.expiry_date, d.auto_renew, d.ssl_expiry_date, d.created_at, d.updated_at,
        (SELECT COUNT(*) FROM domain_environments de JOIN environments e ON e.id = de.environment_id
           JOIN projects p ON p.id = e.project_id AND p.deleted_at IS NULL
          WHERE de.domain_id = d.id) AS env_count`;
+const DOMAIN_FROM = 'FROM domains d JOIN ref_registrar rg ON rg.id = d.registrar_id';
 
 // `due`: '7' or '30' (the domain or its hand-renewed SSL due from today to that many days ahead) or 'past' (expired)
 // `dueBy` (WP12): the domain or its hand-renewed SSL due on or before that day, expired ones included
@@ -251,7 +260,7 @@ function domainWhere({ q, due, dueBy }, today) {
   const where = [];
   const params = [];
   if (q) {
-    where.push("(d.name LIKE CONCAT('%', ?, '%') OR d.registrar LIKE CONCAT('%', ?, '%'))");
+    where.push("(d.name LIKE CONCAT('%', ?, '%') OR rg.name LIKE CONCAT('%', ?, '%'))");
     params.push(escapeLike(q), escapeLike(q));
   }
   if (due === '7' || due === '30') {
@@ -269,13 +278,13 @@ function domainWhere({ q, due, dueBy }, today) {
 /** Domains, soonest first: paged when `paging` is given, else every row (the export). */
 async function listDomains(filters, paging, today) {
   const { sql, params } = domainWhere(filters, today);
-  const [count] = await db.query(`SELECT COUNT(*) AS total FROM domains d ${sql}`, params);
-  const items = await db.query(`SELECT ${DOMAIN_COLUMNS} FROM domains d ${sql} ORDER BY d.expiry_date, d.name${paging ? ' LIMIT ? OFFSET ?' : ''}`, paging ? [...params, ...page(paging)] : params);
+  const [count] = await db.query(`SELECT COUNT(*) AS total ${DOMAIN_FROM} ${sql}`, params);
+  const items = await db.query(`SELECT ${DOMAIN_COLUMNS} ${DOMAIN_FROM} ${sql} ORDER BY d.expiry_date, d.name${paging ? ' LIMIT ? OFFSET ?' : ''}`, paging ? [...params, ...page(paging)] : params);
   return { items, total: Number(count.total) || 0 };
 }
 
 async function findDomain(id, conn = null, { lock = false } = {}) {
-  const rows = await db.query(`SELECT ${DOMAIN_COLUMNS} FROM domains d WHERE d.id = ? LIMIT 1${lock ? ' FOR UPDATE' : ''}`, [id], conn);
+  const rows = await db.query(`SELECT ${DOMAIN_COLUMNS} ${DOMAIN_FROM} WHERE d.id = ? LIMIT 1${lock ? ' FOR UPDATE' : ''}`, [id], conn);
   return rows[0] || null;
 }
 
@@ -307,7 +316,7 @@ async function environmentsOfDomains(domainIds) {
 /** The domains that serve any environment on a server. */
 async function serverDomains(serverId, conn = null) {
   return db.query(
-    `SELECT DISTINCT d.id, d.name, d.registrar, d.expiry_date, d.auto_renew, d.ssl_expiry_date FROM domains d
+    `SELECT DISTINCT d.id, d.name, rg.name AS registrar, d.expiry_date, d.auto_renew, d.ssl_expiry_date ${DOMAIN_FROM}
        JOIN domain_environments de ON de.domain_id = d.id
        JOIN environments e ON e.id = de.environment_id
        JOIN projects p ON p.id = e.project_id AND p.deleted_at IS NULL
@@ -319,9 +328,9 @@ async function serverDomains(serverId, conn = null) {
 
 async function insertDomain(f, by, conn) {
   const res = await db.query(
-    `INSERT INTO domains (name, registrar, expiry_date, auto_renew, ssl_expiry_date, created_by, updated_by)
+    `INSERT INTO domains (name, registrar_id, expiry_date, auto_renew, ssl_expiry_date, created_by, updated_by)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [f.name, f.registrar, f.expiryDate, f.autoRenew ? 1 : 0, f.sslExpiryDate, by, by],
+    [f.name, f.registrarId, f.expiryDate, f.autoRenew ? 1 : 0, f.sslExpiryDate, by, by],
     conn
   );
   return res.insertId;
@@ -329,8 +338,8 @@ async function insertDomain(f, by, conn) {
 
 async function updateDomain(id, f, by, conn) {
   await db.query(
-    'UPDATE domains SET name = ?, registrar = ?, expiry_date = ?, auto_renew = ?, ssl_expiry_date = ?, updated_by = ? WHERE id = ?',
-    [f.name, f.registrar, f.expiryDate, f.autoRenew ? 1 : 0, f.sslExpiryDate, by, id],
+    'UPDATE domains SET name = ?, registrar_id = ?, expiry_date = ?, auto_renew = ?, ssl_expiry_date = ?, updated_by = ? WHERE id = ?',
+    [f.name, f.registrarId, f.expiryDate, f.autoRenew ? 1 : 0, f.sslExpiryDate, by, id],
     conn
   );
 }
@@ -375,20 +384,20 @@ async function replaceDomainEnvironments(domainId, envIds, by, conn) {
 async function renewals(upTo, conn = null) {
   return db.query(
     `SELECT * FROM (
-       SELECT 'domain' AS kind, d.id, d.name, d.registrar AS who, d.expiry_date AS due_date, d.auto_renew,
+       SELECT 'domain' AS kind, d.id, d.name, rg.name AS who, d.expiry_date AS due_date, d.auto_renew,
               (SELECT COUNT(*) FROM domain_environments de JOIN environments e ON e.id = de.environment_id AND e.lifecycle = 'active'
                  JOIN projects p ON p.id = e.project_id AND p.deleted_at IS NULL WHERE de.domain_id = d.id) AS used
-         FROM domains d WHERE d.expiry_date <= ?
+         ${DOMAIN_FROM} WHERE d.expiry_date <= ?
        UNION ALL
-       SELECT 'ssl', d.id, d.name, d.registrar, d.ssl_expiry_date, NULL,
+       SELECT 'ssl', d.id, d.name, rg.name, d.ssl_expiry_date, NULL,
               (SELECT COUNT(*) FROM domain_environments de JOIN environments e ON e.id = de.environment_id AND e.lifecycle = 'active'
                  JOIN projects p ON p.id = e.project_id AND p.deleted_at IS NULL WHERE de.domain_id = d.id)
-         FROM domains d WHERE d.ssl_expiry_date IS NOT NULL AND d.ssl_expiry_date <= ?
+         ${DOMAIN_FROM} WHERE d.ssl_expiry_date IS NOT NULL AND d.ssl_expiry_date <= ?
        UNION ALL
-       SELECT 'server', s.id, s.name, s.provider, s.renewal_date, NULL,
+       SELECT 'server', s.id, s.name, sp.name, s.renewal_date, NULL,
               (SELECT COUNT(*) FROM environments e JOIN projects p ON p.id = e.project_id AND p.deleted_at IS NULL
                 WHERE e.server_id = s.id AND e.lifecycle = 'active')
-         FROM servers s WHERE s.renewal_date IS NOT NULL AND s.renewal_date <= ?
+         ${SERVER_FROM} WHERE s.renewal_date IS NOT NULL AND s.renewal_date <= ?
      ) r ORDER BY r.due_date, r.kind, r.name`,
     [upTo, upTo, upTo],
     conn
@@ -463,6 +472,7 @@ async function insertReminder(r, conn) {
 }
 
 module.exports = {
+  findSupplier,
   listServers,
   findServer,
   findServerByName,

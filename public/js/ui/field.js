@@ -4,8 +4,14 @@
  *
  *   field({ label, control, optional, hint, error, className })   wraps any control
  *   textInput({ name, id, type, value, placeholder, required, ...attrs })
+ *   dateInput({ name, value: 'YYYY-MM-DD', ...attrs })   a date typed as dd/mm/yyyy, with a calendar button that opens the
+ *     browser's own date picker; read it with parseDisplayDate(input.value) on the input named `name`
+ *   dateTimeInput({ name, value: 'YYYY-MM-DDThh:mm' })   the same with a time, dd/mm/yyyy hh:mm; read it with
+ *     parseDisplayDateTime
+ *   textArea({ name, value, rows, maxlength, ...attrs })   several lines
  *   selectInput({ name, id, options, value, placeholder })
  *     options: ['A', 'B'] or [{ value, label }]; placeholder: the empty first option ('-- Select --'), null for none
+ *     (a select with no empty option always has a value, so it shows no clear button)
  *   toggleInput({ name, checked, label, disabled })   an on/off switch with its label beside it (a checkbox
  *     underneath: read `.checked` on the input named `name`)
  *   setFieldError(scope, name, message)   shows an error under the control named `name`
@@ -19,12 +25,15 @@
  * Phones: fields are 44 px tall; the form's grid decides the columns.
  */
 import { cx, h } from './html.js';
-import { INPUT, LABEL } from './classes.js';
+import { INPUT, LABEL, TEXTAREA } from './classes.js';
+import { icon } from '../core/icons.js';
+import { formatDisplayDate, formatDisplayDateTime, parseDisplayDate, parseDisplayDateTime, wireDateField } from '../core/dates.js';
 
 let seq = 0;
 
 export function field({ label, control, optional = false, hint = '', error = '', className = '' } = {}) {
-  const ctl = control instanceof Node ? control : null;
+  // a date field is an input in a box: the label belongs to the input
+  const ctl = control instanceof Node ? control.querySelector('[data-date-text]') || control : null;
   if (ctl && !ctl.id && ctl.matches && ctl.matches('input,select,textarea')) {
     seq += 1;
     ctl.id = `fld-${seq}`;
@@ -49,8 +58,52 @@ export function textInput({ name, id, type = 'text', value = '', placeholder = '
   return input;
 }
 
+/** The text field, the calendar button and the browser's own picker behind it (kept out of the tab order and the form). */
+function pickerInput({ type, format, parse, wire, placeholder, maxlength, buttonLabel, name, value = '', className = '', ...attrs }) {
+  const input = wire(textInput({ name, value: format(value), placeholder, inputmode: type === 'date' ? 'numeric' : undefined, maxlength, autocomplete: 'off', className: 'pr-10', dataset: { dateText: '' }, ...attrs }));
+  const native = h('input', { type, tabindex: '-1', 'aria-hidden': 'true', className: 'pointer-events-none absolute bottom-0 right-0 h-full w-10 opacity-0', dataset: { datePicker: '' } });
+  const open = h('button', {
+    type: 'button',
+    disabled: !!attrs.disabled,
+    'aria-label': buttonLabel,
+    className: 'absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-ctl text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/15 disabled:pointer-events-none phone:w-tap',
+  }, icon('calendar'));
+  open.addEventListener('click', () => {
+    native.value = parse(input.value) || '';
+    try {
+      native.showPicker();
+    } catch (_) { // an older browser: the picker opens from the field itself
+      native.focus();
+      native.click();
+    }
+  });
+  // the picker's own events stay here: the page hears of a change from the text field, once
+  native.addEventListener('input', (e) => e.stopPropagation());
+  native.addEventListener('change', (e) => {
+    e.stopPropagation();
+    input.value = format(native.value);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  return h('div', { className: cx('relative', className) }, [input, native, open]);
+}
+
+export function dateInput(attrs = {}) {
+  return pickerInput({ type: 'date', format: formatDisplayDate, parse: parseDisplayDate, wire: wireDateField, placeholder: 'dd/mm/yyyy', maxlength: '10', buttonLabel: 'Choose a Date', ...attrs });
+}
+
+export function dateTimeInput(attrs = {}) {
+  return pickerInput({ type: 'datetime-local', format: formatDisplayDateTime, parse: parseDisplayDateTime, wire: (x) => x, placeholder: 'dd/mm/yyyy hh:mm', maxlength: '16', buttonLabel: 'Choose a Date and Time', ...attrs });
+}
+
+export function textArea({ name, value = '', rows = 3, maxlength = 500, className = '', ...attrs } = {}) {
+  const area = h('textarea', { name, rows, maxlength, className: cx(TEXTAREA, className), ...attrs });
+  area.value = value === null || value === undefined ? '' : String(value);
+  return area;
+}
+
 export function selectInput({ name, id, options = [], value = '', placeholder = '-- Select --', className = '', ...attrs } = {}) {
-  const select = h('select', { name, id, className: cx(INPUT, className), ...attrs });
+  const select = h('select', { name, id, className: cx(INPUT, className), 'data-always-set': placeholder === null, ...attrs });
   if (placeholder !== null) select.appendChild(h('option', { value: '', text: placeholder }));
   const want = value === null || value === undefined ? '' : String(value);
   for (const o of options) {

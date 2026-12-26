@@ -186,13 +186,14 @@ async function apiChecks(pages, db) {
   check((await t.api(member, 'DELETE', `/api/projects/${alpha.id}`)).status === 403, 'a Developer cannot delete a project (403)');
 
   section('Repos and the stack');
-  const r1 = await t.api(member, 'POST', `/api/projects/${alpha.id}/repos`, { url: 'https://github.com/example/alpha', label: 'Web app', provider: 'GitHub', defaultBranch: 'main' });
+  const provider = (name) => lookups.repoProviders.find((x) => x.name === name).id;
+  const r1 = await t.api(member, 'POST', `/api/projects/${alpha.id}/repos`, { url: 'https://github.com/example/alpha', label: 'Web app', providerId: provider('GitHub'), defaultBranch: 'main' });
   check(r1.status === 201 && r1.body.data.repos[0].isPrimary, 'a member adds a repo; the first is the primary one');
-  const r2 = await t.api(member, 'POST', `/api/projects/${alpha.id}/repos`, { url: 'https://github.com/example/alpha-api', label: 'API', provider: 'GitHub', isPrimary: true });
+  const r2 = await t.api(member, 'POST', `/api/projects/${alpha.id}/repos`, { url: 'https://github.com/example/alpha-api', label: 'API', providerId: provider('GitHub'), isPrimary: true });
   check(r2.status === 201 && r2.body.data.repos.filter((r) => r.isPrimary).length === 1 && r2.body.data.repos.find((r) => r.isPrimary).label === 'API', 'a new primary repo leaves only one primary');
-  const rBad = await t.api(member, 'POST', `/api/projects/${alpha.id}/repos`, { url: 'ftp://x', label: 'x', provider: 'Nope' });
-  check(rBad.status === 422 && rBad.body.error.fields.url && rBad.body.error.fields.provider, 'a repo\'s URL and provider are checked');
-  check((await t.api(other, 'POST', `/api/projects/${alpha.id}/repos`, { url: 'https://x.example/r', label: 'x', provider: 'Other' })).status === 403, 'a non-member cannot add a repo (403)');
+  const rBad = await t.api(member, 'POST', `/api/projects/${alpha.id}/repos`, { url: 'ftp://x', label: 'x', providerId: 999999 });
+  check(rBad.status === 422 && rBad.body.error.fields.url && rBad.body.error.fields.providerId, 'a repo\'s URL and provider are checked');
+  check((await t.api(other, 'POST', `/api/projects/${alpha.id}/repos`, { url: 'https://x.example/r', label: 'x', providerId: provider('Other') })).status === 403, 'a non-member cannot add a repo (403)');
   const node = lookups.techStack.find((x) => x.code === 'NODE');
   const mysqlRow = lookups.techStack.find((x) => x.code === 'MYSQL');
   const stack = await t.api(member, 'PUT', `/api/projects/${alpha.id}/stack`, { techIds: [node.id, mysqlRow.id] });
@@ -409,7 +410,7 @@ async function screensActions(browser) {
   dlg = t.dialogOf(page);
   await dlg.locator('input[name="url"]').fill('https://github.com/example/screen');
   await dlg.locator('input[name="label"]').fill('Site');
-  await choose(dlg, 'provider', 'GitHub');
+  await choose(dlg, 'providerId', 'GitHub');
   await t.footBtn(dlg, 'Add Repo').click();
   await page.locator('[data-repo="Site"]').waitFor();
   check(await page.locator('[data-repo="Site"]', { hasText: 'Primary' }).count() === 1, 'Add Repo works: the first repo is the primary one');

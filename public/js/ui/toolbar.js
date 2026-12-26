@@ -92,7 +92,7 @@ export function toolbar({ search = { placeholder: 'Search' }, filters = [], onCh
     });
   }
 
-  const count = h('span', { className: 'ml-auto whitespace-nowrap text-sm text-muted-foreground phone:hidden' });
+  const count = h('span', { className: 'ml-auto self-center whitespace-nowrap text-sm text-muted-foreground phone:hidden' });
   const el = h('div', { className: 'mb-3 flex flex-wrap items-end gap-3 phone:gap-2' }, [searchBox, ...deskFilters, filterBtn, ...(actions || []), count]);
 
   // desktop selects report on their wrapper

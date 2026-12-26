@@ -84,11 +84,14 @@ const TABLES = [
   lookup('task-types', 'Task Types', 'Type', 'ref_task_type'),
   lookup('task-priorities', 'Task Priorities', 'Priority', 'ref_task_priority'),
   lookup('payment-methods', 'Payment Methods', 'Method', 'ref_payment_method'), // WP11
+  lookup('repo-providers', 'Repo Providers', 'Repo Provider', 'ref_repo_provider'),
+  lookup('server-providers', 'Server Providers', 'Server Provider', 'ref_server_provider'),
+  lookup('registrars', 'Registrars', 'Registrar', 'ref_registrar'),
 ];
 
 // what a table that refers to a static table holds, for "in use (5 projects)"; any other table is
 // named from its own name ("5 project_x records")
-const NOUNS = { invoice_payments: ['payment', 'payments'] }; // WP11
+const NOUNS = { invoice_payments: ['payment', 'payments'], project_repos: ['repo', 'repos'] }; // WP11
 const nounFor = (table) => NOUNS[table] || [`${table.replace(/_/g, ' ')} record`, `${table.replace(/_/g, ' ')} records`];
 
 const BY_SLUG = new Map(TABLES.map((t) => [t.slug, t]));

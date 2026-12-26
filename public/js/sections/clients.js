@@ -22,14 +22,13 @@ import { avatar } from '../ui/avatar.js';
 import { button } from '../ui/button.js';
 import { facts } from '../ui/facts.js';
 import { emptyState } from '../ui/empty-state.js';
-import { field, textInput, setFieldErrors, clearFieldErrors } from '../ui/field.js';
+import { field, textInput, setFieldErrors, clearFieldErrors, textArea } from '../ui/field.js';
 import { openDialog } from '../ui/dialog.js';
 import { confirmDialog } from '../ui/confirm.js';
 import { toast } from '../ui/toast.js';
 import { exportButton } from '../ui/export-dialog.js';
 import { rowTooltip } from './admin-common.js';
 
-const TEXTAREA = 'w-full rounded-ctl border border-input bg-background px-3 py-2 text-sm text-foreground shadow-card focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/15';
 
 export async function mountClients(outlet, { info, query = {} } = {}) {
   const allow = { add: can('projects.clients', 'add'), edit: can('projects.clients', 'edit'), del: can('projects.clients', 'delete') };
@@ -194,7 +193,7 @@ export async function mountClients(outlet, { info, query = {} } = {}) {
   function clientForm(c, after) {
     const form = h('form', { className: 'grid gap-4', novalidate: true, autocomplete: 'off' }, [
       field({ label: 'Name *', control: textInput({ name: 'name', value: c ? c.name : '', maxlength: '150' }) }),
-      field({ label: 'Notes', optional: true, control: h('textarea', { name: 'notes', rows: '3', className: TEXTAREA, maxlength: '5000' }, c ? c.notes || '' : '') }),
+      field({ label: 'Notes', optional: true, control: textArea({ name: 'notes', rows: '3', maxlength: '5000', value: c && c.notes }) }),
     ]);
     const dlg = openDialog({ title: c ? 'Edit Client' : 'New Client', size: 'md', body: form, initialFocus: 'input[name="name"]' });
     const save = button({ label: c ? 'Save' : 'Add Client', icon: c ? 'check' : 'plus', variant: 'primary', onClick: () => submit() });

@@ -5,7 +5,7 @@
  */
 export { h, cx, fill, toNodes } from './html.js';
 export { isPhone, isWide, onLayout } from './media.js';
-export { CARD, INPUT, LABEL, TH, TD } from './classes.js';
+export { CARD, INPUT, TEXTAREA, LABEL, TH, TD } from './classes.js';
 export { button, buttonClass, actionGroup, BUTTON } from './button.js';
 export { pageHeader } from './page-header.js';
 export { card } from './card.js';
@@ -15,7 +15,7 @@ export { pill, pillClass, PILL } from './pill.js';
 export { avatar, initialsOf, projectInitials } from './avatar.js';
 export { facts } from './facts.js';
 export { emptyState } from './empty-state.js';
-export { field, textInput, selectInput, setFieldError, setFieldErrors, clearFieldErrors } from './field.js';
+export { field, textInput, dateInput, dateTimeInput, textArea, selectInput, toggleInput, setFieldError, setFieldErrors, clearFieldErrors } from './field.js';
 export { openDialog, closeAllDialogs } from './dialog.js';
 export { confirmDialog } from './confirm.js';
 export { attachMenu, openMenu, closeMenus } from './menu.js';

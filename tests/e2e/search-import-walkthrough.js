@@ -249,15 +249,17 @@ async function importChecks({ admin, member }, db) {
   section('Imports: servers, then found by their IP');
   const ipGood = `198.51.100.${(Number(TAG.slice(-2)) % 200) + 20}`;
   const srv = await workbook(SERVER_HEAD, [
-    [`${TAG}-vps-01`, 'Contabo', ipGood, 'Ubuntu 24.04', '15/01/2027', 'No passwords here.'],
+    [`${TAG}-vps-01`, 'contabo', ipGood, 'Ubuntu 24.04', '15/01/2027', 'No passwords here.'],
     ['vps-lagos-01', 'Contabo', '203.0.113.50', '', '', ''],
     [`${TAG}-vps-02`, 'Contabo', '203.0.113.999', '', 'Dec 2026', ''],
     [`${TAG}-vps-03`, '', 'https://panel.example.com', '', '', ''],
+    [`${TAG}-vps-04`, 'No Such Host', '203.0.113.60', '', '', ''],
   ]);
   const sr = (await upload(admin, '/api/imports/servers/review', srv)).body.data;
   const shas = (row, field, re) => sr.problems.some((p) => p.row === row && p.field === field && re.test(p.problem));
   check(sr.readyCount === 1 && shas(3, 'Name', /vps-lagos-01 already exists/) && shas(4, 'IP or Panel URL', /"203.0.113.999" is not a valid address/)
     && shas(4, 'Renewal Date', /"Dec 2026" is not a date/) && shas(5, 'Provider', /^Empty: every server needs a provider\.$/), 'a duplicate, a bad IP, a bad date and an empty provider are problem rows');
+  check(shas(6, 'Provider', /^"No Such Host" is not a server provider\.$/), 'and so is a provider that is not in Static Tables');
   const simp = await upload(admin, '/api/imports/servers?expect=1', srv);
   const found = (await t.api(member, 'GET', `/api/search?q=${ipGood}`)).body.data.results;
   check(simp.status === 201 && found.length === 1 && found[0].label === `${TAG}-vps-01` && found[0].runs.length === 0, 'the server is imported, and a Developer finds it by its IP (nothing runs on it yet)');

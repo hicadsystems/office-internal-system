@@ -11,19 +11,19 @@
 import { api } from '../core/api.js';
 import { can } from '../core/access.js';
 import { icon } from '../core/icons.js';
-import { formatDisplayDate as dmy, parseDisplayDate, wireDateField } from '../core/dates.js';
+import { formatDisplayDate as dmy, parseDisplayDate } from '../core/dates.js';
 import { h } from '../ui/html.js';
 import { avatar } from '../ui/avatar.js';
 import { pageHeader } from '../ui/page-header.js';
 import { button } from '../ui/button.js';
 import { facts } from '../ui/facts.js';
 import { pill } from '../ui/pill.js';
-import { field, textInput, selectInput, setFieldError, setFieldErrors, clearFieldErrors } from '../ui/field.js';
+import { field, textInput, selectInput, setFieldError, setFieldErrors, clearFieldErrors, dateInput, textArea } from '../ui/field.js';
 import { openDialog } from '../ui/dialog.js';
 import { listView } from '../ui/list-view.js';
 import { toast } from '../ui/toast.js';
 import { rowTooltip } from './admin-common.js';
-import { money, na, notSet, th, textArea, val, pagedTable } from './billing-common.js';
+import { money, na, notSet, th, val, pagedTable } from './billing-common.js';
 
 const perHour = () => h('span', { className: 'text-xs text-muted-foreground', text: '/h' });
 const STATUS = { current: ['Current', 'success'], ended: ['Ended', 'muted'], upcoming: ['Upcoming', 'info'] };
@@ -149,7 +149,7 @@ async function openClient(id, { onChanged }) {
     body: [
       field({ label: 'Applies To *', className: 'col-span-2 phone:col-span-1', control: selectInput({ name: 'appliesTo', options: c.scopes, value: 'client', placeholder: null }) }),
       field({ label: `Hourly Rate (${c.currency}) *`, control: textInput({ name: 'rate', placeholder: '0.00', inputmode: 'decimal', maxlength: '20' }) }),
-      field({ label: 'Valid From *', control: wireDateField(textInput({ name: 'from', value: dmy(c.today), placeholder: 'dd/mm/yyyy', inputmode: 'numeric', maxlength: '10' })), hint: 'The same day as a rate already there corrects that rate.' }),
+      field({ label: 'Valid From *', control: dateInput({ name: 'from', value: c.today }), hint: 'The same day as a rate already there corrects that rate.' }),
     ],
     label: 'Add Rate', iconName: 'plus',
     send: (f) => {

@@ -329,7 +329,7 @@ async function systemStatus(category, conn = null) {
 }
 
 async function findRef(table, id, conn = null) {
-  const allowed = { type: 'ref_project_type', engagement: 'ref_engagement_type' };
+  const allowed = { type: 'ref_project_type', engagement: 'ref_engagement_type', repoProvider: 'ref_repo_provider' };
   const rows = await db.query(`SELECT id, name, is_active FROM ${allowed[table]} WHERE id = ? LIMIT 1`, [id], conn);
   return rows[0] || null;
 }
@@ -419,22 +419,23 @@ async function lockLeads(projectId, conn) {
 
 // ---------------------------------------------------------------------------------------------------- repos
 
-const REPO_COLUMNS = 'id, project_id, url, provider, label, default_branch, is_primary, created_at';
+const REPO_COLUMNS = 'r.id, r.project_id, r.url, r.provider_id, rp.name AS provider, r.label, r.default_branch, r.is_primary, r.created_at';
+const REPO_FROM = 'FROM project_repos r JOIN ref_repo_provider rp ON rp.id = r.provider_id';
 
 async function listRepos(projectId, conn = null) {
-  return db.query(`SELECT ${REPO_COLUMNS} FROM project_repos WHERE project_id = ? ORDER BY is_primary DESC, label, id`, [projectId], conn);
+  return db.query(`SELECT ${REPO_COLUMNS} ${REPO_FROM} WHERE r.project_id = ? ORDER BY r.is_primary DESC, r.label, r.id`, [projectId], conn);
 }
 
 async function findRepo(projectId, id, conn = null) {
-  const rows = await db.query(`SELECT ${REPO_COLUMNS} FROM project_repos WHERE project_id = ? AND id = ? LIMIT 1`, [projectId, id], conn);
+  const rows = await db.query(`SELECT ${REPO_COLUMNS} ${REPO_FROM} WHERE r.project_id = ? AND r.id = ? LIMIT 1`, [projectId, id], conn);
   return rows[0] || null;
 }
 
 async function insertRepo(projectId, f, by, conn) {
   const res = await db.query(
-    `INSERT INTO project_repos (project_id, url, provider, label, default_branch, is_primary, created_by, updated_by)
+    `INSERT INTO project_repos (project_id, url, provider_id, label, default_branch, is_primary, created_by, updated_by)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-    [projectId, f.url, f.provider, f.label, f.defaultBranch, f.isPrimary ? 1 : 0, by, by],
+    [projectId, f.url, f.providerId, f.label, f.defaultBranch, f.isPrimary ? 1 : 0, by, by],
     conn
   );
   return res.insertId;
@@ -442,8 +443,8 @@ async function insertRepo(projectId, f, by, conn) {
 
 async function updateRepo(id, f, by, conn) {
   await db.query(
-    'UPDATE project_repos SET url = ?, provider = ?, label = ?, default_branch = ?, is_primary = ?, updated_by = ? WHERE id = ?',
-    [f.url, f.provider, f.label, f.defaultBranch, f.isPrimary ? 1 : 0, by, id],
+    'UPDATE project_repos SET url = ?, provider_id = ?, label = ?, default_branch = ?, is_primary = ?, updated_by = ? WHERE id = ?',
+    [f.url, f.providerId, f.label, f.defaultBranch, f.isPrimary ? 1 : 0, by, id],
     conn
   );
 }

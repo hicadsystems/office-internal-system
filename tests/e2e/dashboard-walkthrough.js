@@ -113,6 +113,8 @@ async function seed(db) {
   const ok = await ref('ref_deployment_status', 'OK');
   const [type, todo, normal] = [await ref('ref_task_type', 'FEATURE'), await ref('ref_task_status', 'TODO'), await ref('ref_task_priority', 'NORMAL')];
   const method = await one(db, 'SELECT id FROM ref_payment_method ORDER BY id LIMIT 1');
+  const provider = await ref('ref_server_provider', 'CONTABO');
+  const registrar = await ref('ref_registrar', 'NAMECHEAP');
   const letters = (n) => String.fromCharCode(65 + (n % 26), 65 + (Math.floor(n / 26) % 26), 65 + (Math.floor(n / 676) % 26));
   const base = Number(TAG.slice(2));
   const projects = [];
@@ -125,8 +127,8 @@ async function seed(db) {
     const id = await insert('INSERT INTO projects (name, client_id, status_id, task_prefix) VALUES (?, ?, ?, ?)', [`${TAG} Project ${pad(i)}`, clientId, inProgress, `${String.fromCharCode(76 + i)}${letters(base)}`]);
     projects.push(id);
     await db.query('INSERT INTO projects (name, client_id, status_id, completed_at, description) VALUES (?, ?, ?, DATE_SUB(NOW(), INTERVAL ? DAY), ?)', [`${TAG} Done ${pad(i)}`, clientId, done, i, 'Delivered']);
-    server = await insert('INSERT INTO servers (name, provider, address, renewal_date) VALUES (?, ?, ?, DATE_ADD(@today, INTERVAL ? DAY))', [`${TAG}-server-${pad(i)}`, 'Contabo', `203.0.113.${100 + i}`, i]);
-    await db.query('INSERT INTO domains (name, registrar, expiry_date, ssl_expiry_date) VALUES (?, ?, DATE_ADD(@today, INTERVAL ? DAY), ?)', [`${TAG}-${i}.example`, 'Namecheap', i * 2, null]);
+    server = await insert('INSERT INTO servers (name, provider_id, address, renewal_date) VALUES (?, ?, ?, DATE_ADD(@today, INTERVAL ? DAY))', [`${TAG}-server-${pad(i)}`, provider, `203.0.113.${100 + i}`, i]);
+    await db.query('INSERT INTO domains (name, registrar_id, expiry_date, ssl_expiry_date) VALUES (?, ?, DATE_ADD(@today, INTERVAL ? DAY), ?)', [`${TAG}-${i}.example`, registrar, i * 2, null]);
   }
   const [project] = projects;
   await db.query("INSERT INTO project_members (project_id, user_id, role) VALUES (?, ?, 'member'), (?, ?, 'lead')", [project, dev1, project, lead1]);

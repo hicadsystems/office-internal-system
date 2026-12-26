@@ -218,7 +218,7 @@ function firstSeen() {
 /** The lists the rows of a type are checked against. */
 async function contextFor(type, conn) {
   if (type === 'clients') return { clients: lookupMap(await repo.clients(conn)) };
-  if (type === 'servers') return { servers: lookupMap(await repo.serverNames(conn)) };
+  if (type === 'servers') return { servers: lookupMap(await repo.serverNames(conn)), providers: lookupMap(await repo.serverProviders(conn)) };
   const [clients, prefixes, users, statuses, types, engagements] = await Promise.all([
     repo.clients(conn), repo.taskPrefixes(conn), repo.users(conn), repo.projectStatuses(conn), repo.projectTypes(conn), repo.engagementTypes(conn),
   ]);
@@ -230,6 +230,15 @@ async function contextFor(type, conn) {
     types: lookupMap(types),
     engagements: lookupMap(engagements),
   };
+}
+
+/** The active lookup row a value names; a value not found, or not active, is a problem and gives null. */
+function refOf(v, key, map, noun, problem) {
+  if (!v[key]) return null;
+  const r = map.get(v[key].toLowerCase());
+  if (!r) problem(key, `"${q(v[key])}" is not ${noun}.`);
+  else if (!r.is_active) problem(key, `"${q(v[key])}" is ${noun.replace(/^an? /, 'an inactive ')}. Choose an active one.`);
+  return r && r.is_active ? r : null;
 }
 
 const CHECKS = {
@@ -266,13 +275,7 @@ const CHECKS = {
       if (first) problem('taskPrefix', `${prefix} is in the file twice (rows ${first} and ${row.n}).`);
     }
 
-    const ref = (key, map, noun) => {
-      if (!v[key]) return null;
-      const r = map.get(v[key].toLowerCase());
-      if (!r) problem(key, `"${q(v[key])}" is not ${noun}.`);
-      else if (!r.is_active) problem(key, `"${q(v[key])}" is ${noun.replace(/^an? /, 'an inactive ')}. Choose an active one.`);
-      return r && r.is_active ? r : null;
-    };
+    const ref = (key, map, noun) => refOf(v, key, map, noun, problem);
     const type = ref('projectType', ctx.types, 'a project type');
     const engagement = ref('engagementType', ctx.engagements, 'an engagement type');
     const status = ref('status', ctx.statuses, 'a project status');
@@ -312,13 +315,14 @@ const CHECKS = {
       const first = ctx.firstName(v.name, row.n);
       if (first) problem('name', `${q(v.name)} is in the file twice (rows ${first} and ${row.n}).`);
     }
+    const provider = refOf(v, 'provider', ctx.providers, 'a server provider', problem);
     if (v.address && !validAddress(v.address)) problem('address', `"${q(v.address)}" is not a valid address.`);
     const renewal = parseDate(row, 'renewalDate');
     if (renewal.problem) problem('renewalDate', renewal.problem);
     return {
-      f: { name: v.name, provider: v.provider, address: v.address, os: v.os || null, renewalDate: renewal.iso || null, notes: v.notes || null },
+      f: { name: v.name, providerId: provider ? provider.id : null, address: v.address, os: v.os || null, renewalDate: renewal.iso || null, notes: v.notes || null },
       title: v.name,
-      subtitle: v.provider || '',
+      subtitle: provider ? provider.name : '',
     };
   },
 };

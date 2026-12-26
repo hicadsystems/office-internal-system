@@ -18,7 +18,8 @@
  */
 import { api } from '../core/api.js';
 import { can } from '../core/access.js';
-import { formatDisplayDate, parseDisplayDate, wireDateField } from '../core/dates.js';
+import { getLookups, optionsWithHeld } from '../core/lookups.js';
+import { formatDisplayDate, parseDisplayDate } from '../core/dates.js';
 import { h, cx } from '../ui/html.js';
 import { pageHeader } from '../ui/page-header.js';
 import { toolbar } from '../ui/toolbar.js';
@@ -26,7 +27,7 @@ import { listView } from '../ui/list-view.js';
 import { pill } from '../ui/pill.js';
 import { button } from '../ui/button.js';
 import { facts } from '../ui/facts.js';
-import { field, textInput, toggleInput, setFieldErrors, setFieldError, clearFieldErrors } from '../ui/field.js';
+import { field, textInput, toggleInput, setFieldErrors, setFieldError, clearFieldErrors, dateInput, selectInput } from '../ui/field.js';
 import { openDialog } from '../ui/dialog.js';
 import { confirmDialog } from '../ui/confirm.js';
 import { toast } from '../ui/toast.js';
@@ -182,14 +183,14 @@ export async function mountDomains(outlet, { info, query = {} } = {}) {
   // ---- New Domain and Edit Domain
   async function openDomainForm(x, after) {
     let choices;
+    let lookups;
     try {
-      choices = (await api.get('/api/hosting/domains/environment-choices')).data;
+      [choices, lookups] = await Promise.all([api.get('/api/hosting/domains/environment-choices').then((r) => r.data), getLookups()]);
     } catch (err) {
-      toast(err.message || 'Could not load the environments.', 'error');
+      toast(err.message || 'Could not load the choices.', 'error');
       return;
     }
     const chosen = new Set(x ? x.environments.map((e) => e.id) : []);
-    const dateInput = (name, iso) => wireDateField(textInput({ name, value: formatDisplayDate(iso), placeholder: 'dd/mm/yyyy', inputmode: 'numeric', maxlength: '10' }));
     const chip = (c) => {
       const b = h('button', { type: 'button', dataset: { env: c.url }, title: c.url }, c.decommissioned ? `${c.label} (decommissioned)` : c.label);
       const paint = () => {
@@ -201,14 +202,14 @@ export async function mountDomains(outlet, { info, query = {} } = {}) {
       paint();
       return b;
     };
-    const envPicker = h('div', { className: 'flex max-h-48 flex-wrap gap-2 overflow-y-auto', dataset: { envPicker: '' } }, choices.length ? choices.map(chip) : h('span', { className: 'text-sm text-muted-foreground', text: 'No environments recorded yet.' }));
+    const envPicker = h('div', { className: 'flex max-h-48 flex-wrap gap-2 overflow-y-auto p-px', dataset: { envPicker: '' } }, choices.length ? choices.map(chip) : h('span', { className: 'text-sm text-muted-foreground', text: 'No environments recorded yet.' }));
     envPicker.setAttribute('name', 'environmentIds');
     const form = h('form', { className: 'grid grid-cols-2 gap-4 phone:grid-cols-1', novalidate: true, autocomplete: 'off' }, [
       field({ label: 'Domain *', control: textInput({ name: 'name', value: x ? x.name : '', placeholder: 'example.com', maxlength: '253', spellcheck: 'false', autocapitalize: 'none' }) }),
-      field({ label: 'Registrar *', control: textInput({ name: 'registrar', value: x ? x.registrar : '', maxlength: '100' }) }),
-      field({ label: 'Domain Expiry *', control: dateInput('expiryDate', x && x.expiryDate) }),
+      field({ label: 'Registrar *', control: selectInput({ name: 'registrarId', options: optionsWithHeld(lookups, 'registrars', x && x.registrarId), value: x ? x.registrarId : '' }) }),
+      field({ label: 'Domain Expiry *', control: dateInput({ name: 'expiryDate', value: x && x.expiryDate }) }),
       h('div', { className: 'flex items-end pb-2' }, toggleInput({ name: 'autoRenew', checked: x ? x.autoRenew : false, label: 'Renews automatically' })),
-      field({ label: 'SSL Expiry', optional: true, control: dateInput('sslExpiryDate', x && x.sslExpiryDate), hint: 'Only for a certificate renewed by hand; leave empty when it renews itself.' }),
+      field({ label: 'SSL Expiry', optional: true, control: dateInput({ name: 'sslExpiryDate', value: x && x.sslExpiryDate }), hint: 'Only for a certificate renewed by hand; leave empty when it renews itself.' }),
       field({ label: 'Linked Environments', optional: true, className: 'col-span-2 phone:col-span-1', control: envPicker, hint: 'The environments this domain serves. Pick as many as apply.' }),
     ]);
     const dlg = openDialog({ title: x ? 'Edit Domain' : 'New Domain', size: 'lg', body: form, initialFocus: 'input[name="name"]' });
@@ -228,7 +229,7 @@ export async function mountDomains(outlet, { info, query = {} } = {}) {
       }
       const body = {
         name: val('name').value,
-        registrar: val('registrar').value,
+        registrarId: val('registrarId').value,
         expiryDate: expiry || null,
         autoRenew: val('autoRenew').checked,
         sslExpiryDate: ssl || null,

@@ -19,7 +19,7 @@
 import { api } from '../core/api.js';
 import { can } from '../core/access.js';
 import { icon } from '../core/icons.js';
-import { formatDisplayDate, parseDisplayDate, wireDateField } from '../core/dates.js';
+import { formatDisplayDate, parseDisplayDate } from '../core/dates.js';
 import { h, cx } from '../ui/html.js';
 import { CARD } from '../ui/classes.js';
 import { pageHeader } from '../ui/page-header.js';
@@ -28,7 +28,7 @@ import { card } from '../ui/card.js';
 import { pill } from '../ui/pill.js';
 import { avatar } from '../ui/avatar.js';
 import { emptyState } from '../ui/empty-state.js';
-import { field, textInput, selectInput, setFieldError, clearFieldErrors } from '../ui/field.js';
+import { field, textInput, selectInput, setFieldError, clearFieldErrors, dateInput } from '../ui/field.js';
 import { toolbar } from '../ui/toolbar.js';
 import { listView } from '../ui/list-view.js';
 import { toast } from '../ui/toast.js';
@@ -253,17 +253,15 @@ export async function mountTeamTime(outlet, { info, query = {} } = {}) {
     return null;
   }
   const monthStart = `${tm.today.slice(0, 8)}01`;
-  const fromInput = wireDateField(textInput({ name: 'from', value: unbilled ? '' : formatDisplayDate(monthStart), placeholder: 'dd/mm/yyyy', inputmode: 'numeric', maxlength: '10' }));
-  const toInput = wireDateField(textInput({ name: 'to', value: unbilled ? '' : formatDisplayDate(tm.today), placeholder: 'dd/mm/yyyy', inputmode: 'numeric', maxlength: '10' }));
-  const dates = h('div', { className: 'mb-3 flex flex-wrap items-end gap-3', dataset: { teamDates: '' } }, [
-    field({ label: 'From', className: 'w-36', control: fromInput }),
-    field({ label: 'To', className: 'w-36', control: toInput }),
-  ]);
   let range = { from: unbilled ? '' : monthStart, to: unbilled ? '' : tm.today };
+  const dates = h('div', { className: 'mb-3 flex flex-wrap items-end gap-3', dataset: { teamDates: '' } }, [
+    field({ label: 'From', className: 'w-40 phone:w-[calc(50%-0.375rem)]', control: dateInput({ name: 'from', value: range.from }) }),
+    field({ label: 'To', className: 'w-40 phone:w-[calc(50%-0.375rem)]', control: dateInput({ name: 'to', value: range.to }) }),
+  ]);
   const readDates = () => {
     clearFieldErrors(dates);
-    const from = parseDisplayDate(fromInput.value);
-    const to = parseDisplayDate(toInput.value);
+    const from = parseDisplayDate(dates.querySelector('[name="from"]').value);
+    const to = parseDisplayDate(dates.querySelector('[name="to"]').value);
     if (from === null) { setFieldError(dates, 'from', 'Enter a real date (dd/mm/yyyy).'); return false; }
     if (to === null) { setFieldError(dates, 'to', 'Enter a real date (dd/mm/yyyy).'); return false; }
     if (from && to && to < from) { setFieldError(dates, 'to', 'On or after the from date.'); return false; }

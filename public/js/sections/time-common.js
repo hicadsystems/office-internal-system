@@ -18,13 +18,13 @@
  */
 import { api } from '../core/api.js';
 import { icon } from '../core/icons.js';
-import { formatDisplayDate, parseDisplayDate, wireDateField } from '../core/dates.js';
+import { formatDisplayDate, parseDisplayDate } from '../core/dates.js';
 import { h } from '../ui/html.js';
 import { avatar } from '../ui/avatar.js';
 import { button } from '../ui/button.js';
 import { facts } from '../ui/facts.js';
 import { LABEL } from '../ui/classes.js';
-import { field, textInput, selectInput, toggleInput, setFieldErrors, setFieldError, clearFieldErrors } from '../ui/field.js';
+import { field, textInput, selectInput, toggleInput, setFieldErrors, setFieldError, clearFieldErrors, dateInput } from '../ui/field.js';
 import { openDialog } from '../ui/dialog.js';
 import { confirmDialog } from '../ui/confirm.js';
 import { toast } from '../ui/toast.js';
@@ -134,7 +134,6 @@ export async function openLogTime({ entry = null, date = '', projectId = null, t
     taskHolder.replaceChildren(field({ label: 'Task', optional: true, control: selectInput({ name: 'taskId', options, value, placeholder: 'No task' }) }));
   }
 
-  const dateInput = wireDateField(textInput({ name: 'date', value: formatDisplayDate(dateValue), placeholder: 'dd/mm/yyyy', inputmode: 'numeric', maxlength: '10' }));
   const hours = textInput({ name: 'h', type: 'number', min: '0', max: '24', step: '1', inputmode: 'numeric', value: String(Math.floor(m / 60)), 'aria-label': 'Hours', className: 'w-20' });
   const mins = textInput({ name: 'm', type: 'number', min: '0', max: '59', step: '1', inputmode: 'numeric', value: String(m % 60), 'aria-label': 'Minutes', className: 'w-20' });
   const timeField = h('div', { className: 'min-w-0', dataset: { field: '', timeField: '' } }, [
@@ -145,7 +144,7 @@ export async function openLogTime({ entry = null, date = '', projectId = null, t
   ]);
 
   const form = h('form', { className: 'grid grid-cols-2 gap-4 phone:grid-cols-1', novalidate: true, autocomplete: 'off' }, [
-    field({ label: 'Date *', control: dateInput, hint: window }),
+    field({ label: 'Date *', control: dateInput({ name: 'date', value: dateValue }), hint: window }),
     field({ label: 'Project *', control: selectInput({ name: 'projectId', options: choices, value: pid, placeholder: null }), hint: 'Only the projects you belong to.' }),
     taskHolder,
     timeField,
