@@ -3,7 +3,7 @@
 const db = require('../../db');
 const settings = require('../../shared/settings');
 const { validationError, notFound } = require('../../shared/errors');
-const { GROUPS } = require('./settings.groups');
+const { GROUPS, TEXT_KINDS } = require('./settings.groups');
 
 /** The time zones this Node knows (IANA names), and UTC. */
 const ZONES = new Set([...(typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : []), 'UTC']);
@@ -21,7 +21,7 @@ async function listGroups(conn = null) {
     legend: g.legend || [],
     items: g.items.map((i) => {
       const r = rows.get(i.key);
-      return { key: i.key, label: i.label, unit: i.unit, min: i.min, max: i.max, value: r ? r.value : null, description: r ? r.description : '', help: i.help };
+      return { key: i.key, label: i.label, unit: i.unit, min: i.min, max: i.max, optional: i.optional, value: r ? r.value : null, description: r ? r.description : '', help: i.help };
     }),
   }));
 }
@@ -53,6 +53,15 @@ async function updateGroup(groupKey, body, actor) {
         next[i.key] = zone;
         continue;
       }
+      if (TEXT_KINDS[i.unit]) { // WP11: a currency, a percentage, an amount, several lines of text
+        if (!Object.prototype.hasOwnProperty.call(sent, i.key)) { next[i.key] = stored.get(i.key); continue; }
+        const kind = TEXT_KINDS[i.unit];
+        const typed = typeof sent[i.key] === 'string' ? sent[i.key].replace(/\r\n?/g, '\n').trim() : '';
+        const kept = typed ? kind.check(typed) : kind.optional ? '' : null;
+        if (kept === null) { errors[i.key] = kind.error; continue; }
+        next[i.key] = kept;
+        continue;
+      }
       if (!Object.prototype.hasOwnProperty.call(sent, i.key)) { next[i.key] = Number(stored.get(i.key)); continue; }
       const raw = sent[i.key];
       const text = typeof raw === 'number' ? String(raw) : typeof raw === 'string' ? raw.trim() : '';
@@ -74,7 +83,7 @@ async function updateGroup(groupKey, body, actor) {
     const changed = [];
     for (const i of group.items) {
       if (!Object.prototype.hasOwnProperty.call(sent, i.key)) continue;
-      const was = i.unit === 'zone' ? stored.get(i.key) : String(Number(stored.get(i.key)));
+      const was = i.unit === 'zone' || TEXT_KINDS[i.unit] ? stored.get(i.key) : String(Number(stored.get(i.key)));
       if (String(next[i.key]) === was) continue;
       await settings.set(tx, actor, i.key, String(next[i.key]));
       changed.push(i.key);

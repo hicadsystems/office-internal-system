@@ -17,6 +17,7 @@ const TABLES = Object.freeze({
   taskStatuses: { table: 'ref_task_status', extra: ['category'] },
   taskTypes: { table: 'ref_task_type', extra: [] },
   taskPriorities: { table: 'ref_task_priority', extra: [] },
+  paymentMethods: { table: 'ref_payment_method', extra: [] }, // WP11
 });
 
 // Every row of a table in dropdown order, flagged active or not: the active ones fill the
