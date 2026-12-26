@@ -507,6 +507,96 @@ async function refusals(browser, devAcct, otherId) {
   await s.context.close();
 }
 
+/** A role that manages accounts and roles without full access: it never reaches the Administrators, nor beyond itself. */
+async function limitedManager(browser, db, acct) {
+  section('A role that manages accounts is not an administrator');
+  const [role] = await db.query("INSERT INTO roles (name, description, full_access) VALUES ('Walkthrough Helpdesk', 'Accounts and roles only', 0)");
+  await db.query("INSERT INTO role_privileges (role_id, privilege_id) SELECT ?, id FROM privileges WHERE screen IN ('admin.users', 'admin.roles', 'dashboard.home')", [role.insertId]);
+  const [[was]] = await db.query('SELECT id, role_id FROM users WHERE username = ?', [acct.username]);
+  const [[full]] = await db.query('SELECT id FROM roles WHERE full_access = 1 LIMIT 1');
+  const [[admin]] = await db.query('SELECT id FROM users WHERE username = ?', [ADMIN.username]);
+  await db.query('UPDATE users SET role_id = ? WHERE id = ?', [role.insertId, was.id]);
+  const s = await t.open(browser, { viewport: DESKTOP, theme: 'light' }, [401, 403, 409, 422, 423]);
+  const { page } = s;
+  try {
+    await t.signIn(page, acct);
+    const tries = [
+      await t.api(page, 'POST', '/api/users', { username: 'wt.root', fullName: 'Not Allowed', roleId: full.id }),
+      await t.api(page, 'PUT', `/api/users/${admin.id}`, { fullName: 'Changed', email: 'changed@ois.example', roleId: full.id }),
+      await t.api(page, 'POST', `/api/users/${admin.id}/reset-password`),
+      await t.api(page, 'POST', `/api/users/${admin.id}/reset-2fa`),
+      await t.api(page, 'POST', `/api/users/${admin.id}/deactivate`),
+    ];
+    check(tries.every((r) => r.status === 403 && r.body?.error?.code === 'ADMINISTRATORS_ONLY'), 'they can neither make an administrator nor change, reset or deactivate one (403)', tries.map((r) => r.status).join());
+    const [[kept]] = await db.query('SELECT is_active, full_name, totp_enabled_at FROM users WHERE id = ?', [admin.id]);
+    const [[{ made }]] = await db.query("SELECT COUNT(*) AS made FROM users WHERE username = 'wt.root'");
+    check(kept.is_active && kept.full_name !== 'Changed' && kept.totp_enabled_at && !Number(made), 'and nothing was saved');
+    const own = { 'admin.users': ['view', 'add', 'edit'], 'dashboard.home': ['view'] };
+    const beyond = await t.api(page, 'POST', '/api/access/roles', { name: 'Walkthrough Beyond', privileges: { ...own, 'billing.invoices': ['view'] } });
+    const raise = await t.api(page, 'PUT', `/api/access/roles/${role.insertId}`, { name: 'Walkthrough Helpdesk', privileges: { ...own, 'admin.roles': ['view', 'edit'], 'admin.audit': ['view'] } });
+    check([beyond, raise].every((r) => r.status === 403 && r.body?.error?.code === 'BEYOND_OWN_ROLE'), 'they can give no role, their own included, a privilege they do not hold (403)', `${beyond.status} ${raise.status}`);
+    const within = await t.api(page, 'POST', '/api/access/roles', { name: 'Walkthrough Within', privileges: { 'dashboard.home': ['view'] } });
+    check(within.status === 201 || within.status === 200, 'one they hold is theirs to give', JSON.stringify(within.body));
+    await page.goto(`${BASE}/app.html#admin/users`);
+    await page.locator('tbody tr', { hasText: ADMIN.username }).first().click();
+    const dlg = t.dialogOf(page);
+    await dlg.waitFor();
+    check(await t.footBtn(dlg, 'Close').count() === 1 && await t.footBtn(dlg, 'Reset Password').count() === 0 && await t.footBtn(dlg, 'Edit').count() === 0, 'an administrator\'s dialog offers them only Close');
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Add Account' }).click();
+    const names = await page.evaluate(async () => (await (await fetch('/api/users/meta')).json()).data.roles.length);
+    await t.dialogOf(page).locator('.custom-dropdown-search').first().click();
+    const offered = await page.locator('.custom-dropdown-item:visible').allInnerTexts();
+    check(names > 1 && offered.length > 1 && !offered.some((x) => x.trim() === 'Administrator'), 'nor does Add Account offer them the Administrator role', offered.join(' | '));
+  } finally {
+    await db.query('UPDATE users SET role_id = ? WHERE id = ?', [was.role_id, was.id]);
+    await db.query("DELETE FROM role_privileges WHERE role_id IN (SELECT id FROM roles WHERE name LIKE 'Walkthrough %')");
+    await db.query("DELETE FROM roles WHERE name LIKE 'Walkthrough %'");
+    await s.context.close();
+  }
+}
+
+/** The sign-in page on a slow line: what is typed before its checks answer stays, and nothing is ever put in the address. */
+async function slowSignIn(browser) {
+  section('The sign-in page on a slow line; the account button');
+  const s = await t.open(browser, { viewport: DESKTOP, theme: 'light' });
+  const { page } = s;
+  await page.route('**/api/auth/status', async (r) => { await new Promise((done) => setTimeout(done, 700)); await r.continue(); });
+  await page.goto(`${BASE}/index.html`);
+  await page.fill('#username', 'someone');
+  await page.fill('#password', 'typed-early-1');
+  await page.waitForResponse('**/api/auth/login/ticket');
+  await page.waitForTimeout(100);
+  check(await page.inputValue('#username') === 'someone' && await page.inputValue('#password') === 'typed-early-1', 'what was typed before the page\'s checks answered is kept');
+  await s.context.close();
+  // before the script runs at all: the button waits, and the fields have no names to send
+  const bare = await browser.newContext({ viewport: DESKTOP, javaScriptEnabled: false });
+  const early = await bare.newPage();
+  await early.goto(`${BASE}/index.html`);
+  await early.fill('#username', 'someone');
+  await early.fill('#password', 'typed-early-1');
+  await early.press('#password', 'Enter');
+  await early.waitForTimeout(200);
+  check(await early.isDisabled('#login-submit') && new URL(early.url()).search === '', 'and before the script runs, Enter sends nothing: no password reaches the address');
+  await bare.close();
+  for (const [theme, viewport] of [['light', DESKTOP], ['dark', DESKTOP], ['light', PHONE], ['dark', PHONE]]) {
+    const x = await t.open(browser, { viewport, theme });
+    await t.useTheme(x.context, theme);
+    await t.signIn(x.page, ADMIN);
+    const mark = x.page.locator('[data-avatar="initials"].bg-sidebar-accent:visible').first();
+    await mark.waitFor();
+    const ratio = await mark.evaluate((el) => {
+      const cs = getComputedStyle(el);
+      if (cs.backgroundImage !== 'none') return 0;
+      const lum = (c) => { const v = c.match(/[\d.]+/g).slice(0, 3).map((n) => { const u = n / 255; return u <= 0.03928 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+      const [a, b] = [lum(cs.color), lum(cs.backgroundColor)].sort((m, n) => n - m);
+      return (a + 0.05) / (b + 0.05);
+    });
+    check(ratio >= 4.5, `the account button's initials are readable at ${viewport.width} px, ${theme} (${ratio.toFixed(1)}:1)`);
+    await x.context.close();
+  }
+}
+
 // ---- 7. Profile photos: the API ----
 async function photoApi(browser, adminPage, acct) {
   section('Profile photos: accepted, refused, stored, served');
@@ -783,6 +873,8 @@ async function main() {
     const reset = await resetTwoFactor(browser, admin.page);
     await reauthentication(browser, enrolled);
     await refusals(browser, enrolled, locked.id);
+    await limitedManager(browser, db, enrolled);
+    await slowSignIn(browser);
     await photoApi(browser, admin.page, forgot);
     // enough accounts for a second page of Manage Users
     const total = (await t.api(admin.page, 'GET', '/api/users')).body?.meta?.total || 0;
