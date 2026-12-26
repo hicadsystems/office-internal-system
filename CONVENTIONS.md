@@ -951,8 +951,12 @@ The vault is the highest-risk module. These rules come from the plan (sections 2
 - **The dashboard** (`dashboard.service.js`, `GET /api/dashboard/summary`) holds no SQL: **each figure is counted by the
   module that owns it, with the filters of the list its tile opens** (`projects.service.count`, `hosting.service.renewalsDue`
   and `recentDeployments`, `tasks.service.myCounts`, `sprints.service.mine`, `time.service.mine` and `unbilledTotals`,
-  `billing.service.owed`, `vault.service.rotationCount`, `vault.operations.status`). A new tile does the same. A figure whose
+  `billing.service.owed`, `vault.service.rotationCount`, `vault.operations.status`, `projects.service.worksDoneCount`). A new
+  tile does the same. A figure whose
   screen the person may not view is left out of the answer and never read; `administrators` is for full-access roles only.
+- **Its look (D6)**: four main tiles, then one **At a glance** row of small cards in its own sideways scroller, then two lists of
+  five. A figure is never coloured: a card with `warn` ('warning' or 'error') comes first and colours its icon and small line, so
+  the row is neutral when nothing is late. A new figure is one object in `mainTiles` or `glanceCards` (`js/sections/dashboard.js`).
 - **`?filter=` on a list's address** is a tile's filter. The list's API takes the same `filter`, beside its toolbar's own, so
   the export and the printout follow it; the page names it with `filterStrip` (`js/ui/filter-strip.js`). `due30` is due within
   30 days **or expired**. Renewals Due counts dates (a domain and its hand-renewed SSL are two), so its figure is the sum of

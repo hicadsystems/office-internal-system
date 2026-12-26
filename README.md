@@ -176,11 +176,12 @@ project's, the client's, then the default in Settings. The daily job `billing.ov
 invoices that became overdue that day. The currency, VAT, payment terms, number prefix, default rate and the details
 printed on invoices are in **Settings**, Billing: **placeholders until the owner sets them**.
 
-The **Dashboard** (`#dashboard`, WP12) is two surfaces of tiles, each opening its filtered list: **At a Glance** (active
-projects, renewals due in 30 days or expired, deployments in 7 days, my open and overdue tasks, my hours this week) and,
-for administrators only, secrets not rotated in `vault.rotation_days`, the last restore drill, billable time not invoiced,
-the amount outstanding and the overdue invoices. Under them are my active sprints, my tasks due soon, the recent
-deployments and the renewals due. A person sees only what they may open. The list a tile opens has `?filter=` on its address
+The **Dashboard** (`#dashboard`, WP12 and D6) has three parts, each figure opening its filtered list. **Four main tiles**:
+active projects, renewals due in 30 days or expired, deployments in 7 days and works done. **At a glance**, one row of small
+cards that scrolls sideways: my open tasks, the active sprints and my hours this week and, for administrators only, secrets
+not rotated in `vault.rotation_days`, the last restore drill, billable time not invoiced, the amount outstanding and the overdue
+invoices; those that need attention come first, and nothing is coloured when nothing is late. Under them, **Recent
+Deployments** and **Renewals**, five rows each with View All. A person sees only what they may open. The list a tile opens has `?filter=` on its address
 and a strip naming the filter, with **Clear Filter**: `#projects` (`active`, `deployed7`), `#domains` and `#servers`
 (`due30`), `#tasks/mine` (`open`, `overdue`), `#sprints` (`mine`), `#vault` (`rotation`), `#time/team` (`unbilled`) and
 `#billing/invoices` (`outstanding`, `overdue`).
