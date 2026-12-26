@@ -16,6 +16,7 @@
  */
 import { api } from '../core/api.js';
 import { icon } from '../core/icons.js';
+import '../core/pwa.js'; // the service worker and the update banner (X1)
 import { bindThemeButton } from '../core/theme.js';
 import { h, cx } from '../ui/html.js';
 import { toast } from '../ui/toast.js';

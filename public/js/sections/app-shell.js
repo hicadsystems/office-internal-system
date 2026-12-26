@@ -12,12 +12,13 @@ import { PAGES, describe } from '../core/nav.js';
 import { setAccess, pageAllowed, homeHref } from '../core/access.js';
 import { openSearch, setSearchHandler } from '../core/search.js';
 import { bindThemeButton } from '../core/theme.js';
-import { startRouter } from '../core/router.js';
+import { startRouter, navigate } from '../core/router.js';
+import { startOfflineBanner } from '../core/offline.js';
 import { pageHeader } from '../ui/page-header.js';
 import { button } from '../ui/button.js';
 import { card } from '../ui/card.js';
 import { emptyState } from '../ui/empty-state.js';
-import { closeAllDialogs } from '../ui/dialog.js';
+import { closeAllDialogs, openDialogCount } from '../ui/dialog.js';
 import { closeMenus } from '../ui/menu.js';
 import { setUser } from '../shell/session.js';
 import { startLock } from '../shell/lock.js';
@@ -118,6 +119,17 @@ function bindChrome() {
   });
 }
 
+/**
+ * The connection is back: the page draws again when Retry asked for it or when it shows something that could not load,
+ * but never when that would lose something typed in a dialog or on the page.
+ */
+function drawAgain({ asked }) {
+  if (!asked && !document.querySelector('#app-main [data-load-failed], #app-main use[href$="#wifi-off"]')) return;
+  const typed = [...document.querySelectorAll('#app-main input:not([type="search"]), #app-main textarea')]
+    .some((f) => (f.type === 'checkbox' || f.type === 'radio' ? f.checked !== f.defaultChecked : f.value !== f.defaultValue));
+  if (!openDialogCount() && !typed) navigate(window.location.hash || '#dashboard');
+}
+
 async function initAppShell() {
   let me;
   try {
@@ -138,6 +150,7 @@ async function initAppShell() {
 
   bindChrome();
   startTimerChip();
+  startOfflineBanner({ onBack: drawAgain });
   // a locked session shows the lock first; the page draws once it is unlocked
   await startLock(me.session || {});
   // a new photo (My Photo) shows at once on the account button and the phone header
