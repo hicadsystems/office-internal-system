@@ -80,6 +80,11 @@ async function deleteRole(id, conn) {
   await db.query('DELETE FROM roles WHERE id = ?', [id], conn);
 }
 
+async function findRoleOfUser(userId, conn = null) {
+  const rows = await db.query('SELECT r.id, r.full_access FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = ? LIMIT 1', [userId], conn);
+  return rows[0] || null;
+}
+
 async function listRoleGrants(roleId, conn = null) {
   return db.query(
     `SELECT p.screen, p.action FROM role_privileges rp JOIN privileges p ON p.id = rp.privilege_id
@@ -126,6 +131,7 @@ module.exports = {
   listRolesPage,
   findRole,
   findRoleByName,
+  findRoleOfUser,
   insertRole,
   updateRole,
   deleteRole,

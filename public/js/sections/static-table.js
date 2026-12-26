@@ -121,7 +121,7 @@ export async function mountStaticTable(outlet, { slug, info } = {}) {
       headClassName: category ? 'w-[30%]' : 'w-[40%]',
       render: (r) => h('span', { className: 'flex min-w-0 items-center gap-2' }, [
         h('span', { className: cx(pillClass(r.color), 'max-w-full truncate'), text: r.name }),
-        r.is_system ? h('span', { className: 'text-muted-foreground', title: 'Used by the code: cannot be deleted; its code and category are fixed', dataset: { system: '' } }, icon('lock', 'icon h-3.5 w-3.5')) : null,
+        r.is_system ? h('span', { className: 'text-muted-foreground', title: 'Used by the code: cannot be deleted; its code, its category and its Production flag are fixed', dataset: { system: '' } }, icon('lock', 'icon h-3.5 w-3.5')) : null,
       ]),
     },
     { key: 'code', label: 'Code', headClassName: 'w-[24%]', render: (r) => h('span', { className: 'font-mono text-xs', text: r.code }) },

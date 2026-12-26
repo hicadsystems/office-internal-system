@@ -164,7 +164,7 @@ export async function mountAdminUsers(outlet, { info } = {}) {
       isSelf ? h('p', { className: 'mt-3 rounded-card bg-info-soft px-4 py-3 text-sm text-info', role: 'note', text: 'This is your own account: you cannot deactivate it, change its role or reset its 2FA here.' }) : null,
     ]);
     const dlg = openDialog({ title: 'Account', size: 'md', body });
-    if (allow.edit && !isSelf) {
+    if (allow.edit && !isSelf && (me.fullAccess || !u.fullAccess)) {
       const left = [
         u.isActive
           ? button({ label: 'Deactivate', icon: 'lock-keyhole', variant: 'ghost', className: 'text-destructive', onClick: () => deactivate(u, dlg) })
@@ -266,7 +266,7 @@ export async function mountAdminUsers(outlet, { info } = {}) {
       field({ label: 'Full Name *', control: textInput({ name: 'fullName', value: u ? u.fullName || '' : '', maxlength: 150 }) }),
       field({
         label: 'Role *',
-        control: selectInput({ name: 'roleId', options: meta.roles.map((r) => ({ value: r.id, label: r.name })), value: u ? u.roleId : '', disabled: isSelf }),
+        control: selectInput({ name: 'roleId', options: meta.roles.filter((r) => me.fullAccess || !r.fullAccess).map((r) => ({ value: r.id, label: r.name })), value: u ? u.roleId : '', disabled: isSelf }),
         hint: isSelf ? 'You cannot change the role of your own account.' : '',
       }),
       field({ label: 'E-mail', optional: true, control: textInput({ name: 'email', type: 'email', value: u ? u.email || '' : '', maxlength: 150 }), hint: 'Forgot Password codes and notifications go here.' }),

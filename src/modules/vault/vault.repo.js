@@ -274,6 +274,19 @@ async function openGrantsOf(userId, today) {
   );
 }
 
+async function lockUser(userId, conn) {
+  await db.query('SELECT id FROM users WHERE id = ? FOR UPDATE', [userId], conn);
+}
+
+/** How many times a person revealed a secret in the last hour (the trail is append-only; idx_audit_user serves it). */
+async function countRecentReveals(userId, conn) {
+  const [r] = await db.query(
+    "SELECT COUNT(*) AS n FROM audit_trail WHERE user_id = ? AND action = 'REVEAL' AND created_at > NOW(3) - INTERVAL 1 HOUR",
+    [userId], conn
+  );
+  return Number(r.n) || 0;
+}
+
 // every secret a person revealed: the audit trail's REVEAL rows, newest reveal first
 const REVEALS = `SELECT a.record_id, MAX(a.created_at) AS last_revealed_at, COUNT(*) AS reveals
   FROM audit_trail a WHERE a.user_id = ? AND a.action = 'REVEAL' AND a.table_name = 'secrets' GROUP BY a.record_id`;
@@ -355,6 +368,8 @@ module.exports = {
   personFacts,
   openGrantsOf,
   revealedBy,
+  lockUser,
+  countRecentReveals,
   payloadBatch,
   setPayload,
   totpBatch,

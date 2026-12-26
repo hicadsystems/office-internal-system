@@ -357,7 +357,20 @@ async function listRolePrivileges(roleId, conn = null) {
   );
 }
 
+/** The sign-ins refused from an address in the last minutes, since the last one it completed (the audit trail). */
+async function countRefusedFrom(ip, minutes) {
+  const [r] = await db.query(
+    `SELECT COUNT(*) AS n FROM audit_trail
+      WHERE action = 'SIGN IN FAILED' AND ip_address = ? AND created_at > NOW(3) - INTERVAL ? MINUTE
+        AND id > (SELECT COALESCE(MAX(s.id), 0) FROM audit_trail s
+                   WHERE s.action = 'SIGN IN' AND s.ip_address = ? AND s.created_at > NOW(3) - INTERVAL ? MINUTE)`,
+    [ip, minutes, ip, minutes]
+  );
+  return Number(r.n) || 0;
+}
+
 module.exports = {
+  countRefusedFrom,
   findByUsername,
   findById,
   touchLastLogin,
