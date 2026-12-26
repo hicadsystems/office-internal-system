@@ -5,7 +5,7 @@
 #   2. walkthrough  every tests/e2e/*-walkthrough.js, each its own job, all at the same time, each on a fresh MySQL 8
 #                   database with the demo seeds and a vault key made in the job; each fails over 5 minutes.
 #                   They start only once every rule check passes. A push that changes only Markdown files (and
-#                   follows a pushed commit) skips them: no walkthrough reads a .md file.
+#                   follows a pushed commit) skips them, unless one is in docs/manual/: the app serves those (the User Guide).
 #   3. layout       npm run demo:build and layout:check, only when the push changes docs/design/ or the layout rules.
 #
 # Fast by design: node_modules and Playwright's Chromium are cached; a newer push to the same branch cancels the run
@@ -72,7 +72,7 @@ jobs:
           fi
           changed=$( [ -n "$from" ] && git diff --name-only "$from" HEAD || git ls-files )
 
-          if [ "$known" = 1 ] && [ -n "$changed" ] && ! grep -qv '\.md$' <<< "$changed"; then
+          if [ "$known" = 1 ] && [ -n "$changed" ] && ! grep -qv '\.md$' <<< "$changed" && ! grep -q '^docs/manual/' <<< "$changed"; then
             echo "run_walkthroughs=false" >> "$GITHUB_OUTPUT"
             echo "Only Markdown files changed in this push: the walkthroughs are skipped." >> "$GITHUB_STEP_SUMMARY"
           else

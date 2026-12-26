@@ -1106,6 +1106,20 @@ CIRERMS's printouts, unchanged in how they work (CIRERMS `CONVENTIONS.md`, *Fron
   shown in the app (`#guide`, the Ctrl+H panel) cut to the reader's privileges, searchable, and as a PDF book. As
   CIRERMS: **a change to a screen retakes its pictures** (`npm run guide:shots -- --stale`) **and corrects its
   chapter** (`npm run guide:check`). Pictures use demo data only; a vault picture shows masked values only.
+- **What G1 built.** `src/modules/guide/`: `guide.format.js` parses a chapter, `guide.store.js` reads and checks them all,
+  `guide.cut.js` cuts them to the person's privileges, and everything sent (pages, search, pictures, the book) comes from that
+  cut. A section names its screen (`screen=projects.list`); a task, step, note or row names what it needs
+  (`{needs="projects.list add"}`). How to write one: `docs/manual/README.md`.
+- **The module is `public: true`** and guards its own routes with `requireAuth`, as `profile`: the guide is for every signed-in
+  person, and its page in `nav.js` is `open: true`. Never send a part of a chapter that did not come from `cutFor(user)`.
+- **The panel** (`js/shell/guide-panel.js`) stands beside the page, not over it, and leaves the page at least 884 px: the menu
+  folds below 1600 px (`holdFold` in `rail.js`), and below 1366 px the panel lies over the page.
+- **`npm run guide:check` fails** for a screen in `nav.js` with no section. `NOT_WRITTEN` in `scripts/guide/check.js` lists the
+  screens G2 still has to write, and each comes off as it is written. **A new screen is never added to it.**
+- **Pictures of the sign-in side** use invented answers (`scripts/guide/answers.js`), never a real 2FA key or recovery code; `mask`
+  in a picture's spec hides anything else that must not be read.
+- **The book's template** (`user-guide-book.hbs` and `.css`) is CIRERMS's in the printouts' style. It is not in
+  `docs/design/printouts/`, which is frozen, and the shared printout files are unchanged.
 - **The technical handbook** (K1): `docs/development/` (setup, architecture, modules, database, testing, frontend)
   and `docs/runbooks/` built into one Word file and one PDF in `docs/handbook/` (`npm run docs:book`).
 - Once G1 and K1 are merged, every package that changes a screen updates its chapter and pictures, and every package

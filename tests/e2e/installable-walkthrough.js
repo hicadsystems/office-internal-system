@@ -146,7 +146,7 @@ async function installing(s, name) {
   await page.waitForTimeout(300);
   const labels = await openMenu();
   const at = labels.indexOf('Download App');
-  check(/^(Dark|Light) Mode$/.test(labels[at - 1]) && labels[at + 1] === 'Sign Out', `with an offer, Download App is in the group before Sign Out (${name})`, labels.join(' | '));
+  check(/^(Dark|Light) Mode$/.test(labels[at - 2]) && labels[at - 1] === 'User Guide' && labels[at + 1] === 'Sign Out', `with an offer, Download App is under User Guide, in the group before Sign Out (${name})`, labels.join(' | '));
   await page.waitForTimeout(300);
   await layout(page, `the account menu (${name})`);
   await t.shot(page, `account-menu-${s.viewport.width}-${s.theme}`);

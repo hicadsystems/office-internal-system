@@ -188,6 +188,9 @@ export const PAGES = [
   // WP5: one page for the three imports; it opens with imports.clients add (each type's own grant picks its tab)
   { pattern: 'admin/imports', module: 'imports', title: 'Imports', subtitle: 'Load clients, projects and servers from Excel. Every row is checked before anything is saved.', short: 'Imports', screen: 'imports.clients', action: 'add', view: { file: 'admin-imports.js', mount: 'mountImports' } },
   { pattern: 'admin/settings', module: 'settings', title: 'Settings', subtitle: 'Values the business may change', short: 'Settings', screen: 'admin.settings', view: { file: 'admin-settings.js', mount: 'mountAdminSettings' } },
+  // G1: the User Guide, open to every signed-in person (`open`); the server cuts what it sends to their privileges
+  { pattern: 'guide', title: 'User Guide', subtitle: 'How to use the Office Internal System, cut to what your role may do', short: 'User Guide', screen: 'guide', open: true, view: { file: 'guide.js', mount: 'mountGuide' } },
+  { pattern: 'guide/:section', title: 'User Guide', short: 'User Guide', back: 'guide', screen: 'guide', open: true, view: { file: 'guide.js', mount: 'mountGuide' } },
   {
     // "Coming in a Later Release" (drawn by the shell; shown to full-access roles only)
     pattern: 'soon/:key',

@@ -216,6 +216,14 @@ cannot be saved, a page that cannot load says so and loads again when the connec
 shows **You Are Offline** until the server answers. While developing, a changed file under `public/` is a new version too:
 press Reload in the banner, or tick *Update on reload* in the browser's developer tools (Application, Service workers).
 
+**The user guide** (G1) says how to use the system, and sends each person only the parts their privileges allow: the server
+cuts the pages, the search, the pictures and the book alike. Open it from the account menu (**User Guide**, `#guide`) or, on
+a desktop, with **Ctrl+H**, which shows the part for the page in view beside it. A link in a step opens its screen and leaves
+**Back to Guide**. The search takes 2 characters and gives at most 10 results. The pictures follow the reader's device and
+theme. **Download PDF Book** makes the same guide as a PDF, with a contents page and the set of pictures the person picks.
+The chapters are Markdown files in `docs/manual/`; its [README](docs/manual/README.md) says how to write one. Getting Started
+is written; the other chapters come with G2. The app reads `docs/manual/` as it runs, so a deployment must include it.
+
 ## 2. Tech stack
 
 | Layer | Choice |
@@ -242,7 +250,7 @@ press Reload in the banner, or tick *Update on reload* in the browser's develope
   package.
 - `docs/design/demo.html`: the approved look and pages (D1, D2, D4); `docs/design/printouts/`: the approved printouts
   (D3, D4).
-- `docs/manual/`: the user guide's chapters (G1, G2).
+- [docs/manual/](docs/manual/README.md): the user guide's chapters and pictures, and how to write them (G1, G2).
 - `docs/development/` and `docs/handbook/`: the developer documents and the technical handbook (K1).
 - `docs/runbooks/`: [hosting](docs/runbooks/hosting.md), [deployment](docs/runbooks/deployment.md),
   [database recovery](docs/runbooks/database-recovery.md), [restore drill](docs/runbooks/restore-drill.md),
@@ -326,7 +334,8 @@ invoices) are **settings** in the database, changed on the Settings page, not va
 | `npm run checks` | The CI rule checks on this machine: colours, `choices.js`, forbidden files, commit messages, secrets, design (`FORBIDDEN_WORDS="..." npm run checks` checks the names too) |
 | `npm run layout:check` | Open every demo page and dialog at 360, 390, 820 and 1440 px; fail on a broken word, text in a sliver, anything cut off or a sideways scroll (needs Playwright and a built demo) |
 | `npm run printouts:render` | Render D3's sample printouts to `docs/design/printouts/pdf/` |
-| `npm run guide:shots [-- --stale]` / `npm run guide:check` | Retake the user guide's pictures; check the chapters against the screens |
+| `npm run guide:shots [-- --stale]` | Take the user guide's pictures, or only those whose screen changed. Needs the app running on a fresh demo database and the machine's Playwright (`NODE_PATH=$(npm root -g)`) |
+| `npm run guide:check` | Check the chapters against the screens: every screen has its section, every picture is there, every link works |
 | `npm run docs:book` | Rebuild the technical handbook (Word and PDF) |
 
 ## 7. Deployment

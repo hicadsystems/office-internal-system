@@ -17,6 +17,7 @@
  *   isFolded()            what is drawn now (folded icons, not overlay)
  *   toggleRail()          the person's toggle: fold/unfold wide, open/close narrow
  *   closeRailOverlay()    close the opened menu (narrow only)
+ *   holdFold(on)          fold a wide screen's menu for a while, not remembered (the guide's panel beside the page)
  */
 import { AREAS } from '../core/nav.js';
 import { moduleVisible, moduleHref, homeHref } from '../core/access.js';
@@ -30,6 +31,7 @@ const KEY = 'ois.rail.folded';
 export const FOLD_BELOW = 1000;
 const media = window.matchMedia(`(max-width: ${FOLD_BELOW - 1}px)`);
 let folded = false;          // the person's own choice, remembered, for wide screens
+let held = false;            // folded for a while, to make room beside the page
 let open = false;            // narrow screens: opened over the page, not remembered
 try { folded = window.localStorage.getItem(KEY) === '1'; } catch (_) { folded = false; }
 let lastInfo = null;
@@ -38,7 +40,7 @@ const listeners = new Set();
 
 const narrow = () => media.matches;
 /** What is drawn now: icons only, or the whole menu. */
-export const isFolded = () => (narrow() ? !open : folded);
+export const isFolded = () => (narrow() ? !open : folded || held);
 /** Called when the drawn state changes (the toggle button's label follows it). */
 export const onRailChange = (fn) => { listeners.add(fn); };
 function changed() {
@@ -50,9 +52,16 @@ function changed() {
 export function toggleRail() {
   if (narrow()) open = !open;
   else {
-    folded = !folded;
+    folded = !isFolded();
+    held = false;
     try { window.localStorage.setItem(KEY, folded ? '1' : '0'); } catch (_) { /* private mode: not remembered */ }
   }
+  changed();
+}
+
+export function holdFold(on) {
+  if (held === on) return;
+  held = on;
   changed();
 }
 

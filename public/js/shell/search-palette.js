@@ -73,6 +73,8 @@ function screens() {
       out.push({ label: m.label, words: `${m.label} ${m.short}`, href: moduleHref(m), icon: m.icon, soon: !!m.soon });
     }
   }));
+  // the guide is for everyone (G1)
+  out.push({ label: 'User Guide', words: 'user guide help manual how to instructions', href: 'guide', icon: 'book-open' });
   return out;
 }
 

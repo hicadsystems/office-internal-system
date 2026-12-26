@@ -5,7 +5,7 @@
  * `view` in nav.js names the section file and the function that draws it, loaded when the
  * page opens. A page the person may not open shows the not-allowed state; the session lock
  * (shell/lock.js) covers everything while the session is locked. Ctrl K opens the search
- * palette (G1 adds Ctrl H, the User Guide's panel).
+ * palette and, on a desktop, Ctrl H the User Guide's panel beside the page (shell/guide-panel.js).
  */
 import { api } from '../core/api.js';
 import { PAGES, describe } from '../core/nav.js';
@@ -19,13 +19,16 @@ import { button } from '../ui/button.js';
 import { card } from '../ui/card.js';
 import { emptyState } from '../ui/empty-state.js';
 import { closeAllDialogs, openDialogCount } from '../ui/dialog.js';
+import { isPhone } from '../ui/media.js';
 import { closeMenus } from '../ui/menu.js';
 import { setUser } from '../shell/session.js';
-import { startLock } from '../shell/lock.js';
+import { isLocked, startLock } from '../shell/lock.js';
 import { renderRail, isFolded, toggleRail, onRailChange, closeRailOverlay } from '../shell/rail.js';
 import { renderModuleTabs } from '../shell/module-tabs.js';
 import { renderPhone } from '../shell/phone.js';
 import { openPalette, closePalette } from '../shell/search-palette.js';
+import { showInGuidePanel, toggleGuidePanel } from '../shell/guide-panel.js';
+import { showGuideBack } from '../shell/guide-back.js';
 import { startTimerChip } from '../shell/timer-chip.js';
 
 /** The signed-in user ({ username, fullName, role, email }). */
@@ -89,6 +92,8 @@ function drawChrome(path) {
   renderRail(info);
   renderModuleTabs(info);
   renderPhone(info);
+  showInGuidePanel(info);
+  showGuideBack(path);
   document.title = info ? `${info.title} · OIS` : 'OIS';
   const page = document.getElementById('page');
   if (page) page.scrollTop = 0;
@@ -115,6 +120,11 @@ function bindChrome() {
     if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'k') {
       e.preventDefault();
       openSearch();
+    }
+    // the guide beside the page in view: a desktop only, not while the session is locked or a dialog is open over the page
+    if (e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'h') {
+      e.preventDefault();
+      if (!isPhone() && !isLocked() && !openDialogCount()) toggleGuidePanel(currentInfo);
     }
   });
 }

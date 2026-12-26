@@ -54,6 +54,8 @@ const ICONS = [
   'receipt', 'landmark', 'banknote', 'ban', 'file-check-2',
   // the dashboard (WP12): Renewals Due, My Overdue Tasks, Overdue Invoices
   'calendar-clock', 'alarm-clock', 'receipt-text',
+  // the user guide (G1): the tip under the chapters, a picture not taken yet
+  'keyboard', 'image',
   // light and dark
   'sun', 'moon',
 ];

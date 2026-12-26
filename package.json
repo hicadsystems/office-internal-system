@@ -33,6 +33,8 @@
     "cron:daily": "node scripts/cron/daily.js",
     "cron:backup": "node scripts/cron/backup.js",
     "backup:restore": "node scripts/backup/restore.js",
+    "guide:shots": "node scripts/guide/shoot.js",
+    "guide:check": "node scripts/guide/check.js",
     "printouts:render": "node docs/design/printouts/render.js"
   },
   "dependencies": {
