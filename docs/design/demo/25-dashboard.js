@@ -1,10 +1,14 @@
 /*
- * The dashboard (WP12, D5): every tile the brief lists, each opening its filtered list (demo/26-filters.js). One summary
- * surface of tiles for everyone, a second one for administrators only; they are dense grids (three or six across on a
- * desktop, two across on a phone), never a stack of cards. Under them, short lists: my sprints, renewals, recent
- * deployments and my tasks that are due soon. A tile shows only to those who may open what it counts.
+ * The dashboard (WP12, D5; redesigned by D6): a calm page in three parts, each figure opening its filtered list
+ * (demo/26-filters.js).
+ *   1. Four main tiles: Active Projects, Renewals Due, Deployments, Works Done.
+ *   2. "At a glance", one row of small cards that scrolls sideways in its own container: the person's own figures, and for
+ *      administrators theirs too. A card that needs attention comes first and only its icon and its small line are coloured;
+ *      when nothing is late the whole row is neutral. A phone swipes it, with the next card peeking in; a desktop has arrows
+ *      and a fade at the edge that holds more, and neither when every card fits.
+ *   3. Recent Deployments and Renewals side by side, five rows each, with View All.
+ * A tile, card or list shows only to those who may open what it counts.
  */
-const BAR_W = ['w-0', 'w-[10%]', 'w-[20%]', 'w-[30%]', 'w-[40%]', 'w-[50%]', 'w-[60%]', 'w-[70%]', 'w-[80%]', 'w-[90%]', 'w-full'];
 function dashboardData() {
   const u = me();
   const open = TASKS.filter((t) => t.assigneeId === u.id && taskStatus(t).category !== 'done');
@@ -23,62 +27,104 @@ function dashboardData() {
   return { open, overdue, week, weekBillable, sprints, renewals, deploys, live, unbilled, stale, mine };
 }
 
-function dashTile(t, zero) {
-  return `<a href="#${t.href}" class="group flex min-w-0 flex-col gap-1 bg-card p-3.5 transition-colors hover:bg-subtle focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-ring/20">
-    <span class="flex items-center gap-2 text-2xs font-semibold uppercase tracking-wider text-muted-foreground"><span class="flex h-6 w-6 flex-none items-center justify-center rounded-ctl bg-brand/10 text-brand">${ic(t.icon, 'icon h-3.5 w-3.5')}</span><span class="min-w-0 truncate"><span class="${t.short ? 'phone:hidden' : ''}">${esc(t.label)}</span>${t.short ? `<span class="desk:hidden">${esc(t.short)}</span>` : ''}</span></span>
-    <b class="block truncate font-bold tabular-nums ${t.money ? 'text-xl phone:text-base' : 'text-2xl phone:text-xl'} ${zero ? '' : t.tone || ''}">${esc(zero ? t.zero ?? '0' : t.value)}</b>
-    <span class="block truncate text-xs text-muted-foreground">${esc(zero ? t.zeroFoot ?? t.foot : t.foot)}</span></a>`;
+const DASH_ROWS = 5;
+const dashLink = 'transition-colors hover:bg-subtle focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/20';
+
+/** A main tile: the label, one large figure, one quiet line. */
+function mainTile(t, zero) {
+  return `<a href="#${t.href}" data-main-tile class="${CARD} ${dashLink} flex min-w-0 flex-col gap-1 p-4 phone:p-3.5">
+    <span class="flex items-center gap-2 text-sm font-medium text-muted-foreground"><span class="min-w-0 flex-1 truncate">${esc(t.label)}</span>${ic(t.icon, 'icon flex-none')}</span>
+    <b class="block text-3xl font-bold tabular-nums tracking-tight">${esc(zero ? '0' : t.value)}</b>
+    <span class="block truncate text-xs ${!zero && t.warn ? 'font-medium text-warning' : 'text-muted-foreground'}">${esc(zero ? t.zeroFoot ?? t.foot : t.foot)}</span></a>`;
 }
-function dashSurface(title, tiles, cols, badge = '') {
-  const grid = (zero) => `<div class="grid gap-px overflow-hidden rounded-b-card bg-border/60 ${cols} phone:grid-cols-2 phone:[&>*:last-child:nth-child(odd)]:col-span-2">${tiles.map((t) => dashTile(t, zero)).join('')}</div>`;
-  return card(dataState(grid(false), grid(true)), { title, padded: false, actions: badge });
+
+/** A small card of the row. `warn` (warning or error) colours its icon and its small line, never the figure. */
+const GLANCE_CHIP = { warning: 'bg-warning-soft text-warning', error: 'bg-error-soft text-error' };
+const GLANCE_FOOT = { warning: 'font-medium text-warning', error: 'font-medium text-error' };
+function glanceCard(t, zero) {
+  const warn = zero ? '' : t.warn || '';
+  return `<a href="#${t.href}" data-glance-card class="${CARD} ${dashLink} flex min-w-[13.5rem] flex-none snap-start items-center gap-3 p-3 phone:min-w-[12.75rem] desk:grow">
+    <span class="flex h-9 w-9 flex-none items-center justify-center rounded-ctl ${GLANCE_CHIP[warn] || 'bg-muted text-muted-foreground'}">${ic(t.icon)}</span>
+    <span class="flex-1 whitespace-nowrap"><span class="block text-xs text-muted-foreground">${esc(t.label)}</span>
+    <b class="block font-semibold tabular-nums ${t.money ? 'text-base' : 'text-lg'}">${esc(zero ? t.zero ?? '0' : t.value)}</b>
+    <span class="block text-xs ${GLANCE_FOOT[warn] || 'text-muted-foreground'}">${esc(zero ? t.zeroFoot ?? t.foot : t.foot)}</span></span></a>`;
 }
+
+// the fade is a mask, so it needs no colour: the side that holds more cards thins out (desktop only)
+const GLANCE_FADE = 'desk:data-[more=right]:[mask-image:linear-gradient(to_right,currentColor_calc(100%-3rem),transparent)] desk:data-[more=left]:[mask-image:linear-gradient(to_left,currentColor_calc(100%-3rem),transparent)] desk:data-[more=both]:[mask-image:linear-gradient(to_right,transparent,currentColor_3rem,currentColor_calc(100%-3rem),transparent)]';
+function glanceRow(cards) {
+  const sorted = [...cards.filter((c) => c.warn), ...cards.filter((c) => !c.warn)];
+  const row = (list, zero) => `<div data-glance-row class="-mx-1 flex snap-x scroll-px-1 gap-3 overflow-x-auto px-1 py-1 scrollbar-none phone:-mx-3.5 phone:scroll-px-3.5 phone:gap-2.5 phone:px-3.5 ${GLANCE_FADE}">${list.map((c) => glanceCard(c, zero)).join('')}</div>`;
+  const arrow = (dir, label) => button('', { icon: `chevron-${dir}`, variant: 'ghost', act: 'glance-move', data: { dir }, aria: label, cls: 'disabled:opacity-30' });
+  setTimeout(syncGlance, 0);
+  return `<section class="mt-5 min-w-0 phone:mt-4" aria-label="At a glance">
+    <div class="mb-1 flex min-h-control items-center gap-1 phone:min-h-0"><h2 class="min-w-0 flex-1 text-sm font-semibold">At a glance</h2><span data-glance-arrows class="hidden gap-1 phone:!hidden">${arrow('left', 'Earlier cards')}${arrow('right', 'More cards')}</span></div>
+    ${dataState(row(sorted, false), row(cards, true))}</section>`;
+}
+/** Which sides hold more cards: the fade and the arrows follow it. */
+function syncGlance() {
+  const row = $('[data-glance-row]');
+  if (!row) return;
+  const max = row.scrollWidth - row.clientWidth;
+  const left = row.scrollLeft > 4;
+  const right = row.scrollLeft < max - 4;
+  row.dataset.more = left && right ? 'both' : left ? 'left' : right ? 'right' : '';
+  const arrows = $('[data-glance-arrows]');
+  arrows.classList.toggle('hidden', max <= 4);
+  arrows.classList.toggle('flex', max > 4);
+  $('[data-dir="left"]', arrows).disabled = !left;
+  $('[data-dir="right"]', arrows).disabled = !right;
+}
+document.addEventListener('scroll', (e) => { if (e.target.matches && e.target.matches('[data-glance-row]')) syncGlance(); }, true);
+window.addEventListener('resize', syncGlance);
+ACTIONS_EXTRA['glance-move'] = (el) => {
+  const row = $('[data-glance-row]');
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  row.scrollBy({ left: (el.dataset.dir === 'left' ? -1 : 1) * row.clientWidth * 0.75, behavior: calm ? 'auto' : 'smooth' });
+};
 
 function viewDashboard() {
   const x = dashboardData();
-  const money0 = (m) => money(m);
   const outstanding = x.live.reduce((a, i) => a + totals(i).balance, 0);
   const overdueInv = x.live.filter((i) => invoiceState(i)[0] === 'Overdue');
   const overdueSum = overdueInv.reduce((a, i) => a + totals(i).balance, 0);
   const last = lastDrill();
   const unbilledMin = x.unbilled.reduce((a, i) => a + i.minutes, 0);
   const dueWeek = x.open.filter((t) => t.due && daysUntil(t.due) >= 0 && daysUntil(t.due) <= 7).length;
-  // each tile: only for those who may open what it counts
-  const everyone = [
-    can('projects.list') && { label: 'Active Projects', value: String(PROJECTS.filter((p) => statusOf(p).category === 'active').length), icon: 'folder-kanban', foot: `${PROJECTS.length} projects in all`, href: 'projects?filter=active' },
-    can('hosting.domains') && { label: 'Renewals Due', value: String(x.renewals.length), icon: 'calendar-clock', foot: 'Domains, SSL, servers · 30 days', href: 'domains?filter=due30', tone: x.renewals.length ? 'text-warning' : '' },
+  const expired = x.renewals.filter((r) => daysUntil(r[2]) < 0).length;
+  const done = PROJECTS.filter((p) => statusOf(p).category === 'completed');
+  const year = TODAY.getFullYear();
+  const nextEnd = x.sprints.length ? Math.min(...x.sprints.map(daysLeft)) : null;
+  // each tile and card: only for those who may open what it counts
+  const main = [
+    can('projects.list') && { label: 'Active Projects', value: String(PROJECTS.filter((p) => statusOf(p).category === 'active').length), icon: 'folder-kanban', foot: `${PROJECTS.length} projects in all`, href: 'projects?filter=active', zeroFoot: 'No projects yet' },
+    can('hosting.domains') && { label: 'Renewals Due', value: String(x.renewals.length), icon: 'calendar-clock', foot: expired ? `${expired} past the date` : 'In the next 30 days', href: 'domains?filter=due30', warn: expired > 0, zeroFoot: 'In the next 30 days' },
     can('projects.list') && { label: 'Deployments', value: String(x.deploys.length), icon: 'rocket', foot: 'In the last 7 days', href: 'projects?filter=deployed7' },
-    can('tasks.board') && { label: 'My Open Tasks', value: String(x.open.length), icon: 'list-checks', foot: `${dueWeek} due this week`, href: 'tasks/mine?filter=open' },
-    can('tasks.board') && { label: 'My Overdue Tasks', short: 'Overdue Tasks', value: String(x.overdue.length), icon: 'alarm-clock', foot: x.overdue.length ? 'Past their due date' : 'Nothing is late', href: 'tasks/mine?filter=overdue', tone: x.overdue.length ? 'text-error' : '', zeroFoot: 'Nothing is late' },
-    can('time.mine') && { label: 'My Hours This Week', short: 'My Hours', value: hours(x.week), icon: 'timer', foot: `${hours(x.weekBillable)} billable`, href: 'time/mine', zero: '0:00', zeroFoot: 'Nothing logged yet' },
+    can('projects.works-done') && { label: 'Works Done', value: String(done.length), icon: 'circle-check', foot: `${done.filter((p) => p.completed.getFullYear() === year).length} completed in ${year}`, href: 'works-done', zeroFoot: 'None completed yet' },
   ].filter(Boolean);
-  const admin = state.role === 'Administrator' ? [
-    { label: 'Secrets Not Rotated', short: 'Not Rotated', value: String(x.stale.length), icon: 'rotate-cw', foot: 'In 180 days or more', href: 'vault?filter=rotation', tone: x.stale.length ? 'text-warning' : '' },
-    { label: 'Last Restore Drill', short: 'Last Drill', value: last ? fmt(last.at) : 'Never', icon: 'database-backup', foot: last ? (drillOverdue() ? `${drillAge()} days ago: due now` : `${drillAge()} days ago`) : 'None recorded', href: 'vault/operations', tone: drillOverdue() ? 'text-warning' : '', zero: 'Never', zeroFoot: 'None recorded' },
-    { label: 'Billable, Not Invoiced', short: 'Unbilled Hours', value: hours(unbilledMin), icon: 'hourglass', foot: `${x.unbilled.length} entries`, href: 'time/team?filter=unbilled', zero: '0:00', zeroFoot: 'All billed' },
-    { label: 'Outstanding', money: true, value: money0(outstanding), icon: 'banknote', foot: `${x.live.filter((i) => totals(i).balance > 0).length} issued invoices`, href: 'billing/invoices?filter=outstanding', zero: money0(0), zeroFoot: 'Nothing owed' },
-    { label: 'Overdue Invoices', value: String(overdueInv.length), icon: 'receipt-text', foot: overdueInv.length ? `${money0(overdueSum)} late` : 'None late', href: 'billing/invoices?filter=overdue', tone: overdueInv.length ? 'text-error' : '', zeroFoot: 'None late' },
-  ] : [];
+  const cards = [
+    can('tasks.board') && { label: 'My Open Tasks', value: String(x.open.length), icon: 'list-checks', foot: x.overdue.length ? `${x.overdue.length} overdue` : `${dueWeek} due this week`, href: 'tasks/mine?filter=open', warn: x.overdue.length ? 'error' : '', zeroFoot: 'Nothing to do' },
+    can('sprints.backlog') && { label: 'Active Sprints', value: String(x.sprints.length), icon: 'iteration-ccw', foot: nextEnd === null ? 'None running' : nextEnd === 0 ? 'One ends today' : `Next ends in ${nextEnd} ${nextEnd === 1 ? 'day' : 'days'}`, href: 'sprints?filter=mine', zeroFoot: 'None running' },
+    can('time.mine') && { label: 'My Hours This Week', value: hours(x.week), icon: 'timer', foot: `${hours(x.weekBillable)} billable`, href: 'time/mine', zero: '0:00', zeroFoot: 'Nothing logged yet' },
+    ...(state.role === 'Administrator' ? [
+      { label: 'Secrets Not Rotated', value: String(x.stale.length), icon: 'rotate-cw', foot: 'In 180 days or more', href: 'vault?filter=rotation', warn: x.stale.length ? 'warning' : '' },
+      { label: 'Last Restore Drill', value: last ? fmt(last.at) : 'Never', icon: 'database-backup', foot: last ? `${drillAge()} days ago${drillOverdue() ? ': due now' : ''}` : 'Due now', href: 'vault/operations', warn: drillOverdue() ? 'warning' : '', zero: 'Never', zeroFoot: 'None recorded' },
+      { label: 'Unbilled Hours', value: hours(unbilledMin), icon: 'hourglass', foot: `${x.unbilled.length} entries`, href: 'time/team?filter=unbilled', zero: '0:00', zeroFoot: 'All billed' },
+      { label: 'Outstanding Amount', money: true, value: money(outstanding), icon: 'banknote', foot: `${x.live.filter((i) => totals(i).balance > 0).length} issued invoices`, href: 'billing/invoices?filter=outstanding', zero: money(0), zeroFoot: 'Nothing owed' },
+      { label: 'Overdue Invoices', value: String(overdueInv.length), icon: 'receipt-text', foot: overdueInv.length ? `${money(overdueSum)} late` : 'None late', href: 'billing/invoices?filter=overdue', warn: overdueInv.length ? 'error' : '', zeroFoot: 'None late' },
+    ] : []),
+  ].filter(Boolean);
 
-  const row = (icon, main, sub, aside, href) => `<li><a href="#${href}" class="flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-subtle"><span class="flex h-8 w-8 flex-none items-center justify-center rounded-ctl bg-muted text-muted-foreground">${ic(icon)}</span><span class="min-w-0 flex-1"><b class="block truncate font-medium">${esc(main)}</b><span class="block truncate text-xs text-muted-foreground">${esc(sub)}</span></span><span class="flex-none">${aside}</span></a></li>`;
-  const sprintRows = x.sprints.map((s) => {
-    const pct = s.committed.points ? Math.round((s.done.points / s.committed.points) * 100) : 0;
-    const dl = daysLeft(s);
-    return `<li><a href="#sprints?filter=mine" class="block px-4 py-2.5 text-sm hover:bg-subtle"><span class="flex items-center gap-2"><b class="min-w-0 flex-1 truncate font-medium">${esc(projectById(s.projectId).name)} · ${esc(s.name)}</b>${pill(dl === 0 ? 'Ends today' : `${dl} ${dl === 1 ? 'day' : 'days'} left`, dl <= 1 ? 'warning' : 'info', 'iteration-ccw')}</span>
-      <span class="mt-1.5 flex items-center gap-2"><span class="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted"><span class="block h-full rounded-full bg-brand ${BAR_W[Math.min(10, Math.round(pct / 10))]}"></span></span><span class="flex-none text-xs text-muted-foreground">${s.done.points} of ${s.committed.points} points done</span></span></a></li>`;
-  }).join('');
-  const soon = x.open.filter((t) => t.due).sort((a, b) => a.due - b.due).slice(0, 4);
+  const row = (icon, main1, sub, aside, href) => `<li><a href="#${href}" class="flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-subtle"><span class="flex h-8 w-8 flex-none items-center justify-center rounded-ctl bg-muted text-muted-foreground">${ic(icon)}</span><span class="min-w-0 flex-1"><b class="block truncate font-medium">${esc(main1)}</b><span class="block truncate text-xs text-muted-foreground">${esc(sub)}</span></span><span class="flex-none">${aside}</span></a></li>`;
+  const list = (title, rows, href, icon, none) => card(dataState(rows.length ? `<ul class="divide-y divide-border/70">${rows.join('')}</ul>` : emptyState(icon, none), emptyState(icon, none)), { title, padded: false, actions: button('View All', { variant: 'ghost', href: `#${href}`, aria: `View All: ${title}` }) });
+  const kinds = { Domain: 'globe', Server: 'server' };
   const lists = [
-    can('sprints.backlog') && card(dataState(x.sprints.length ? `<ul class="divide-y divide-border/70">${sprintRows}</ul>` : emptyState('iteration-ccw', 'No Active Sprint', 'None of your projects has a sprint running.'), emptyState('iteration-ccw', 'No Active Sprint', 'None of your projects has a sprint running.')), { title: 'My Sprints', padded: false, cls: 'col-span-3 phone:col-span-1', actions: button('Backlog', { variant: 'ghost', href: '#sprints?filter=mine' }) }),
-    can('tasks.board') && card(dataState(soon.length ? `<ul class="divide-y divide-border/70">${soon.map((t) => row('list-checks', `${t.id} ${t.title}`, projectById(t.projectId).name, dueText(t), 'tasks/mine?filter=open')).join('')}</ul>` : emptyState('list-checks', 'Nothing Due Soon'), emptyState('list-checks', 'Nothing Due Soon')), { title: 'My Tasks Due Soon', padded: false, cls: 'col-span-2 phone:col-span-1', actions: button('My Tasks', { variant: 'ghost', href: '#tasks/mine' }) }),
-    can('projects.list') && card(dataState(`<ul class="divide-y divide-border/70">${DEPLOYS.slice().sort((a, b) => b.at - a.at).slice(0, 4).map((dp) => { const e = envById(dp.envId); const p = projectById(e.projectId); const st = ref('deployment-statuses', dp.status); return row('rocket', `${p.name} · ${ref('environment-types', e.type).name}`, `${dp.version} · ${fmtTime(dp.at)} · ${userName(dp.by)}`, pill(st.name, st.color), `projects/${p.id}/environments`); }).join('')}</ul>`, emptyState('rocket', 'No Deployments Yet')), { title: 'Recent Deployments', padded: false, cls: 'col-span-3 phone:col-span-1', actions: button('Deployed This Week', { variant: 'ghost', href: '#projects?filter=deployed7' }) }),
-    can('hosting.domains') && card(dataState(`<ul class="divide-y divide-border/70">${x.renewals.slice(0, 4).map((r) => `<li><a href="#domains?filter=due30" class="flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-subtle"><span class="min-w-0 flex-1"><b class="block truncate font-medium">${esc(r[0])}</b><span class="block text-xs text-muted-foreground">${esc(r[1])}</span></span>${expiryPill(r[2])}</a></li>`).join('')}</ul>`, emptyState('calendar-check', 'Nothing Due')), { title: 'Renewals Due', padded: false, cls: 'col-span-2 phone:col-span-1', actions: button('All Domains', { variant: 'ghost', href: '#domains?filter=due30' }) }),
+    can('projects.list') && list('Recent Deployments', DEPLOYS.slice().sort((a, b) => b.at - a.at).slice(0, DASH_ROWS).map((dp) => { const e = envById(dp.envId); const p = projectById(e.projectId); const st = ref('deployment-statuses', dp.status); return row('rocket', `${p.name} · ${ref('environment-types', e.type).name}`, `${dp.version} · ${fmtTime(dp.at)} · ${userName(dp.by)}`, pill(st.name, st.color), `projects/${p.id}/environments`); }), 'projects?filter=deployed7', 'rocket', 'No Deployments Yet'),
+    can('hosting.domains') && list('Renewals', x.renewals.slice(0, DASH_ROWS).map((r) => row(kinds[r[1]] || 'shield-check', r[0], r[1], expiryPill(r[2]), r[1] === 'Server' ? 'servers?filter=due30' : 'domains?filter=due30')), 'domains?filter=due30', 'calendar-check', 'Nothing Due'),
   ].filter(Boolean);
 
   return pageHeader(`Good morning, ${me().fullName.split(' ')[0]}`, `${fmt(TODAY)} · The office at a glance`, can('projects.list', 'add') ? button('New Project', { icon: 'plus', variant: 'primary', href: '#projects/new' }) : '')
-    + `<div class="grid gap-4">
-      ${dashSurface('At a Glance', everyone, 'grid-cols-3 lg:grid-cols-6')}
-      ${admin.length ? dashSurface('Administrators', admin, 'grid-cols-3 [&>*:last-child:nth-child(3n+2)]:col-span-2 [@media(min-width:1130px)]:grid-cols-5 [@media(min-width:1130px)]:[&>*:last-child:nth-child(3n+2)]:col-span-1', pill('Administrators only', 'brand', 'shield')) : ''}
-    </div>
-    <div class="mt-4 grid grid-cols-5 items-start gap-4 phone:grid-cols-1">${lists.join('')}</div>`;
+    + `<div class="grid grid-cols-4 gap-4 phone:grid-cols-2 phone:gap-2.5">${main.map((t) => (state.data === 'loading' || state.data === 'error' ? '' : mainTile(t, state.data === 'empty'))).join('')}</div>
+    ${cards.length ? glanceRow(cards) : ''}
+    <div class="mt-5 grid grid-cols-2 items-start gap-4 [@media(max-width:999px)]:grid-cols-1">${lists.join('')}</div>`;
 }

@@ -2,7 +2,7 @@
  * sprints (WP9): Backlog and Sprints (#sprints, sprints.backlog), drawn to the demo (docs/design/demo/70-sprints.js:
  * viewBacklog, sprintBlock, sprintTaskRow).
  *
- *   mountBacklog(outlet, { info, query })   ?project=<id> picks the project; ?filter=mine (the dashboard's My Sprints)
+ *   mountBacklog(outlet, { info, query })   ?project=<id> picks the project; ?filter=mine (the dashboard's Active Sprints)
  *                                           offers only the projects with an active sprint the person belongs to
  *
  * One project at a time (the picker). The active sprint (name, Active, dates, days left, goal; its tasks; tasks, points

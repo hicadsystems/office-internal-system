@@ -342,7 +342,7 @@ summaryStrip([{ label: 'Outstanding', value: money(6068000) }, { label: 'Overdue
 ```
 
 Side by side on a desktop (`grid-cols-3`, a hairline between); on a phone each figure is a label-and-value row inside
-the same surface. Use it where a page opens with two to four totals (Invoices). A dashboard's tiles stay `statTile`.
+the same surface. Use it where a page opens with two to four totals (Invoices). The dashboard has its own tiles.
 
 ## Pager
 
@@ -458,7 +458,7 @@ Not a screen part: the printouts are Handlebars templates in `docs/design/printo
 | Export | `downloadFile` (`core/api.js`) |
 | Manage Roles' grid | Chips with `aria-pressed`, in `card`-like groups |
 | Static Tables' colour | Six token swatches (a radio group of `pill`s) |
-| Dashboard | `statTile`, `card` |
+| Dashboard | Main tiles, the At a glance row and `card` lists |
 | Account menu | `attachMenu` (a sheet on a phone) |
 | Banners (offline, update) | Shell parts for X1 (`js/core/offline.js`, `js/core/pwa.js`) |
 | The guide's panel, Back to Guide | Shell parts for G1 (`js/shell/guide-panel.js`, `guide-back.js`) |

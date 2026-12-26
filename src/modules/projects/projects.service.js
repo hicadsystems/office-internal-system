@@ -211,6 +211,11 @@ async function count(query = {}) {
   return repo.countProjects(listFilters(query));
 }
 
+/** How many completed projects Works Done would hold (the dashboard's tile). */
+async function worksDoneCount(query = {}) {
+  return (await repo.worksDone(worksDoneFilters(query), { page: 1, pageSize: 1 })).total;
+}
+
 async function withLeads(items) {
   const leads = await leadsByProject(items);
   return items.map((r) => listItem(r, leads.get(Number(r.id)) || []));
@@ -813,6 +818,7 @@ module.exports = {
   roleOf,
   list,
   count,
+  worksDoneCount,
   exportList,
   exportWorksDone,
   deployedSince,
