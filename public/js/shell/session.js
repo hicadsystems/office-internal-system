@@ -6,8 +6,8 @@
  *   roleLabel(user)   the role's name ('Administrator', 'Developer', ...)
  *   signOut()   ends the session on the server, signs out the other tabs and returns to the sign-in page
  *   accountItems()   the account menu, in three groups: Change Password, Lock Screen, My Photo (WP1, with the
- *                    person's avatar); Dark Mode / Light Mode, Download App (X1, only while the browser offers to
- *                    install the app); Sign Out (the User Guide joins with G1)
+ *                    person's avatar); Dark Mode / Light Mode, User Guide (G1), Download App (X1, only while the
+ *                    browser offers to install the app); Sign Out
  */
 import { api } from '../core/api.js';
 import { canInstall, clearHeld, promptInstall } from '../core/pwa.js';
@@ -46,6 +46,7 @@ export function accountItems() {
     currentTheme() === 'dark'
       ? { label: 'Light Mode', icon: 'sun', onSelect: toggleTheme }
       : { label: 'Dark Mode', icon: 'moon', onSelect: toggleTheme },
+    { label: 'User Guide', icon: 'book-open', href: '#guide' },
     canInstall() ? { label: 'Download App', icon: 'download', onSelect: promptInstall } : null,
     { divider: true },
     { label: 'Sign Out', icon: 'log-out', onSelect: signOut },
