@@ -1,0 +1,34 @@
+{
+  "dashboard-administrators-tiles": {
+    "spec": "bf539f8e243f87db",
+    "source": "890026a4c40c712f",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "dashboard-export-dialog": {
+    "spec": "b866094287d62776",
+    "source": "153ed6c65ada4681",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "dashboard-filter-strip": {
+    "spec": "c588b0fad3ada730",
+    "source": "d03dfccec29544e2",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "dashboard-overview": {
+    "spec": "5e21fad88ac75f2d",
+    "source": "890026a4c40c712f",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  }
+}

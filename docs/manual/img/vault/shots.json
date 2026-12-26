@@ -1,0 +1,82 @@
+{
+  "vault-add-form": {
+    "spec": "5b82c9aa29ae465a",
+    "source": "166b58e1d9e97698",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "vault-company-page": {
+    "spec": "c307f655f301ea6a",
+    "source": "8426da94b5a4649e",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "vault-confirm": {
+    "spec": "c6bd982d18da3ea0",
+    "source": "8426da94b5a4649e",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "vault-drill-form": {
+    "spec": "f6172ec054f930e5",
+    "source": "89d5381c46624516",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "vault-grant-form": {
+    "spec": "7b3c118092497353",
+    "source": "166b58e1d9e97698",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "vault-import-page": {
+    "spec": "3d134ce23650ba51",
+    "source": "89d5381c46624516",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "vault-list": {
+    "spec": "d617fff2cf09baf1",
+    "source": "8426da94b5a4649e",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "vault-offboarding-page": {
+    "spec": "77407066499baee5",
+    "source": "bf8cc2d577c9adf5",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "vault-operations-page": {
+    "spec": "75fb39dbcf655db8",
+    "source": "89d5381c46624516",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "vault-project-tab": {
+    "spec": "12e16fa5243ba316",
+    "source": "166b58e1d9e97698",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  }
+}

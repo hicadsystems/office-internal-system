@@ -1,0 +1,50 @@
+{
+  "projects-links-tab": {
+    "spec": "ddeffb193f5f34e8",
+    "source": "166b58e1d9e97698",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "projects-list-page": {
+    "spec": "3bfcef55ae7e32d1",
+    "source": "d03dfccec29544e2",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "projects-members-tab": {
+    "spec": "488ac5d8bc5c6990",
+    "source": "166b58e1d9e97698",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "projects-new-form": {
+    "spec": "151801420755aa97",
+    "source": "d03dfccec29544e2",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "projects-record-overview": {
+    "spec": "f4bcec0592515ab2",
+    "source": "166b58e1d9e97698",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "projects-repos-tab": {
+    "spec": "1377268bc404f988",
+    "source": "166b58e1d9e97698",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  }
+}

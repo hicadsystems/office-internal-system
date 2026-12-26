@@ -1,0 +1,82 @@
+{
+  "administration-audit-entry": {
+    "spec": "d4282878f8731fb5",
+    "source": "d2fcc039597fc3f0",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "administration-audit-list": {
+    "spec": "e83aa6470d6f028e",
+    "source": "d2fcc039597fc3f0",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "administration-role-dialog": {
+    "spec": "03605ed699a385f4",
+    "source": "9dea6a55de12f76d",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "administration-settings-form": {
+    "spec": "161cecadbf0e3b50",
+    "source": "1d2fe4ce37b582d3",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "administration-settings-page": {
+    "spec": "00a0dc79014f9294",
+    "source": "1d2fe4ce37b582d3",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "administration-table-form": {
+    "spec": "bca34a9e098c22c7",
+    "source": "d9d5d6a0c52c4846",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "administration-table-list": {
+    "spec": "26f772105a2dafee",
+    "source": "d9d5d6a0c52c4846",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "administration-user-dialog": {
+    "spec": "81a216c006776ab4",
+    "source": "96ba82309bbcbb62",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "administration-user-form": {
+    "spec": "ebca05492c081f77",
+    "source": "96ba82309bbcbb62",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "administration-users-list": {
+    "spec": "7e7016dc810f4126",
+    "source": "96ba82309bbcbb62",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "hosting-domain-dialog": {
+    "spec": "a01e0c8289826ea2",
+    "source": "c8d75f421fb3c89e",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "hosting-domains-list": {
+    "spec": "2bc2144ab7d2168d",
+    "source": "c8d75f421fb3c89e",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "hosting-environments-tab": {
+    "spec": "9f48415d69e58686",
+    "source": "166b58e1d9e97698",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "hosting-log-form": {
+    "spec": "09bf72d710b701b0",
+    "source": "166b58e1d9e97698",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "hosting-server-record": {
+    "spec": "17a11a02a7948a11",
+    "source": "2a47fc61f603c20a",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "hosting-servers-list": {
+    "spec": "dd0ad39cbe18155d",
+    "source": "2a47fc61f603c20a",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  }
+}

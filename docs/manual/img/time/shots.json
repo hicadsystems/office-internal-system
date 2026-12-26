@@ -1,0 +1,34 @@
+{
+  "time-log-form": {
+    "spec": "a9e66d7d7105bab5",
+    "source": "4bca211526444a28",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "time-my-week": {
+    "spec": "e81b5529b2086a4b",
+    "source": "4bca211526444a28",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "time-team-page": {
+    "spec": "1b4ed31de58673de",
+    "source": "4bca211526444a28",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "time-timer-running": {
+    "spec": "f37d4fe0a79d6515",
+    "source": "4bca211526444a28",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  }
+}
