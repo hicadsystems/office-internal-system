@@ -155,7 +155,26 @@ their days and the total) and **Start Timer** (or Stop Timer) and **Log Time** u
 sees none): from and to, the Person, Project and Billable filters and a search of the notes, the totals **by person**
 and **by project**, then the entries, 10 a page; `?filter=unbilled` lists the billable time on no invoice. **Print** on
 My Time and Team Time is the timesheet (the entries by day, the time by project, signatures), and the sprint report now
-shows its Time Logged and each done task's time.
+shows its Time Logged and each done task's time. For administrators, Team Time also says how much billable time is on no
+invoice, with **Draft an Invoice**.
+
+**Billing** (WP11) is the administrators' alone. **Invoices** (`#billing/invoices`) opens on what is outstanding, overdue
+and paid this month, then a table at every width, 10 a page, filtered by client, status and year and searched by number or
+client; `?filter=outstanding` and `?filter=overdue` are the dashboard's links. **New Invoice** (a client with billing
+details, one of its projects or all, a period) makes a **draft** with the period's billable time that is on no invoice:
+one line a person, project and rate, the minutes × the hourly rate ÷ 60, rounded once. **Add Time** and **Add Fixed Line**
+add to it; removing a line, or one entry behind it, releases the time; **Preview** is the PDF marked DRAFT. **Issue** gives
+the next number of the year (`INV-2026-0001`), the dates and the VAT, and freezes it: **an issued invoice never changes**.
+A mistake is **voided** with a reason (it keeps its number, and its time is free again) and a new invoice issued. **Record
+Payment** takes no more than the balance; a wrong payment is removed with a reason, and an invoice that has payments is
+voided only once they are removed. **E-mail Invoice** sends the PDF to the client's invoice e-mail after a confirmation
+that names it. Paid, part paid and overdue are worked out, never stored, and the invoice's **History** comes from the Audit
+Trail. **Print** on Invoices is the billing report (the invoices the filters match, what is owed by age, the time not yet
+invoiced). **Rates and Billing Details** (`#billing/rates`) holds each client's bill-to text and invoice e-mail and every
+hourly rate with its history; the most specific one valid on an entry's day prices it: the person's on the project, the
+project's, the client's, then the default in Settings. The daily job `billing.overdue` e-mails the administrators the
+invoices that became overdue that day. The currency, VAT, payment terms, number prefix, default rate and the details
+printed on invoices are in **Settings**, Billing: **placeholders until the owner sets them**.
 
 **Printouts** (P1) are PDFs made on the server from D3's approved templates (`src/templates/printouts/`, Handlebars)
 by Chromium (`src/shared/printouts/`, `renderPdf`), and opened in the app's own preview (`js/ui/pdf-preview.js`):
@@ -327,6 +346,8 @@ fake (`demo-Not-A-Real-Pass-7`).
 The demo time (`src/db/seeds/demo/009_time.sql`) is two weeks of working days for `dev1`, `lead1` and `dev2` on
 their projects, billable and not, counted back from the day it is seeded, and a timer running for
 `dev1` on FLT-3.
+The demo billing (`src/db/seeds/demo/010_billing.sql`) is billing details and rates for four of the five clients and an
+invoice in every state (draft, issued, part paid, paid, overdue, void), all invented.
 
 Each has two-step sign-in on, with a fixed demo secret that `src/db/seeds/demo/002_accounts.js` writes (encrypted
 with this machine's vault key, so run `npm run vault:keygen` before `npm run migrate:fresh`). The secrets are listed in
@@ -340,6 +361,6 @@ Playwright walkthroughs, one per module, in `tests/e2e/` (`<module>-walkthrough.
 the screens and every printout in the preview, on desktop and phone, light and dark, and finishes in 5 minutes at
 most. CI runs the rule checks and then every walkthrough on every push (`.github/workflows/ci.yml`); the run's
 summary page says which check or walkthrough failed and why. Run `npm run checks` before pushing. Unit tests that need
-no database live in `tests/unit/` (`node --test tests/unit/`); the vault's access table is proved there row by row, and
-the vault walkthrough runs it too. See
+no database live in `tests/unit/` (`node --test tests/unit/`); the vault's access table is proved there row by row and
+billing's money and rate rules case by case, and their walkthroughs run them too. See
 `docs/waves/README.md`, section 3, and `CONVENTIONS.md`, *CI and deployment*.
