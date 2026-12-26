@@ -1,0 +1,82 @@
+/* The Technical Handbook (K1, from CIRERMS): what the shared printout.css does not hold (cover, contents, part pages, the Markdown
+   drawn as headings, lists, tables, notes and code). Colours and fonts are printout.css's own variables. */
+
+.book { font-size: 9.5pt; line-height: 1.55; }
+
+/* ---- cover ---- */
+.bk-cover { height: 255mm; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; break-after: page; }
+.bk-cover .mark { width: 46mm; height: auto; margin-bottom: 9mm; }
+.bk-cover .org { font-size: 13pt; font-weight: 700; letter-spacing: 0.18em; color: var(--ink); }
+.bk-cover h1 { font-size: 30pt; line-height: 1.15; margin: 4mm 0 0; color: var(--deep); letter-spacing: -0.01em; }
+.bk-cover .rule { width: 34mm; height: 2pt; background: var(--accent); margin: 11mm 0 9mm; }
+.bk-cover .doc { font-size: 20pt; font-weight: 700; color: var(--brand); }
+.bk-cover .set { margin-top: 2mm; font-size: 11pt; color: var(--muted); }
+.bk-cover .for { margin: 14mm 0 0; display: grid; row-gap: 2.2mm; text-align: left; }
+.bk-cover .for div { display: grid; grid-template-columns: 30mm auto; column-gap: 5mm; }
+.bk-cover .for dt { color: var(--muted); font-size: 9.5pt; text-align: right; }
+.bk-cover .for dd { margin: 0; font-weight: 600; font-size: 11pt; }
+
+/* ---- contents ---- */
+.bk-toc { break-after: page; }
+.bk-toc > div { break-inside: avoid; }
+.toc-l1 { margin-top: 3.6mm; font-size: 10.5pt; font-weight: 700; }
+.toc-l2 { margin-left: 5mm; font-size: 9.5pt; font-weight: 600; }
+.toc-l3 { margin-left: 10mm; font-size: 8.6pt; color: var(--muted); }
+.toc-line { display: flex; align-items: baseline; gap: 2mm; color: inherit; text-decoration: none; padding: 0.45mm 0; }
+.toc-line .t { flex: none; max-width: 86%; }
+.toc-line .dots { flex: 1; border-bottom: 1pt dotted var(--muted); transform: translateY(-1mm); min-width: 6mm; }
+.toc-line .pg { flex: none; font-weight: 700; color: var(--brand); font-variant-numeric: tabular-nums; }
+
+/* ---- part and file starts: each on a new page ---- */
+.bk-part, .bk-file { break-before: page; }
+.bk-intro { break-before: auto; }
+.bk-part { padding-top: 22mm; }
+.bk-partno { font-size: 12pt; letter-spacing: 0.2em; text-transform: uppercase; color: var(--brand); font-weight: 700; }
+.bk-parttitle { font-size: 30pt !important; margin: 3mm 0 6mm !important; }
+.bk-blurb { font-size: 11pt; color: var(--muted); max-width: 140mm; margin: 0 0 8mm; }
+.bk-contents { list-style: none; margin: 0; padding: 0; font-size: 10.5pt; }
+.bk-contents li { padding: 1.6mm 0; border-bottom: 0.5pt solid var(--border); }
+.bk-contents a { color: var(--brand); text-decoration: none; font-weight: 600; }
+
+/* ---- headings ---- */
+.bk-h { color: var(--deep); line-height: 1.25; break-after: avoid; }
+.bk-h1 { font-size: 22pt; margin: 1mm 0 4mm; }
+.bk-h2 { font-size: 18pt; margin: 1mm 0 4mm; padding-bottom: 1.5mm; border-bottom: 1.2pt solid var(--brand); }
+.bk-h3 { font-size: 13pt; margin: 8mm 0 2.5mm; padding-bottom: 1mm; border-bottom: 0.5pt solid var(--border); position: relative; }
+.bk-h3::after { content: ""; position: absolute; left: 0; bottom: -0.5pt; width: 14mm; height: 1.4pt; background: var(--accent); }
+.bk-h4 { font-size: 11pt; margin: 6mm 0 2mm; color: var(--ink); }
+.bk-h5 { font-family: var(--font-text); font-size: 10pt; font-weight: 700; margin: 4mm 0 1.5mm; color: var(--ink); padding-left: 2.5mm; border-left: 2.2pt solid var(--accent); }
+
+.bk-intro .bk-h2 { font-size: 14pt; margin-top: 8mm; }
+
+/* ---- text ---- */
+.book p { margin: 0 0 3mm; orphans: 2; widows: 2; }
+.book b { font-weight: 700; }
+.book code { font-family: var(--font-mono); font-size: 8.8pt; background: var(--stripe); padding: 0 0.9mm; border-radius: 1mm; overflow-wrap: anywhere; }
+.book a { color: inherit; text-decoration: none; }
+.book a.xref { color: var(--brand); text-decoration: underline; }
+.book .url { color: var(--muted); font-size: 8.6pt; overflow-wrap: anywhere; }
+.book hr { border: 0; border-top: 0.5pt solid var(--border); margin: 4mm 0; }
+
+/* ---- lists ---- */
+.bk-list { margin: 1mm 0 3.5mm; padding-left: 6mm; }
+.bk-list li { margin: 1mm 0; }
+.bk-list li > p { margin: 0 0 1.5mm; }
+.bk-list .bk-list { margin: 1mm 0 1.5mm; }
+
+/* ---- notes ---- */
+.bk-note { margin: 3mm 0 4mm; padding: 2.4mm 3.4mm; border-left: 2.4pt solid var(--accent); background: var(--note); break-inside: avoid; }
+.bk-note > :last-child { margin-bottom: 0; }
+
+/* ---- code: monospace, wrapped, never cut at the page edge ---- */
+.bk-code { margin: 2mm 0 4mm; padding: 2.4mm 3mm; background: var(--stripe); border: 0.5pt solid var(--border); border-left: 2.2pt solid var(--brand); border-radius: 1mm; font-family: var(--font-mono); font-size: 7.9pt; line-height: 1.42; white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.bk-code code { font: inherit; background: none; padding: 0; border-radius: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.bk-code.keep { break-inside: avoid; }
+
+/* ---- tables: fitted to the page; words break at spaces, never in the middle, unless one is longer than its column ---- */
+.bk-table { margin: 2mm 0 4mm; font-size: 8.4pt; table-layout: auto; width: 100%; }
+.bk-table.mid { font-size: 8pt; }
+.bk-table.dense { font-size: 7.4pt; }
+table.data.bk-table thead th, table.data.bk-table tbody td { overflow-wrap: break-word; word-break: normal; hyphens: manual; }
+table.data.bk-table tbody td code { overflow-wrap: break-word; font-size: 0.92em; }
+table.data.bk-table td p { margin: 0 0 1mm; }
