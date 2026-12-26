@@ -27,7 +27,7 @@ const SIGNED_OUT_KEY = 'ois-signed-out';
 const REASONS = { idle: 'Locked while you were away', manual: 'You locked this session' };
 const ACTIVITY = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'mousemove'];
 // parts of the page hidden while locked
-const HIDDEN = ['shell', 'overlay-root', 'toast-root', 'fab'];
+const HIDDEN = ['shell', 'update-banner', 'overlay-root', 'toast-root', 'fab'];
 const PING_EVERY_MS = 60 * 1000;
 
 let idleMs = 15 * 60 * 1000;

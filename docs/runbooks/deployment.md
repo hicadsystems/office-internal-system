@@ -19,7 +19,8 @@ variables (or `.env` on the host) and with the two key custodians.
 3. **The code**: put the repository in a folder outside `public_html`, for example `~/ois` (cPanel's Git Version
    Control, or upload a zip of `master`). `.env`, `node_modules/` and `storage/` are not in it.
 4. **The Node.js app**: cPanel > Setup Node.js App > Create Application. Node 20 or later; application root `ois`;
-   the application URL; startup file `src/server.js`; mode Production.
+   the application URL; startup file `src/server.js`; mode Production. The URL must be `https://`: browsers install the app
+   (X1), and run its service worker, only over HTTPS.
 5. **Variables** (on the app's page, or in `~/ois/.env`), from `.env.example`:
    - `NODE_ENV=production`
    - `DB_HOST=localhost`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` from step 1
@@ -77,7 +78,8 @@ Restart the app, reload: still signed in); the daily job's e-mail arrives; `chec
 2. Take a backup first: `npm run cron:backup` (the database, photos and logos; it prints the file it made).
 3. Update the code to the new `master` commit, then `npm ci --omit=dev` and `npm run migrate:up`.
 4. Restart the app (the app page's Restart button, or `touch ~/ois/tmp/restart.txt`).
-5. `npm run check:host`, and sign in once.
+5. `npm run check:host`, and sign in once. When anything under `public/` changed, people with the app open see "A new
+   version of the Office Internal System is ready." and press Reload; there is nothing to clear by hand.
 
 ## Rolling back
 

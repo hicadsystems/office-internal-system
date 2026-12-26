@@ -148,6 +148,7 @@ export function listView({ columns = [], load, card: cardOptions = null, onPick 
       if (mine !== token) return;
       rows = [];
       failure = err || new Error('Could not load the list.');
+      status.textContent = '';
       meta = { page: 1, pageSize: PAGE_SIZE, total: 0, totalPages: 1 };
       draw();
       toast((err && err.message) || 'Could not load the list.', 'error');

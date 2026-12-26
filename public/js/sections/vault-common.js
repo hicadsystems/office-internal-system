@@ -124,6 +124,7 @@ export function secretsCard({ title = 'Secrets', note = '', scope, first = null,
       draw();
     } catch (err) {
       body.replaceChildren(emptyState({ icon: 'wifi-off', title: 'Could Not Load', text: err.message || 'The secrets could not be loaded.' }));
+      if (!current) holder.replaceChildren(card({ title, padded: false, body })); // the first page: not Loading for ever
     }
   }
   const pg = pager({ meta: { page: 1, pageSize: 10, total: 0, totalPages: 1 }, onPage: (n) => go(n) });
