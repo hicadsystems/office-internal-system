@@ -360,7 +360,8 @@ CIRERMS's frontend rules apply in full (`CONVENTIONS.md` of CIRERMS, *Frontend*)
   Only the app's own Close, Download PDF and Print buttons.
 - **The installable app** (X1): `public/sw.js` caches only the app's own static files (listed by `src/pwa.js`) and
   **never `/api/`, a PDF, an export or anything from the vault**; pages go network first, with `offline.html` when
-  there is no network; a new deployment shows an update banner with Reload, and the app never reloads itself.
+  there is no network; a new deployment shows an update banner with Reload, and the app never reloads itself. What was
+  built is in *The installable app (X1)*.
 - **The user guide** (G1) opens with Ctrl+H beside any page, and at `#guide`.
 - No other CSS framework and no external CDN.
 
@@ -965,6 +966,30 @@ The vault is the highest-risk module. These rules come from the plan (sections 2
   privilege; a lead's says Yes or No.
 - **Screens**: `js/sections/dashboard.js`; `exportButton({ what, columns, url })` (`js/ui/export-dialog.js`) puts Export and
   its dialog on a list, `url()` reading the filters when Download is pressed.
+
+## The installable app (X1)
+
+- **The list and the version** (`src/pwa.js`, `GET /sw.js`, sent `no-cache`): every script, stylesheet, image and icon under
+  `public/`, by its type, less the two pages and `input.css`. A new static file joins by itself; a PDF, a spreadsheet or any
+  other type never does. The version is the package version and a hash of what the files hold, so a deployment that changes
+  nothing under `public/` shows no banner.
+- **The worker** (`public/sw.js`) stores the list once, when a version installs (passing over the browser's own cache), and
+  never while the app is used. It does not answer for anything outside the list: `/api/`, which every photo, logo, PDF,
+  export and secret is under, goes to the network as if there were no worker. **Never serve such a thing outside `/api/`.**
+- **Pages** (`*.html`) are sent `no-cache`, so a new version's page is seen at once and an old copy never opens offline.
+- **The update banner** (`js/core/pwa.js`): Reload moves its own tab only; another open tab keeps what is typed in it and has
+  its own banner. **Never reload the app from code.**
+- **Offline** (`js/core/offline.js`): the banner follows the browser's offline state. When the connection is back the page
+  draws again if it shows something that could not load, or if Retry was pressed, but never over an open dialog or something
+  typed on the page. A failed load is found by the `wifi-off` icon of its empty state (or the router's `data-load-failed`), so
+  **a list or card that cannot load shows `emptyState({ icon: 'wifi-off', ... })` with the error's message**, and never looks
+  empty or keeps loading.
+- **Signing out** sends the worker `SIGN_OUT` (`clearHeld`): every other cache, and any entry that is not a static file, is
+  deleted. It holds none; the rule is tested by planting one.
+- **Download App** (`accountItems`) shows only while the browser offers to install (`beforeinstallprompt`).
+- **The CSP** is `manifest-src 'self'` and `worker-src 'self'` (no `blob:`; PDF.js's worker is our own file).
+- **The manifest's two colours** are the light `--sidebar` and `--background`; the walkthrough compares them with `tokens.css`.
+  The icons are made from the mark by `npm run icons:pwa` (needs Playwright): run it again if the mark changes.
 
 ## Sprints, time and billing
 

@@ -199,6 +199,23 @@ paged) up to **3,000 lines**; above that it is refused with a message asking for
 **Print** is its Print List (`GET /api/tables/<slug>/print?q=&status=`, the table's view privilege); the other modules
 add theirs as `CONVENTIONS.md`, *Printouts*, says. `npm run check:host` makes one through the same renderer.
 
+**The installable app** (X1): the system opens in its own window, with its own icon, like any other app. It needs the
+site's `https://` address (or `localhost`), and it is still the same system: it needs the server for everything, and **no
+record, photo, PDF, export or secret is kept on the device**.
+
+- **On a desktop** (Chrome or Edge): open the account menu and press **Download App**, or press the install icon at the end
+  of the address bar.
+- **On an Android phone** (Chrome): the account button, then **Download App**; or the browser's menu, then Add to Home
+  screen.
+- **On an iPhone or iPad** (Safari): Share, then **Add to Home Screen**. Safari makes no offer, so Download App does not show.
+
+Download App shows only while the browser offers to install, and not in the installed app. After a deployment, **"A new
+version of the Office Internal System is ready."** shows across the top: **Reload** opens the new version, the cross hides
+the banner until the app is opened again, and nothing reloads by itself. With no network an amber banner says changes
+cannot be saved, a page that cannot load says so and loads again when the connection returns, and the app opened offline
+shows **You Are Offline** until the server answers. While developing, a changed file under `public/` is a new version too:
+press Reload in the banner, or tick *Update on reload* in the browser's developer tools (Application, Service workers).
+
 ## 2. Tech stack
 
 | Layer | Choice |
