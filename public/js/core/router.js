@@ -65,7 +65,7 @@ export function startRouter({ routes, outlet, onRouteActivated }) {
       else cleanup();
     } catch (err) {
       if (token !== navCounter) return;
-      page.replaceChildren(el('div', { className: 'rounded-card border border-error/30 bg-error-soft p-5 text-sm text-error' }, [
+      page.replaceChildren(el('div', { className: 'rounded-card border border-error/30 bg-error-soft p-5 text-sm text-error', dataset: { loadFailed: '' } }, [
         el('p', { className: 'mb-1 font-semibold', text: 'Unable to Load This Page' }),
         el('p', { text: err.message || 'Unexpected error.' }),
       ]));
