@@ -231,7 +231,7 @@ it inactive instead. **Print** is the table's Print List (D3's `static-table-lis
 - **Back to Guide**: a chip at the bottom of a page opened from the guide.
 - **The dashboard** shows where WP12's tiles sit (active projects, renewals due, recent deployments, works done) in
   D1's look. WP12 designs the tiles themselves.
-  (Owner, 10/12/2026: the dashboard stays exactly as the demo shows it now; package D6 revisits it at the end.)
+  (D6 redesigned it at the end of the project: *The dashboard (WP12, redesigned by D6)*.)
 
 ## Questions the plan did not answer (what the demo assumes)
 
@@ -535,32 +535,40 @@ Three pages in the Vault's tabs, for administrators; **never a secret value on a
   starts again at Never), and a row whose holder is no longer an active administrator shows a warning to name a new
   one.
 
-### The dashboard (WP12)
+### The dashboard (WP12, redesigned by D6)
 
-> **Kept as it is (owner, 10/12/2026).** WP12 builds the dashboard as this section and the demo show it now. Package D6,
-> the project's last, revisits it (see `docs/waves/wave-6-guide-and-handbook.md`).
+> **Redesigned at the end of the project (package D6).** The aim is a calm screen that does not "unsettle the eyes". The
+> owner settled two points on 26/12/2026: Recent Deployments and Renewals stay side by side, five rows each with **View
+> All**; the lists My Sprints and My Tasks Due Soon go, and the cards Active Sprints and My Open Tasks stand for them.
 
-Every tile of the WP12 brief, each opening its filtered list (a `?filter=` on the page's address; the list shows a
-strip naming the filter, with **Clear Filter**). It is two dense surfaces, not a stack of cards: **At a Glance** for
-everyone (active projects, renewals due, deployments in 7 days, my open tasks, my overdue tasks, my hours this week)
-and **Administrators** (secrets not rotated in 180 days, the last restore drill, billable hours not invoiced, the amount
-outstanding, the overdue invoices). Both are six or five tiles across on a desktop, three on a tablet and **two across
-on a phone**; a tile that does not fit shortens its label. Under them are short lists (my sprints with days left and
-points done against committed, renewals due, recent deployments, my tasks due soon). A tile shows only to a person who
-may open what it counts, so a **Developer's dashboard has no administrators' surface** and no billing tile.
+Three parts, each figure opening its filtered list (a `?filter=` on the page's address; the list shows a strip naming the
+filter, with **Clear Filter**):
 
-| Tile | Opens |
-|---|---|
-| Active Projects | Projects, filtered to the Active category |
-| Renewals Due | Domains, due within 30 days (the strip links Servers, filtered the same way) |
-| Deployments | Projects deployed in the last 7 days |
-| My Open Tasks, My Overdue Tasks | My Tasks, open or overdue |
-| My Hours This Week | My Time |
-| My Sprints (list) | Backlog and Sprints |
-| Secrets Not Rotated | Vault, secrets older than the rotation setting (company secrets too) |
-| Last Restore Drill | Restore Drill and Keys |
-| Billable, Not Invoiced | Team Time, billable and not on an invoice |
-| Outstanding, Overdue Invoices | Invoices, outstanding or overdue |
+1. **Four main tiles**: Active Projects, Renewals Due, Deployments, Works Done. Four across, two across on a phone. The
+   figures are never coloured; Renewals Due's small line turns amber when something is past its date.
+2. **At a glance**: one row of small cards that scrolls sideways **in its own container** (the page never does). A phone
+   swipes it and the next card peeks in; a desktop has two arrows and a fade at each edge that holds more, and neither when
+   every card fits (the cards then share the width). A card is as wide as its text needs, so an amount is never cut off. **A card that needs attention comes first**, and only its icon and its
+   small line are coloured: red for late work and money, amber for the rest. With nothing late the row is neutral.
+   Everyone has My Open Tasks, Active Sprints and My Hours This Week; administrators also have the five below them.
+3. **Recent Deployments** and **Renewals**, side by side from 1000 px and stacked below it, five rows each.
+
+A tile, card or list shows only to a person who may open what it counts, so a **Developer has no administrators' card** and
+no billing figure.
+
+| Tile or card | Opens | Needs attention when |
+|---|---|---|
+| Active Projects | Projects, filtered to the Active category | |
+| Renewals Due | Domains, due within 30 days (the strip links Servers, filtered the same way) | one is past its date |
+| Deployments | Projects deployed in the last 7 days | |
+| Works Done | Works Done | |
+| My Open Tasks | My Tasks, open (the overdue ones included) | one is overdue |
+| Active Sprints | Backlog and Sprints, the projects I belong to | |
+| My Hours This Week | My Time | |
+| Secrets Not Rotated | Vault, secrets older than the rotation setting (company secrets too) | there is one |
+| Last Restore Drill | Restore Drill and Keys | a drill is due |
+| Unbilled Hours | Team Time, billable and not on an invoice | |
+| Outstanding Amount, Overdue Invoices | Invoices, outstanding or overdue | an invoice is overdue |
 
 ### The menu folds by itself (owner, 10/12/2026)
 
