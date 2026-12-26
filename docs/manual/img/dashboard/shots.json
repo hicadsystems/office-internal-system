@@ -1,7 +1,7 @@
 {
   "dashboard-administrators-tiles": {
-    "spec": "bf539f8e243f87db",
-    "source": "890026a4c40c712f",
+    "spec": "b10e1e4c05805d5b",
+    "source": "f14bff280abcb492",
     "devices": [
       "desktop",
       "phone"
@@ -24,8 +24,8 @@
     ]
   },
   "dashboard-overview": {
-    "spec": "5e21fad88ac75f2d",
-    "source": "890026a4c40c712f",
+    "spec": "3a4d4d13796cf4ba",
+    "source": "f14bff280abcb492",
     "devices": [
       "desktop",
       "phone"

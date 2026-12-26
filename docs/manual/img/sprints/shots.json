@@ -1,7 +1,7 @@
 {
   "sprints-backlog-page": {
     "spec": "b1bef267cea4b219",
-    "source": "9ffb8a3bfd19fd94",
+    "source": "3effbce1d9672577",
     "devices": [
       "desktop",
       "phone"
@@ -9,7 +9,7 @@
   },
   "sprints-complete-dialog": {
     "spec": "0cec1f2bc99724c1",
-    "source": "9ffb8a3bfd19fd94",
+    "source": "3effbce1d9672577",
     "devices": [
       "desktop",
       "phone"
@@ -17,7 +17,7 @@
   },
   "sprints-dialog": {
     "spec": "ca3cf329e6667673",
-    "source": "9ffb8a3bfd19fd94",
+    "source": "3effbce1d9672577",
     "devices": [
       "desktop",
       "phone"
@@ -25,7 +25,7 @@
   },
   "sprints-move-dialog": {
     "spec": "522cf28f777b6c3c",
-    "source": "9ffb8a3bfd19fd94",
+    "source": "3effbce1d9672577",
     "devices": [
       "desktop",
       "phone"
@@ -33,7 +33,7 @@
   },
   "sprints-new-form": {
     "spec": "327100704a171bb0",
-    "source": "9ffb8a3bfd19fd94",
+    "source": "3effbce1d9672577",
     "devices": [
       "desktop",
       "phone"

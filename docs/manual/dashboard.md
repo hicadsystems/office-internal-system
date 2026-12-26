@@ -11,24 +11,30 @@ The Dashboard opens when you sign in. It shows what is active, what is due and w
 
 ![The Dashboard](shot:dashboard-overview)
 
-**At a Glance** holds these figures. You see the ones for the screens you may open.
+Four large figures open the page. You see the ones for the screens you may open.
 
 | Figure | What it counts |
 | --- | --- |
 | {needs="projects.list view"} **Active Projects** | Projects being worked on now, with how many projects there are in all. |
 | {needs="hosting.domains view"} **Renewals Due** | Domains, SSL certificates and servers that renew in the next 30 days, or are past their date. A domain and its certificate count as two. |
 | {needs="projects.list view"} **Deployments** | Deployments logged in the last 7 days. |
-| {needs="tasks.list view"} **My Open Tasks** | Tasks assigned to you and not done. |
-| {needs="tasks.list view"} **My Overdue Tasks** | Those past their due date. |
+| {needs="projects.works-done view"} **Works Done** | Completed projects, with how many were completed this year. |
+
+Under them is **At a glance**, a row of small cards. On a phone, swipe it. On a computer, press the arrows above it when there are more cards than fit.
+
+| Card | What it counts |
+| --- | --- |
+| {needs="tasks.list view"} **My Open Tasks** | Tasks assigned to you and not done, and how many are overdue. |
+| {needs="sprints.backlog view"} **Active Sprints** | Sprints running now in your projects, and when the next one ends. |
 | {needs="time.mine view"} **My Hours This Week** | Time you logged since Monday, and how much of it is billable. |
 
-Under the figures are four short lists: **My Sprints**, **My Tasks Due Soon**, **Recent Deployments** and **Renewals Due**. Press a row to open what it names.
+A card that needs attention comes first and has a coloured icon: amber for soon, red for late. When nothing is late, no card is coloured.
 
-An amber figure needs attention soon. A red one is late.
+At the bottom are the five latest **Recent Deployments** and the five soonest **Renewals**. Press a row to open what it names, or **View All** for the list.
 
 ### Open the list behind a figure {#dashboard-open-figure}
 
-1. Press the figure. Its list opens, already filtered.
+1. Press the figure or the card. Its list opens, already filtered.
 2. Read the blue strip above the list. It says what the list is filtered to.
 3. Press **Clear Filter** in the strip to see the whole list.
 
@@ -41,7 +47,7 @@ An amber figure needs attention soon. A red one is late.
 
 ## The Administrators' Figures {#dashboard-administrators screen=dashboard.home needs="billing.invoices view, vault.operations view"}
 
-Administrators see a second row of figures. Nobody else is sent them.
+Administrators have five more cards in **At a glance**. Nobody else is sent them.
 
 ![The administrators' figures](shot:dashboard-administrators-tiles)
 
@@ -49,8 +55,8 @@ Administrators see a second row of figures. Nobody else is sent them.
 | --- | --- | --- |
 | **Secrets Not Rotated** | Secrets whose value has not changed for longer than the company allows. | The [Vault](#vault), filtered |
 | **Last Restore Drill** | When a backup was last proved to work. | [Restore Drill and Keys](#vault/operations) |
-| **Billable, Not Invoiced** | Billable time that is on no invoice yet. | [Team Time](#time/team), filtered |
-| **Outstanding** | What clients still owe on issued invoices. | [Invoices](#billing/invoices), filtered |
+| **Unbilled Hours** | Billable time that is on no invoice yet. | [Team Time](#time/team), filtered |
+| **Outstanding Amount** | What clients still owe on issued invoices. | [Invoices](#billing/invoices), filtered |
 | **Overdue Invoices** | How many invoices are past their due date, and the amount late. | [Invoices](#billing/invoices), filtered |
 
 ## Exporting a List {#dashboard-exports}
@@ -83,8 +89,8 @@ open: #dashboard
 as: lead1
 crop: #app-main
 marks:
-  1: css [data-tile="My Open Tasks"] | A figure: press it to open its list
-  2: css [data-list="My Sprints"] | A short list: press a row to open it
+  1: css [data-tile="Active Projects"] | A figure: press it to open its list
+  2: css [data-glance-row] [data-tile]:first-child | A card: the ones that need attention come first
 ```
 
 ```shot dashboard-filter-strip
@@ -99,9 +105,9 @@ marks:
 ```shot dashboard-administrators-tiles
 open: #dashboard
 as: admin
-crop: #app-main section:has([data-surface="Administrators"])
+crop: #app-main section:has([data-glance-row])
 marks:
-  1: css [data-tile="Overdue Invoices"] | A red figure is late
+  1: css [data-tile="Overdue Invoices"] | A red card is late
 ```
 
 ```shot dashboard-export-dialog
