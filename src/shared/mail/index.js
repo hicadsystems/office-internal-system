@@ -3,7 +3,8 @@
 /*
  * Mail: the one place the app sends an e-mail.
  *
- *   send({ to, subject, text, html })   sends it, or (no SMTP_HOST, development) writes it to MAIL_DIR
+ *   send({ to, subject, text, html, attachments })   sends it, or (no SMTP_HOST, development) writes it to MAIL_DIR;
+ *                                       attachments (WP11, an invoice's PDF): [{ filename, content (a Buffer), contentType }]
  *   describe()                          one line saying where mail goes, for the start-up log
  *
  * With no SMTP_HOST, development writes each message as an .eml file under MAIL_DIR (default
@@ -50,8 +51,8 @@ function describe() {
 }
 
 /** Sends a message; resolves { sent: true } or { sent: false, reason }. Never throws on a send problem. */
-async function send({ to, subject, text, html }) {
-  const message = { from: config.mail.from, to, subject, text, html };
+async function send({ to, subject, text, html, attachments }) {
+  const message = { from: config.mail.from, to, subject, text, html, ...(attachments ? { attachments } : {}) };
   try {
     if (configured()) {
       await smtpTransport().sendMail(message);

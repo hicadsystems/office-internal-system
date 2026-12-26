@@ -411,7 +411,8 @@ module.exports = {
   `billing.payment_days`, `billing.invoice_prefix`, `billing.default_rate`, `billing.company_details`,
   `billing.payment_details`), added by a package's seed with `INSERT IGNORE` and shown on the Settings page.
   `settings.groups.js` lists each group's settings with a unit and limits; most are whole numbers, and a time zone
-  (unit `zone`, an IANA name such as `Africa/Lagos`, checked against the zones Node knows) is the one text kind. WP2
+  (unit `zone`, an IANA name such as `Africa/Lagos`, checked against the zones Node knows) is text, and so are WP11's
+  kinds (`TEXT_KINDS`: `currency`, `percent`, `prefix`, `money`, which may be empty, and `lines`). WP2
   added the **System** group (`system.time_zone`, placeholder `Africa/Lagos`) and `vault.drill_days` (90, D5) to the
   **Vault** group, where WP6 added `vault.reauth_minutes` (15), `vault.reveals_per_hour` (30, unit `reveals`) and
   `vault.rotation_days` (180).
@@ -899,6 +900,49 @@ The vault is the highest-risk module. These rules come from the plan (sections 2
   sprint report's Time Logged and each done task's Time (`sprints.printouts.js`) are the time on the sprint's tasks from
   its start to its end (or the day it closed, if later), from `time.service.minutesOnTasks`.
 - Time shows as `h:mm` everywhere (whole minutes underneath); dates `dd/mm/yyyy`.
+
+## Billing (WP11)
+
+- **Tables** (block `11`): `ref_payment_method` (a Static Table; `TRANSFER` is its system row), `billing_clients` (one row a
+  client: bill-to text, one invoice e-mail), `billing_rates` (a client, a project, or a person on a project, never two,
+  kept by a CHECK; `hourly_rate`, `valid_from`; its end is the day before the next one of the same scope, never stored),
+  `invoices`, `invoice_lines`, `invoice_payments` and `invoice_sequences` (one row a year). `time_entries` gains the foreign
+  key on `invoice_id`, and `invoice_line_id`, written by Issue: the frozen line an entry was billed on, so the appendix
+  prints the rate it was billed at. Seed `010_billing.sql`: the payment methods and the seven `billing.*` settings, all
+  placeholders, and **no grant**; demo data in `src/db/seeds/demo/010_billing.sql`.
+- **Money**: the pool answers a `DECIMAL` as a JavaScript number, so `billing.repo.js` never selects an amount as it is: it
+  casts it to whole minor units in SQL (`MINOR(...)`) and writes the text `money.toDecimal` gives. `billing.money.js` holds
+  every calculation (BigInt products, one rounding, half up), proved by `tests/unit/billing-money.test.js`. **Amounts in an
+  answer are whole minor units; in a request they are the typed text** (`'1,250.50'`), read by `money.toMinor`.
+- **A draft** stores its client, project, period and fixed lines, and nothing worked out: its time lines and totals are
+  computed from its entries, today's rates and settings each time it is read, so a rate added late prices it at once. A time
+  line's key (`t<person>-<project>-<rate>`) names it in a request. An entry with no rate is a line with no amount.
+- **Issue** locks the invoice first, prices the draft again, refuses it with no line (409 `NO_LINES`), an entry with no rate
+  (409 `NO_RATE`, naming up to five) or a total other than the one confirmed (`expectedTotal`, 409 `DRAFT_CHANGED`), writes the
+  time lines, takes the number and freezes the currency, VAT, totals, bill-to text and the company's and payment details. The
+  year's sequence row is made and locked by an upsert, then read `FOR UPDATE`, so two Issues at once wait, never deadlock.
+- **After Issue** every draft action answers 409 `NOT_A_DRAFT`. **Void** needs a reason and no payments (409
+  `HAS_PAYMENTS`: remove them first, each with its reason), keeps the number and lines and releases the time. A payment is
+  checked against the balance under the invoice's lock. `stateOf` in the service, and `STATES` in the repo for the filters,
+  are the only places that decide paid, part paid and overdue; change them together.
+- **Adding time**: all of the chosen entries or none; one on another invoice is 409 `ENTRY_INVOICED`. The entries' rows are
+  locked, so two drafts never take the same one. Releasing is `repo.release`; nothing else clears `invoice_id`.
+- **Audit**: `ISSUE`, `VOID` and `EMAIL` are actions of their own; `invoices` `'<id>'`, `invoice_lines` and
+  `invoice_payments` `'<invoiceId>/<id>'`, `billing_clients` `'<clientId>'`, `billing_rates` `'<id>'`. The History table reads
+  these rows (`historyPage`), so their field names are part of the screen.
+- **API** (`/api/billing`): `billing.routes.js` lists every route. `billing.invoices`: view, add (New Invoice), edit (lines,
+  time, payments, e-mail), delete (a draft, a wrong payment), approve (Issue, Void); `billing.rates`: view, edit.
+- **E-mail**: `mail.send` takes `attachments`. The request names the address the person confirmed (409 `ADDRESS_CHANGED` when
+  the client's is another by then); a failure is 502 `MAIL_FAILED` and changes nothing.
+- **The daily job** `billing.overdue` tells the active administrators of the invoices due the day before with a balance; after
+  days it did not finish, those days' too (from the last `job_runs` row that did).
+- **Printouts** (`billing.printouts.js`): `invoice` (`GET /invoices/:id/print`, the PDF E-mail Invoice attaches) and
+  `billing-report` (`GET /invoices/print`, the list's filters, also `from` and `to`). `billing.payment_details` is printed as
+  facts, one `Label: value` a line.
+- **Screens**: `billing-invoices.js` (the page), `billing-invoice.js` (`openInvoice`, `openNewInvoice`: Team Time uses it
+  too), `billing-rates.js` and `billing-common.js` (`pagedTable`: a table in a dialog, 10 rows a page from the server). The kit
+  gained `ui/summary-strip.js` and `listView` **with no `card`**: the table at every width, its columns taking `w`, `right`,
+  `phone: false` and `narrow: false`.
 
 ## Sprints, time and billing
 

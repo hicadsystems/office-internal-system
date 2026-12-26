@@ -198,7 +198,9 @@ async function apiChecks(pages, db) {
 
   section('An entry on an invoice never changes');
   const billed = await call(member, 'POST', '/api/time/entries', entry({ note: `${TAG} invoiced` }));
-  await db.query('UPDATE time_entries SET invoice_id = 999999 WHERE id = ?', [billed.body.data.id]);
+  // a real draft: invoice_id has had its foreign key since billing (WP11)
+  const [draft] = await db.query('INSERT INTO invoices (client_id, project_id, period_from, period_to) SELECT client_id, id, ?, ? FROM projects WHERE id = ?', [addDays(today, -30), today, fleet.id]);
+  await db.query('UPDATE time_entries SET invoice_id = ? WHERE id = ?', [draft.insertId, billed.body.data.id]);
   const bid = billed.body.data.id;
   const tries = [
     await call(member, 'PUT', `/api/time/entries/${bid}`, entry({ minutes: 31 })),

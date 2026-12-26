@@ -4,13 +4,15 @@
  * and the description under it. Edit opens a dialog (a bottom sheet on a phone) with the group's
  * values; the server checks them, a confirmation states what changes, a toast follows. A change takes
  * effect at once. With no setting yet (S0), the page says so. A time zone (unit 'zone', WP2) is a name such as
- * Africa/Lagos, typed in its own field; the server checks it is one it knows.
+ * Africa/Lagos, typed in its own field; the server checks it is one it knows. So are WP11's text kinds (a currency, a
+ * percentage, a prefix, an amount that may be empty, several lines of text), which the server checks too.
  *
  *   mountAdminSettings(outlet, { info })      (the page's `view` in core/nav.js)
  */
 import { api } from '../core/api.js';
 import { can } from '../core/access.js';
-import { h } from '../ui/html.js';
+import { h, cx } from '../ui/html.js';
+import { INPUT } from '../ui/classes.js';
 import { pageHeader } from '../ui/page-header.js';
 import { card } from '../ui/card.js';
 import { button } from '../ui/button.js';
@@ -22,7 +24,14 @@ import { toast } from '../ui/toast.js';
 import { emptyState } from '../ui/empty-state.js';
 
 const UNIT = { minutes: ['minute', 'minutes'], hours: ['hour', 'hours'], days: ['day', 'days'], count: ['', ''], tries: ['try', 'tries'], reveals: ['reveal', 'reveals'] };
-const withUnit = (value, unit) => (unit === 'zone' ? String(value) : `${value} ${(UNIT[unit] || ['', ''])[Number(value) === 1 ? 0 : 1]}`.trim());
+const TEXT = ['zone', 'currency', 'percent', 'prefix', 'money', 'lines']; // typed as text, not a whole number
+const withUnit = (value, unit) => (unit === 'percent' ? `${value}%` : TEXT.includes(unit) ? String(value) || 'Not set' : `${value} ${(UNIT[unit] || ['', ''])[Number(value) === 1 ? 0 : 1]}`.trim());
+
+function textArea(i) {
+  const t = h('textarea', { name: i.key, rows: '3', maxlength: '500', className: cx(INPUT, 'phone:h-auto') });
+  t.value = i.value === null ? '' : String(i.value);
+  return t;
+}
 
 export async function mountAdminSettings(outlet, { info } = {}) {
   let groups = (await api.get('/api/settings')).data;
@@ -50,10 +59,13 @@ export async function mountAdminSettings(outlet, { info } = {}) {
   function openEdit(g) {
     const form = h('form', { className: 'space-y-3', novalidate: true, autocomplete: 'off' }, g.items.map((i) => field({
       label: i.label,
-      hint: i.unit === 'zone'
+      optional: !!i.optional,
+      hint: TEXT.includes(i.unit)
         ? (i.help || i.description || '')
         : `${i.min} to ${i.max} (${(UNIT[i.unit] || ['', ''])[1]}). ${i.help || i.description || ''}`.trim(),
-      control: i.unit === 'zone'
+      control: i.unit === 'lines'
+        ? textArea(i)
+        : TEXT.includes(i.unit)
         ? textInput({ name: i.key, value: i.value === null ? '' : String(i.value), maxlength: 64, autocomplete: 'off', spellcheck: 'false' })
         : textInput({ name: i.key, value: i.value === null ? '' : String(i.value), inputmode: 'numeric', maxlength: 4, autocomplete: 'off' }),
     })));
@@ -69,10 +81,10 @@ export async function mountAdminSettings(outlet, { info } = {}) {
       const changes = [];
       for (const i of g.items) {
         const v = (form.querySelector(`[name="${CSS.escape(i.key)}"]`).value || '').trim();
-        if (i.unit === 'zone') {
-          if (!v) { errors[i.key] = 'Enter a time zone name such as Africa/Lagos.'; continue; }
+        if (TEXT.includes(i.unit)) {
+          if (!v && !i.optional) { errors[i.key] = i.unit === 'zone' ? 'Enter a time zone name such as Africa/Lagos.' : 'Enter a value.'; continue; }
           values[i.key] = v;
-          if (v !== String(i.value)) changes.push(`${i.label}: ${i.value} to ${v}`);
+          if (v !== String(i.value)) changes.push(i.unit === 'lines' ? i.label : `${i.label}: ${withUnit(i.value, i.unit)} to ${withUnit(v, i.unit)}`);
           continue;
         }
         if (!/^\d+$/.test(v)) { errors[i.key] = 'Enter a whole number.'; continue; }
@@ -119,7 +131,7 @@ export async function mountAdminSettings(outlet, { info } = {}) {
   // label and value rows (facts); the description sits under each value
   function body(g) {
     return h('div', { dataset: { group: g.key } }, [legend(g), facts(g.items.map((i) => [i.label, h('div', { dataset: { setting: i.key } }, [
-      h('div', { className: 'font-medium', dataset: { value: '' }, text: i.value === null ? 'N/A' : withUnit(i.value, i.unit) }),
+      h('div', { className: i.unit === 'lines' ? 'whitespace-pre-line font-medium' : 'font-medium', dataset: { value: '' }, text: i.value === null ? 'N/A' : withUnit(i.value, i.unit) }),
       i.help || i.description ? h('p', { className: 'mt-0.5 text-xs text-muted-foreground', text: i.help || i.description }) : null,
     ])]))]);
   }

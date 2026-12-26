@@ -10,6 +10,7 @@ export { button, buttonClass, actionGroup, BUTTON } from './button.js';
 export { pageHeader } from './page-header.js';
 export { card } from './card.js';
 export { statTile } from './stat-tile.js';
+export { summaryStrip } from './summary-strip.js';
 export { pill, pillClass, PILL } from './pill.js';
 export { avatar, initialsOf, projectInitials } from './avatar.js';
 export { facts } from './facts.js';

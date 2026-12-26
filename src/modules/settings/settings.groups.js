@@ -9,8 +9,11 @@
  *   label    plain English, as the page shows it
  *   unit     a key of LIMITS: 'minutes' | 'hours' | 'days' | 'count' | 'tries' | 'reveals'; or 'zone' for a time zone (an IANA
  *            name such as Africa/Lagos, checked against the zones Node knows; made with zoneItem)
+ *            or one of the text kinds of WP11 (TEXT_KINDS below, made with textItem): 'currency' (three capitals), 'percent'
+ *            (0 to 100, at most two decimals), 'prefix' (an invoice number's start), 'money' (an amount, or empty for none)
+ *            and 'lines' (up to 500 characters over several lines)
  *   min,max  the whole numbers allowed (from LIMITS unless given; none for a zone)
- *   help     what the number does, in plain words (shown under the value and in the Edit dialog)
+ *   help     what the value does, in plain words (shown under the value and in the Edit dialog)
  *   after    (optional) atLeast or above: the key whose value this one must not be below or must exceed
  *
  * A group may also carry `legend`: a few plain sentences shown above its settings.
@@ -22,6 +25,19 @@ const LIMITS = { minutes: [1, 1440], hours: [1, 720], days: [1, 3650], count: [1
 
 const item = (key, label, unit, help, rule = {}) => ({ key, label, unit, min: LIMITS[unit][0], max: LIMITS[unit][1], help, ...rule });
 const zoneItem = (key, label, help) => ({ key, label, unit: 'zone', help });
+
+/**
+ * The kinds of setting that are not a whole number (WP11): check(text) returns the value to keep, or null when it is not one;
+ * `error` says what is wanted. An `optional` kind may be empty. No amount or percentage ever passes through a float.
+ */
+const TEXT_KINDS = {
+  currency: { check: (v) => (/^[A-Za-z]{3}$/.test(v) ? v.toUpperCase() : null), error: 'Enter a three-letter code such as NGN.' },
+  percent: { check: (v) => (/^(100(\.0{1,2})?|\d{1,2}(\.\d{1,2})?)$/.test(v) ? v : null), error: 'Enter a percentage from 0 to 100, with at most two decimals.' },
+  prefix: { check: (v) => (/^[A-Za-z0-9]{1,10}$/.test(v) ? v.toUpperCase() : null), error: 'Enter 1 to 10 letters or digits.' },
+  money: { optional: true, check: (v) => { const t = v.replace(/,/g, ''); return /^\d{1,12}(\.\d{1,2})?$/.test(t) && !/^0+(\.0+)?$/.test(t) ? t : null; }, error: 'Enter an amount above zero with at most two decimals, or leave it empty.' },
+  lines: { check: (v) => (v.length <= 500 ? v : null), error: 'Enter up to 500 characters.' },
+};
+const textItem = (key, label, unit, help) => ({ key, label, unit, optional: !!TEXT_KINDS[unit].optional, help });
 
 const GROUPS = [
   // WP1: the lockout after failed sign-ins (seeded by 002_accounts.sql)
@@ -73,6 +89,21 @@ const GROUPS = [
         'A time entry for a day longer ago than this is added, changed or deleted only by an administrator.'),
     ],
   },
+  // WP11: the invoices' values (seeded by 010_billing.sql; src/modules/billing/billing.common.js reads them). An issued
+  // invoice keeps what was set when it was issued. Labels as the demo's Billing group, and the company's details.
+  {
+    key: 'billing',
+    label: 'Billing',
+    items: [
+      textItem('billing.currency', 'Currency', 'currency', 'One currency for every invoice.'),
+      textItem('billing.tax_rate', 'VAT', 'percent', 'Applied to the subtotal, rounded once.'),
+      item('billing.payment_days', 'Payment terms', 'days', 'The due date is the issue date plus this.'),
+      textItem('billing.invoice_prefix', 'Invoice prefix', 'prefix', 'Numbers read INV-2026-0001: one sequence a year, never reused.'),
+      textItem('billing.default_rate', 'Default hourly rate', 'money', 'Used when no person, project or client rate applies. Empty: an entry with no rate stops Issue.'),
+      textItem('billing.company_details', 'Company details on invoices', 'lines', 'The company\'s name on the first line, then how to reach it.'),
+      textItem('billing.payment_details', 'Payment details on invoices', 'lines', 'Printed under How to Pay, one item a line: Bank: ..., Account Name: ..., Account Number: ...'),
+    ],
+  },
   // WP2: the company's time zone (seeded by 003_lookups.sql); the printouts' footer prints its time in it
   {
     key: 'system',
@@ -84,4 +115,4 @@ const GROUPS = [
   },
 ];
 
-module.exports = { GROUPS, LIMITS, item, zoneItem };
+module.exports = { GROUPS, LIMITS, TEXT_KINDS, item, zoneItem, textItem };

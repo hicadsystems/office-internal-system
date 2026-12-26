@@ -40,7 +40,7 @@ const DEV = { username: 'dev1', password: 'Dev12345' };
 const TAG = String(Date.now()).slice(-6);
 const CODE = (s) => `WT${TAG}_${s}`;
 const TABLES = ['project-statuses', 'project-types', 'engagement-types', 'environment-types', 'deployment-statuses',
-  'tech-stack', 'task-statuses', 'task-types', 'task-priorities'];
+  'tech-stack', 'task-statuses', 'task-types', 'task-priorities', 'payment-methods'];
 const USAGE_TABLE = `wt_usage_${TAG}`;
 const RESTORE_DB = `${process.env.DB_NAME || 'ois'}_wt${TAG}`;
 const STORAGE = path.join(ROOT, 'storage');
@@ -101,8 +101,8 @@ async function api(page, db) {
   check(off.status === 200 && off.body.data.is_active === 0 && off.body.data.sort_order === 7, 'it is made inactive (an empty order keeps its place)');
   check(!lookups.taskTypes.some((x) => x.id === row.id) && lookups.inactive.taskTypes.some((x) => x.id === row.id),
     'the dropdowns leave it out, and keep it apart for the records that hold it');
-  check(Object.keys(lookups).filter((k) => k !== 'inactive').length === 9 && lookups.environmentTypes.every((x) => 'is_production' in x)
-    && lookups.projectStatuses.every((x) => x.category), 'the dropdown lists carry all nine tables, with the categories and Production');
+  check(Object.keys(lookups).filter((k) => k !== 'inactive').length === 10 && lookups.environmentTypes.every((x) => 'is_production' in x)
+    && lookups.projectStatuses.every((x) => x.category), 'the dropdown lists carry all ten tables, with the categories and Production');
 
   section('In use: refused, then deleted once nothing holds it');
   await db.query(`CREATE TABLE ${USAGE_TABLE} (id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, task_type_id INT UNSIGNED NOT NULL,

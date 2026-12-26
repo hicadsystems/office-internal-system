@@ -35,6 +35,7 @@ import { toast } from '../ui/toast.js';
 import { onLayout } from '../ui/media.js';
 import { rowTooltip } from './admin-common.js';
 import { currentTimer, timerClock } from '../shell/timer-chip.js';
+import { openNewInvoice } from './billing-invoice.js';
 import {
   hm, loadTimeMeta, openLogTime, openEntry, startTimer, stopTimer, printTimesheet, personLine, projectLine,
 } from './time-common.js';
@@ -394,13 +395,19 @@ export async function mountTeamTime(outlet, { info, query = {} } = {}) {
         totalsCard('By Project', s.byProject, (r) => projectLine(r.project)),
       ]));
     }
-    // D5: billable time not yet on an invoice, for those who draft invoices (billing, WP11, adds Draft an Invoice)
+    // D5: billable time not yet on an invoice, and the way to a draft with it, for those who draft invoices (WP11)
     const u = s && s.unbilled;
     if (u && u.entries && can('billing.invoices', 'view')) {
       note.replaceChildren(h('div', { className: 'mb-3 flex flex-wrap items-center gap-3 rounded-card border border-border/70 bg-subtle px-4 py-3 text-sm' }, [
         icon('hourglass', 'icon flex-none text-muted-foreground'),
         h('span', { className: 'min-w-[13rem] flex-1' }, [h('b', { text: `${hm(u.minutes)} billable hours` }), ` in ${u.entries} ${u.entries === 1 ? 'entry is' : 'entries are'} not on an invoice.`]),
         unbilled ? null : button({ label: 'Show Them', icon: 'funnel', href: '#time/team?filter=unbilled' }),
+        can('billing.invoices', 'add') ? button({
+          label: 'Draft an Invoice',
+          icon: 'receipt',
+          variant: 'primary',
+          onClick: () => openNewInvoice({ projectId: tb.values().projectId, from: range.from, to: range.to, onChanged: () => lv.reload() }),
+        }) : null,
       ]));
     } else {
       note.replaceChildren();

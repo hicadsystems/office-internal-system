@@ -13,7 +13,7 @@
  *
  *   actor     who did it: { userId, username, ip, userAgent } (req.actor, set by requireAuth)
  *   action    INSERT | UPDATE | DELETE | SIGN IN | SIGN OUT | LOCK | UNLOCK | SIGN IN FAILED | LOCKOUT
- *             | PHOTO_SET | PHOTO_REMOVE | LOGO_SET | LOGO_REMOVE (and the vault's own, below)
+ *             | PHOTO_SET | PHOTO_REMOVE | LOGO_SET | LOGO_REMOVE | ISSUE | VOID | EMAIL (and the vault's own, below)
  *   table     the table changed (null for session events)
  *   recordId  the record's key: a row id, a username
  *   before    the row before the change (UPDATE, DELETE)
@@ -29,11 +29,13 @@
 // WP1: a refused sign-in (SIGN IN FAILED), an account locked by too many of them (LOCKOUT), and a profile photo set,
 // replaced or removed (PHOTO_SET, PHOTO_REMOVE)
 // WP3: a project's logo set, replaced or removed (LOGO_SET, LOGO_REMOVE)
+// WP11: an invoice issued, voided or e-mailed (ISSUE, VOID, EMAIL)
 const ACTIONS = Object.freeze([
   'INSERT', 'UPDATE', 'DELETE', 'SIGN IN', 'SIGN OUT', 'LOCK', 'UNLOCK',
   'REVEAL', 'GRANT', 'REVOKE', 'WIPE', 'ROTATE',
   'SIGN IN FAILED', 'LOCKOUT', 'PHOTO_SET', 'PHOTO_REMOVE',
   'LOGO_SET', 'LOGO_REMOVE',
+  'ISSUE', 'VOID', 'EMAIL',
 ]);
 
 // never written to the trail: anything named like a password, a secret, a token, a hash or a one-time code, and the

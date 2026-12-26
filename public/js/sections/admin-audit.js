@@ -27,6 +27,8 @@ const TONE = {
   REVEAL: 'warning', GRANT: 'info', REVOKE: 'info', WIPE: 'error', ROTATE: 'success',
   // WP1: a refused sign-in, an account locked by them, a profile photo set or removed
   'SIGN IN FAILED': 'error', LOCKOUT: 'warning', PHOTO_SET: 'info', PHOTO_REMOVE: 'neutral',
+  // WP11: an invoice issued, voided or e-mailed
+  ISSUE: 'success', VOID: 'error', EMAIL: 'info',
 };
 
 /** Who did it: their avatar (photo or initials) and username; a refused sign-in with an unknown name has no person. */
