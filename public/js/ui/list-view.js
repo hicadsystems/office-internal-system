@@ -4,6 +4,7 @@
  *
  *   const list = listView({ columns, load, card, onPick, rowKey, empty, onLoaded, autoLoad })
  *     columns   [{ key, label, render(row) -> text | node, className, muted }]
+ *               shrink: true lets a text column give way on a narrow desktop (its text ends in an ellipsis), so the table fits
  *               (render defaults to row[key]; the first column is muted, the second bold, as in the demo)
  *     load      async ({ page, pageSize }) => the API response { data: rows, meta }
  *     card      { title(row), subtitle(row), avatar(row) -> a person { fullName, photoUrl } (or a name) | null,
@@ -22,7 +23,7 @@
  * columns fixed, with a chevron at the end of a row that opens. A column then also takes:
  *     w         its width classes, for example 'w-[15%] phone:w-[34%]'
  *     right     true: right-aligned (money)
- *     phone     false: hidden at 760 px and below       narrow   false: hidden at 1100 px and below
+ *     phone     false: hidden at 760 px and below       narrow   false: hidden below 1200 px
  */
 import { cx, h } from './html.js';
 import { icon } from '../core/icons.js';
@@ -45,7 +46,7 @@ export function listView({ columns = [], load, card: cardOptions = null, onPick 
   const only = !cardOptions; // the table at every width
   const card = cardOptions || {};
   const span = String((columns.length || 1) + (only ? 1 : 0));
-  const hide = (c) => cx(c.phone === false && 'phone:hidden', c.narrow === false && '[@media(max-width:1100px)]:hidden');
+  const hide = (c) => cx(c.phone === false && 'phone:hidden', c.narrow === false && '[@media(max-width:1199px)]:hidden');
   const cell = (col, row) => (typeof col.render === 'function' ? col.render(row) : row[col.key]);
   const title = card.title || ((r) => cell(columns[1] || columns[0], r));
   const subtitle = card.subtitle || ((r) => (columns[1] ? cell(columns[0], r) : ''));
@@ -54,7 +55,7 @@ export function listView({ columns = [], load, card: cardOptions = null, onPick 
   const table = h('table', { className: cx('w-full text-sm', only && 'table-fixed') }, [
     h('thead', { className: 'bg-subtle' }, h('tr', {}, only
       ? [
-          ...columns.map((c) => h('th', { className: cx(TH, '[@media(min-width:761px)_and_(max-width:1100px)]:px-3 phone:px-1.5 phone:first:pl-3', c.w, hide(c), c.right && 'text-right'), scope: 'col', text: c.label })),
+          ...columns.map((c) => h('th', { className: cx(TH, '[@media(min-width:761px)_and_(max-width:1199px)]:px-3 phone:px-1.5 phone:first:pl-3', c.w, hide(c), c.right && 'text-right'), scope: 'col', text: c.label })),
           h('th', { className: cx(TH, 'w-10 phone:w-4 phone:px-0'), scope: 'col' }, h('span', { className: 'sr-only', text: 'Open' })),
         ]
       : columns.map((c) => h('th', { className: cx(TH, c.headClassName), scope: 'col', text: c.label })))),
@@ -96,9 +97,9 @@ export function listView({ columns = [], load, card: cardOptions = null, onPick 
         tabindex: onPick ? '0' : undefined,
         'aria-selected': onPick ? String(on) : undefined,
       }, only ? [
-        ...columns.map((c) => h('td', { className: cx('truncate px-4 py-3 [@media(min-width:761px)_and_(max-width:1100px)]:px-3 phone:px-1.5 phone:first:pl-3', hide(c), c.right && 'text-right', c.className) }, text(cell(c, row)))),
+        ...columns.map((c) => h('td', { className: cx('truncate px-4 py-3 [@media(min-width:761px)_and_(max-width:1199px)]:px-3 phone:px-1.5 phone:first:pl-3', hide(c), c.right && 'text-right', c.className) }, text(cell(c, row)))),
         h('td', { className: 'px-2 text-muted-foreground phone:px-0' }, onPick ? icon('chevron-right', 'icon opacity-0 transition-opacity group-hover:opacity-100 phone:-ml-1 phone:h-4 phone:w-4 phone:opacity-100') : null),
-      ] : columns.map((c, i) => h('td', { className: cx('whitespace-nowrap px-4 py-2.5', i === 0 && 'text-muted-foreground', i === 1 && 'font-medium', c.className) }, text(cell(c, row)))));
+      ] : columns.map((c, i) => h('td', { className: cx('whitespace-nowrap px-4 py-2.5', i === 0 && 'text-muted-foreground', i === 1 && 'font-medium', c.shrink && 'max-w-0 truncate', c.className) }, text(cell(c, row)))));
       if (onPick) {
         tr.addEventListener('click', (e) => { if (!e.target.closest('a,button')) onPick(row); });
         tr.addEventListener('keydown', (e) => { if (e.key === 'Enter') onPick(row); });

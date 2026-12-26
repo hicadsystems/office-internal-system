@@ -57,8 +57,8 @@ export async function mountWorksDone(outlet, { info } = {}) {
   const open = can('projects.list', 'view');
   const lv = listView({
     columns: [
-      { key: 'name', label: 'Project', headClassName: 'w-[38%]', className: 'text-foreground', render: (p) => projectName(p, { sub: p.description || '' }) },
-      { key: 'client', label: 'Client', headClassName: 'w-[26%]', className: 'font-normal text-muted-foreground', render: (p) => (p.client ? p.client.name : '-') },
+      { key: 'name', label: 'Project', shrink: true, headClassName: 'w-[38%]', className: 'text-foreground', render: (p) => projectName(p, { sub: p.description || '' }) },
+      { key: 'client', label: 'Client', shrink: true, headClassName: 'w-[26%]', className: 'font-normal text-muted-foreground', render: (p) => (p.client ? p.client.name : '-') },
       { key: 'type', label: 'Type', headClassName: 'w-[18%]', className: 'font-normal', render: (p) => (p.type ? p.type.name : '-') },
       { key: 'completedOn', label: 'Completed', headClassName: 'w-[18%]', className: 'font-normal', render: (p) => dmy(p.completedOn) || '-' },
     ],

@@ -29,6 +29,7 @@ let puppeteer = null;
 let launchOptions = null;
 let browser = null;
 let launching = null;
+let preparing = null;
 let active = 0; // tabs in use
 let waiting = []; // renders waiting for a tab
 let pagesSinceLaunch = 0;
@@ -80,8 +81,14 @@ function checkRunnable(executablePath) {
   }
 }
 
-async function prepare() {
-  if (launchOptions) return;
+// two printouts asked for at once share one unpacking of the browser: a second could run it half written
+function prepare() {
+  if (launchOptions) return Promise.resolve();
+  if (!preparing) preparing = findBrowser().finally(() => { preparing = null; });
+  return preparing;
+}
+
+async function findBrowser() {
   puppeteer = require('puppeteer-core');
   const base = ['--disable-gpu', '--disable-dev-shm-usage', '--no-first-run', '--disable-extensions'];
   if (cfg.chromiumPath) {

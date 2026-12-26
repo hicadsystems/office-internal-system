@@ -101,7 +101,12 @@ async function remove(idRaw, ctx) {
       throw conflict(`${before.name} has projects, so it cannot be deleted. A client with no projects can be.`, 'CLIENT_HAS_PROJECTS');
     }
     const contacts = await repo.listContacts(id, tx.connection);
-    await repo.deleteClient(id, tx.connection);
+    try {
+      await repo.deleteClient(id, tx.connection);
+    } catch (err) {
+      if (err.code !== 'ER_ROW_IS_REFERENCED_2') throw err;
+      throw conflict(`${before.name} has rates or invoices, so it cannot be deleted.`, 'CLIENT_HAS_BILLING');
+    }
     await audit.record(tx, ctx.actor, {
       action: 'DELETE', table: 'clients', recordId: id,
       before: { ...clientAudit(before), contacts: contacts.map((c) => c.name).join(', ') || null },
