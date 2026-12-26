@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Offline · OIS</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/logo.svg" />
+  <!-- Light or dark before the page draws (the person's choice, else the device's) -->
+  <script src="/js/core/theme-boot.js"></script>
+  <link rel="stylesheet" href="/css/output.css" />
+</head>
+<!-- Shown by the service worker (sw.js) when a page cannot reach the server. js/core/offline.js runs Try Again. -->
+<body class="app-canvas text-foreground">
+  <main class="flex min-h-dvh flex-col items-center justify-center gap-4 px-4 text-center">
+    <img src="/assets/logo.svg" alt="" class="h-16 w-16" />
+    <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-warning-soft text-warning">
+      <svg class="icon h-7 w-7" aria-hidden="true"><use href="/assets/icons.svg#wifi-off"></use></svg>
+    </span>
+    <h1 class="text-2xl font-bold">You Are Offline</h1>
+    <p class="max-w-sm text-sm text-muted-foreground">The Office Internal System needs a connection: nothing is kept on this device. It opens again as soon as the network returns.</p>
+    <button id="try-again" type="button" class="inline-flex h-control items-center justify-center gap-1.5 whitespace-nowrap rounded-ctl bg-gradient-to-b from-primary to-primary-hover px-3.5 text-sm font-medium text-primary-foreground shadow-btn transition-all hover:brightness-105 active:translate-y-px focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/25 phone:h-tap">
+      <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#refresh-cw"></use></svg>
+      Try Again
+    </button>
+  </main>
+  <script type="module" src="/js/core/offline.js"></script>
+</body>
+</html>

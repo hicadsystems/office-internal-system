@@ -6,6 +6,7 @@ const helmet = require('helmet');
 const config = require('./config');
 const db = require('./db');
 const { mountModules } = require('./modules');
+const { serviceWorkerSource } = require('./pwa');
 const { forbidden } = require('./shared/errors');
 const { notFoundHandler, errorHandler } = require('./middleware/error');
 
@@ -30,7 +31,8 @@ app.use(
         fontSrc: ["'self'", 'data:'],
         connectSrc: ["'self'"],
         frameSrc: ["'self'", 'blob:'],
-        workerSrc: ["'self'", 'blob:'],
+        // the installable app's service worker and manifest (X1), and PDF.js's worker
+        workerSrc: ["'self'"],
         manifestSrc: ["'self'"],
         objectSrc: ["'self'", 'blob:'],
         baseUri: ["'self'"],
@@ -85,12 +87,21 @@ try {
   console.warn('[OIS] pdfjs-dist is not installed: run npm ci; the PDF preview on phones needs it.');
 }
 
-// The sign-in page and the shell, from public/
+// The installable app's service worker (X1): public/sw.js with this deployment's version and file list. The browser asks
+// for it again every time, which is how it finds a new version.
+app.get('/sw.js', (_req, res) => {
+  res.set({ 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
+  res.send(serviceWorkerSource());
+});
+
+// The sign-in page and the shell, from public/. The browser asks for a page every time, so a new version's page is seen
+// at once and, with no network, the worker's offline page shows rather than an old copy of the app.
 app.use(
   express.static(config.publicDir, {
     index: 'index.html',
     etag: true,
     maxAge: config.isProduction ? '1h' : 0,
+    setHeaders: (res, file) => { if (file.endsWith('.html')) res.set('Cache-Control', 'no-cache'); },
   })
 );
 
