@@ -77,7 +77,7 @@ Press a task anywhere to open it. Its description, subtasks and comments are on 
 | **Description** | What someone else would need to know to do it. | No |
 | **Status**, **Priority** | They start as **To Do** and **Normal**. | Yes |
 | **Assignee** | Who will do it. They get an e-mail. | No |
-| **Due Date** | As dd/mm/yyyy. | No |
+| **Due Date** | As dd/mm/yyyy, or picked from the calendar. | No |
 | **Sprint** | A planned or active sprint. Empty puts it in the backlog. | No |
 | **Points** | How big it is, from 0 to 100. | No |
 | **Parent Task** | Choose one to make this a subtask. | No |

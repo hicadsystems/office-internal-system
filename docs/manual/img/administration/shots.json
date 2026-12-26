@@ -1,7 +1,7 @@
 {
   "administration-audit-entry": {
     "spec": "d4282878f8731fb5",
-    "source": "d2fcc039597fc3f0",
+    "source": "0dd0aad8fb4301cc",
     "devices": [
       "desktop",
       "phone"
@@ -9,7 +9,7 @@
   },
   "administration-audit-list": {
     "spec": "e83aa6470d6f028e",
-    "source": "d2fcc039597fc3f0",
+    "source": "0dd0aad8fb4301cc",
     "devices": [
       "desktop",
       "phone"
@@ -25,7 +25,7 @@
   },
   "administration-settings-form": {
     "spec": "161cecadbf0e3b50",
-    "source": "1d2fe4ce37b582d3",
+    "source": "f0f6b1137e093fdd",
     "devices": [
       "desktop",
       "phone"
@@ -33,7 +33,7 @@
   },
   "administration-settings-page": {
     "spec": "00a0dc79014f9294",
-    "source": "1d2fe4ce37b582d3",
+    "source": "f0f6b1137e093fdd",
     "devices": [
       "desktop",
       "phone"

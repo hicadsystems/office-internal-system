@@ -1,7 +1,7 @@
 {
   "hosting-domain-dialog": {
     "spec": "a01e0c8289826ea2",
-    "source": "c8d75f421fb3c89e",
+    "source": "09ff39f9b79688c5",
     "devices": [
       "desktop",
       "phone"
@@ -9,7 +9,7 @@
   },
   "hosting-domains-list": {
     "spec": "2bc2144ab7d2168d",
-    "source": "c8d75f421fb3c89e",
+    "source": "09ff39f9b79688c5",
     "devices": [
       "desktop",
       "phone"
@@ -17,7 +17,7 @@
   },
   "hosting-environments-tab": {
     "spec": "9f48415d69e58686",
-    "source": "c899d0f9be667c97",
+    "source": "8c397ba516ef0cc4",
     "devices": [
       "desktop",
       "phone"
@@ -25,7 +25,7 @@
   },
   "hosting-log-form": {
     "spec": "09bf72d710b701b0",
-    "source": "c899d0f9be667c97",
+    "source": "8c397ba516ef0cc4",
     "devices": [
       "desktop",
       "phone"
@@ -33,7 +33,7 @@
   },
   "hosting-server-record": {
     "spec": "17a11a02a7948a11",
-    "source": "0d3c0276a9aefe77",
+    "source": "a7c2cfbeb209ddd0",
     "devices": [
       "desktop",
       "phone"
@@ -41,7 +41,7 @@
   },
   "hosting-servers-list": {
     "spec": "dd0ad39cbe18155d",
-    "source": "0d3c0276a9aefe77",
+    "source": "a7c2cfbeb209ddd0",
     "devices": [
       "desktop",
       "phone"

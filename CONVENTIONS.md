@@ -236,12 +236,14 @@ key (with an action: `view`, `add`, `edit`, `delete`, `approve`).
   | `ref_task_status` | `category`: todo, in_progress, done |
   | `ref_environment_type` | `is_production` (the vault's access rules read it) |
   | `ref_tech_stack` | `category`: frontend, backend, database, hosting |
-  | `ref_project_type`, `ref_engagement_type`, `ref_deployment_status`, `ref_task_type`, `ref_task_priority`, `ref_payment_method` | none |
+  | `ref_project_type`, `ref_engagement_type`, `ref_deployment_status`, `ref_task_type`, `ref_task_priority`, `ref_payment_method`, `ref_repo_provider`, `ref_server_provider`, `ref_registrar` | none |
 
   `color` holds a token name (`success`, `warning`, `info`, `error`, `brand`, `muted`), never a hex value, picked
   from swatches on the Static Tables page. A `code` is capital letters, digits and `_` (at most 30), unique in its table;
   a name is unique in its table. WP2 built the first nine (migration `20261210_020001`, seed `003_lookups.sql`);
-  `ref_payment_method` comes with billing (WP11).
+  `ref_payment_method` comes with billing (WP11). `ref_repo_provider`, `ref_server_provider` and `ref_registrar` (block
+  `13`, seed `011_providers.sql`) replaced the text a repo, a server and a domain held: the API takes `providerId` and
+  `registrarId` and answers with the name too (`provider`, `registrar`).
   **The system rows** (`is_system = 1`, seeded, never set through the API): one project status per category (Legacy
   included), one task status per category, the Live and Staging environment types (Live with `is_production = 1`),
   the Succeeded and Failed deployment statuses and the Normal priority. Code that needs one of them finds it by its
@@ -350,7 +352,9 @@ CIRERMS's frontend rules apply in full (`CONVENTIONS.md` of CIRERMS, *Frontend*)
   (761 px and up).
 - **Icons** are Lucide from the sprite (`npm run icons:build` after adding a name).
 - **Selects** become searchable dropdowns through `js/core/choices.js`. Never edit that file.
-- **Dates** are typed and shown `dd/mm/yyyy`.
+- **Dates** are typed and shown `dd/mm/yyyy`. A form's date is `dateInput()`, a date and time `dateTimeInput()` (`js/ui/field.js`):
+  a text field, with a calendar button that opens the browser's own picker. Never a bare `<input type="date">`: it shows
+  the date in the browser's language, not ours.
 - **No inline scripts or `on*=` handlers**; the Content Security Policy forbids them. Data reaches the page through
   `textContent` and the kit's `el()`, never `innerHTML`: one unescaped field could steal a revealed secret.
 - **Secrets on screen**: masked by default; Reveal shows the value in the secret's dialog with a Copy button, and
@@ -415,7 +419,8 @@ module.exports = {
   `billing.payment_days`, `billing.invoice_prefix`, `billing.default_rate`, `billing.company_details`,
   `billing.payment_details`), added by a package's seed with `INSERT IGNORE` and shown on the Settings page.
   `settings.groups.js` lists each group's settings with a unit and limits; most are whole numbers, and a time zone
-  (unit `zone`, an IANA name such as `Africa/Lagos`, checked against the zones Node knows) is text, and so are WP11's
+  (unit `zone`, an IANA name such as `Africa/Lagos`, checked against the zones Node knows) is text, chosen (as the
+  currency is) from the `options` the API sends with it, and so are WP11's
   kinds (`TEXT_KINDS`: `currency`, `percent`, `prefix`, `money`, which may be empty, and `lines`). WP2
   added the **System** group (`system.time_zone`, placeholder `Africa/Lagos`) and `vault.drill_days` (90, D5) to the
   **Vault** group, where WP6 added `vault.reauth_minutes` (15), `vault.reveals_per_hour` (30, unit `reveals`) and

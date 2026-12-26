@@ -42,7 +42,9 @@ Draw with the parts in `js/ui/`. They hold the look, both themes, the phone layo
 | The page's title and buttons | `pageHeader` |
 | A list | `toolbar` with `listView`: a table on a desktop, cards on a phone, paged by the server |
 | Details | `facts`: label and value rows |
-| Adding or editing | `openDialog` with `field`, `textInput`, `selectInput`. It is a sheet on a phone |
+| Adding or editing | `openDialog` with `field`, `textInput`, `textArea`, `selectInput`, `toggleInput`. It is a sheet on a phone |
+| A date, or a date and time | `dateInput`, `dateTimeInput`: typed as dd/mm/yyyy or picked from a calendar. Read them with `parseDisplayDate` and `parseDisplayDateTime` |
+| A dropdown of a Static Table's values | `selectInput` with `optionsWithHeld(await getLookups(), 'registrars', heldId)`, so a value made inactive stays on the record that has it |
 | A question before something is lost | `confirmDialog` |
 | A result | `toast` |
 | A status | `pill` |

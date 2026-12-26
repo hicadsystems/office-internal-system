@@ -1,7 +1,7 @@
 {
   "dashboard-administrators-tiles": {
     "spec": "b10e1e4c05805d5b",
-    "source": "f14bff280abcb492",
+    "source": "72d151f1ccbd6881",
     "devices": [
       "desktop",
       "phone"
@@ -9,7 +9,7 @@
   },
   "dashboard-export-dialog": {
     "spec": "b866094287d62776",
-    "source": "5dd877cbc235401a",
+    "source": "3aaef46056d6260b",
     "devices": [
       "desktop",
       "phone"
@@ -17,7 +17,7 @@
   },
   "dashboard-filter-strip": {
     "spec": "c588b0fad3ada730",
-    "source": "40974e73f0fae257",
+    "source": "a9580f22bd4f4af9",
     "devices": [
       "desktop",
       "phone"
@@ -25,7 +25,7 @@
   },
   "dashboard-overview": {
     "spec": "3a4d4d13796cf4ba",
-    "source": "f14bff280abcb492",
+    "source": "72d151f1ccbd6881",
     "devices": [
       "desktop",
       "phone"

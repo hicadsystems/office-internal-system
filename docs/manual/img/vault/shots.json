@@ -1,7 +1,7 @@
 {
   "vault-add-form": {
     "spec": "5b82c9aa29ae465a",
-    "source": "c899d0f9be667c97",
+    "source": "8c397ba516ef0cc4",
     "devices": [
       "desktop",
       "phone"
@@ -9,7 +9,7 @@
   },
   "vault-company-page": {
     "spec": "c307f655f301ea6a",
-    "source": "8426da94b5a4649e",
+    "source": "01a7a8db1c24180a",
     "devices": [
       "desktop",
       "phone"
@@ -17,7 +17,7 @@
   },
   "vault-confirm": {
     "spec": "c6bd982d18da3ea0",
-    "source": "8426da94b5a4649e",
+    "source": "01a7a8db1c24180a",
     "devices": [
       "desktop",
       "phone"
@@ -25,7 +25,7 @@
   },
   "vault-drill-form": {
     "spec": "f6172ec054f930e5",
-    "source": "89d5381c46624516",
+    "source": "bdeee3d0ad25afce",
     "devices": [
       "desktop",
       "phone"
@@ -33,7 +33,7 @@
   },
   "vault-grant-form": {
     "spec": "7b3c118092497353",
-    "source": "c899d0f9be667c97",
+    "source": "8c397ba516ef0cc4",
     "devices": [
       "desktop",
       "phone"
@@ -41,7 +41,7 @@
   },
   "vault-import-page": {
     "spec": "3d134ce23650ba51",
-    "source": "89d5381c46624516",
+    "source": "bdeee3d0ad25afce",
     "devices": [
       "desktop",
       "phone"
@@ -49,7 +49,7 @@
   },
   "vault-list": {
     "spec": "d617fff2cf09baf1",
-    "source": "8426da94b5a4649e",
+    "source": "01a7a8db1c24180a",
     "devices": [
       "desktop",
       "phone"
@@ -57,7 +57,7 @@
   },
   "vault-offboarding-page": {
     "spec": "77407066499baee5",
-    "source": "bf8cc2d577c9adf5",
+    "source": "0e15c426809cbcb4",
     "devices": [
       "desktop",
       "phone"
@@ -65,7 +65,7 @@
   },
   "vault-operations-page": {
     "spec": "75fb39dbcf655db8",
-    "source": "89d5381c46624516",
+    "source": "bdeee3d0ad25afce",
     "devices": [
       "desktop",
       "phone"
@@ -73,7 +73,7 @@
   },
   "vault-project-tab": {
     "spec": "12e16fa5243ba316",
-    "source": "c899d0f9be667c97",
+    "source": "8c397ba516ef0cc4",
     "devices": [
       "desktop",
       "phone"

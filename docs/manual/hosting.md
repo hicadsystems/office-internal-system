@@ -24,7 +24,7 @@ The renewal date is green with more than 30 days left, amber within 30 days, and
 ### Add a server {#hosting-server-add needs="hosting.servers add"}
 
 1. Open [Servers](#servers) and press **New Server**.
-2. Fill in **Name**, **Provider** and **IP or Panel URL**.
+2. Fill in **Name** and **IP or Panel URL**, and choose the **Provider**. An administrator adds a missing one in [Server Providers](#tables/server-providers).
 3. Add the **Operating System**, the **Renewal Date** and **Notes** if you have them.
 4. Press **Add Server**. Its record opens.
 5. Add its passwords under **Secrets** on the record, as [Add a secret](#vault-add) says.
@@ -104,7 +104,7 @@ If the new date is not a year on, press **Edit** and enter it. Do the same for a
 ### Add a domain {#hosting-domain-add needs="hosting.domains add"}
 
 1. Open [Domains](#domains) and press **New Domain**.
-2. Type the **Domain**, such as example.com, its **Registrar** and its **Domain Expiry**.
+2. Type the **Domain**, such as example.com, and its **Domain Expiry**, and choose its **Registrar**. An administrator adds a missing one in [Registrars](#tables/registrars).
 3. Turn on **Renews automatically** if the registrar renews it.
 4. Enter an **SSL Expiry** only if someone renews the certificate by hand.
 5. Press each environment it serves under **Linked Environments**.

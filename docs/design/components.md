@@ -428,8 +428,8 @@ levelFor(64);                                 // 'mid'
 | Name | File | What it does |
 |---|---|---|
 | `api.get / post / put / del / upload`, `downloadFile`, `fetchBlob` | `core/api.js` | Every request: the session token, JSON or form data, blob downloads, errors as `{ code, message, fields }` |
-| `parseDisplayDate(text)`, `wireDateField(input)`, `formatDisplayDate(value)`, `toInputDate(value)`, `yearsBetween(from, to)`, `durationSince(from)` | `core/dates.js` | Dates are typed and shown as dd/mm/yyyy and sent as YYYY-MM-DD. `parseDisplayDate` returns the ISO date or `null` for a date that does not exist; `wireDateField` tidies a field when it loses focus |
-| `getLookups()`, `filterDenominations(lookups, religionId)`, `filterLgas(lookups, stateId)` | `core/lookups.js` | The dropdown lists, loaded once per visit |
+| `parseDisplayDate(text)`, `wireDateField(input)`, `formatDisplayDate(value)`, `toInputDate(value)`, `parseDisplayDateTime(text)`, `formatDisplayDateTime(value)`, `localDate()`, `localDateTime()` | `core/dates.js` | Dates are typed and shown as dd/mm/yyyy and sent as YYYY-MM-DD. `parseDisplayDate` returns the ISO date or `null` for a date that does not exist; `wireDateField` tidies a field when it loses focus. A form uses `dateInput()` or `dateTimeInput()` (`ui/field.js`), which add the calendar button |
+| `getLookups()`, `optionsWithHeld(lookups, key, heldId)` | `core/lookups.js` | The dropdown lists, loaded once per visit, and one list as options with the value a record still holds |
 | `el`, `clear`, `populateSelect`, `previewBlobModal`, `formatBytes` | `core/dom.js` | Small DOM helpers (`el` is `ui/html.js` `h`); `previewBlobModal` shows a PDF or image in the dialog |
 | `icon(name, className)` | `core/icons.js` | One icon from the sprite |
 | `setAccess({ privileges, user })`, `can(screen, action = 'view')`, `pageAllowed(page)`, `moduleVisible(m)`, `moduleHref(m)`, `visibleTabs(m)`, `homeHref()`, `hasFullAccess()` | `core/access.js` | What the signed-in person may open and do: the shell fills it from `/api/auth/me`; every menu, tab and button asks `can()`. The server checks the same privileges on every route |
