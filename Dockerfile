@@ -22,6 +22,8 @@ COPY --from=build /app/public ./public
 COPY package.json migrate.js ./
 COPY src ./src
 COPY scripts ./scripts
+# the User Guide's chapters and pictures, read by src/modules/guide
+COPY docs/manual ./docs/manual
 RUN mkdir -p storage/keys storage/mail && chown -R node:node /app
 
 USER node
