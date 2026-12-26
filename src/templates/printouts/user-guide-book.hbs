@@ -1,0 +1,57 @@
+{{#*inline "guide-figure"}}{{#if src}}<figure class="g-shot{{#if centre}} g-centre{{/if}}"><img src="{{src}}" alt="{{alt}}"{{#if width}} style="width:{{width}}px"{{/if}}>{{#if legend.length}}<figcaption><ol class="g-legend">{{#each legend}}<li><span class="mark">{{n}}</span>{{text}}</li>{{/each}}</ol></figcaption>{{/if}}</figure>{{/if}}{{/inline}}
+{{#*inline "guide-block"}}{{#each blocks}}{{#if (eq kind "paragraph")}}<p class="g-p">{{{html}}}</p>
+{{else if (eq kind "note")}}<p class="g-note {{tone}}"><b class="lead">{{label}}</b> {{{html}}}</p>
+{{else if (eq kind "bullets")}}<ul class="g-list">{{#each items}}<li>{{{html}}}</li>{{/each}}</ul>
+{{else if (eq kind "steps")}}<ol class="g-steps">{{#each items}}<li><span class="num">{{n}}</span><div class="body"><div class="say">{{{html}}}</div>{{#if figure}}{{> guide-figure figure}}{{/if}}</div></li>{{/each}}</ol>
+{{else if (eq kind "table")}}<table class="data g-table"><thead><tr>{{#each head}}<th>{{{html}}}</th>{{/each}}</tr></thead><tbody>{{#each rows}}<tr>{{#each cells}}<td>{{{html}}}</td>{{/each}}</tr>{{/each}}</tbody></table>
+{{else if (eq kind "figure")}}{{> guide-figure figure}}
+{{/if}}{{/each}}{{/inline}}
+<!doctype html>
+<html lang="en">
+<head>
+{{> head orientation="portrait"}}
+<link rel="stylesheet" href="user-guide-book.css">
+</head>
+<body class="book">
+
+<section class="g-cover">
+  <img class="mark" src="assets/logo.svg" alt="">
+  <div class="org">HICAD SYSTEMS LIMITED</div>
+  <h1>Office Internal System</h1>
+  <div class="rule"></div>
+  <div class="doc">User Guide</div>
+  <div class="set">{{cover.set}}</div>
+  <dl class="for">
+    <div><dt>Prepared for</dt><dd>{{cover.name}}</dd></div>
+    <div><dt>Role</dt><dd>{{cover.role}}</dd></div>
+    <div><dt>Date</dt><dd>{{cover.date}}</dd></div>
+  </dl>
+  <p class="own">This book holds the parts of the guide that your role uses. Someone with another role may read other parts.</p>
+</section>
+
+<section class="g-toc">
+  {{> header title="Contents"}}
+  {{#each toc}}
+  <div class="toc-chapter"><a class="toc-line" href="#{{id}}"><span class="t"><b>{{n}}</b> {{title}}</span><i class="dots"></i><span class="pg">{{page}}</span></a></div>
+  {{#each sections}}<div class="toc-section"><a class="toc-line" href="#{{id}}"><span class="t">{{n}} {{title}}</span><i class="dots"></i><span class="pg">{{page}}</span></a></div>
+  {{/each}}{{/each}}
+</section>
+
+{{#each chapters}}
+<section class="g-chapter">
+  {{> header title="User Guide" subtitle=summary}}
+  <h1 class="g-title" id="{{id}}"><span class="n">{{n}}</span>{{title}}</h1>
+  {{> guide-block blocks=intro}}
+  {{#each sections}}
+  <h2 class="sec g-section" id="{{id}}"><span class="n">{{n}}</span>{{title}}</h2>
+  {{> guide-block blocks=blocks}}
+  {{#each tasks}}
+  <h3 class="g-task" id="{{id}}">{{title}}</h3>
+  {{> guide-block blocks=blocks}}
+  {{/each}}
+  {{/each}}
+</section>
+{{/each}}
+
+</body>
+</html>
