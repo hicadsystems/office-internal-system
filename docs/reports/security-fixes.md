@@ -1,12 +1,13 @@
-# Audit fixes 2 report
+# Security fixes report
 
-- Package: Audit fixes 2 (hardening follow-up to the audit fixes)
-- Branch: audit-fixes-2
+- Package: Security Fixes (hardening follow-up to the audit fixes)
+- Branch: security-fixes
 - Last commit: the commit that adds this report (see the branch head)
 - Done by: swizfcodes
 - Date: 26/12/2026
 
 ## Built
+
 - **`trust proxy` set to `'loopback'`** (`src/app.js`), from `1`. Behind cPanel/Passenger the app is reached only
   through the local web server, so only the loopback hop is trusted: `req.ip` becomes the real client the proxy
   forwards (not localhost-for-everyone, which `false` would cause, and not whichever hop `1` happened to land on). A
@@ -33,6 +34,7 @@
   password, a key or any secret.
 
 ## Why
+
 Follow-up to the security review (`SECURITY-AUDIT.md`): M2 (`X-Forwarded-For` trusted so `req.ip` could be forged when
 the proxy is not authoritative), L1 (no fail-safe when `NODE_ENV` is unset), L3 (missing `Permissions-Policy`), and M1
 (a locked-out administrator tier has no in-app recovery). M3 (the `exceljs` -> `unzipper` advisory) is not changed
@@ -40,6 +42,7 @@ here: it is not reachable in this code (in-memory parse, administrators only), a
 bump plus `npm audit` in CI.
 
 ## Rule changes
+
 - **Touching shared/core files outside one module** (`docs/waves/README.md`, *Touch only your module's files*): this
   package changes `src/app.js`, `src/config/index.js` and `package.json`, which belong to no single module. Why: the
   fixes are the proxy-trust setting, start-up and a global header, which live there. No existing behaviour was removed.
@@ -51,11 +54,13 @@ bump plus `npm audit` in CI.
   the server, where before it started. Additive hardening, noted so the new refusal is not a surprise.
 
 ## Not in the demo
+
 - **`npm run admin:unlock`** and the **`Permissions-Policy` header**: the demo is the frozen screen design; it does not
   cover command-line tools or HTTP response headers. Both come from the audit follow-up (L3, M1). The demo is not
   touched.
 
 ## Checks
+
 - `npm run checks`: all six passed (colours, choices.js, files, commit messages, secrets, design).
 - `node --check` on every touched and new file; `package.json` still parses.
 - **L1 guard, five cases:** undeclared env + empty secret -> refused; development + empty -> starts; production +
@@ -68,6 +73,7 @@ bump plus `npm audit` in CI.
 - The admin sign-in flow (password then 2FA code) still completes after the changes.
 
 ## Not verified
+
 - **M2 on the host.** `'loopback'` is correct for cPanel/Passenger, but whether a forged `X-Forwarded-For` is ignored
   depends on the web server being authoritative for the client IP. Confirm after deploy: send a request with a made-up
   `X-Forwarded-For` (for example a failed sign-in) and check the audit trail records the real IP, not the made-up one.
@@ -77,4 +83,5 @@ bump plus `npm audit` in CI.
 - The `Permissions-Policy` value against every browser (it only switches off unused features).
 
 ## Files outside the package's own module
+
 - See *Rule changes*: `src/app.js`, `src/config/index.js`, `package.json`, and the new `scripts/admin-unlock.js`.
