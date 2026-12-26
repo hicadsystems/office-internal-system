@@ -26,6 +26,7 @@
     "layout:check": "node scripts/checks/layout.js",
     "checks": "node scripts/checks/run-all.js",
     "admin:create": "node scripts/admin-create.js",
+    "admin:unlock": "node scripts/admin-unlock.js",
     "vault:keygen": "node scripts/vault/keygen.js",
     "vault:custodian": "node scripts/vault/custodian.js",
     "vault:restore-drill": "node scripts/vault/restore-drill.js",

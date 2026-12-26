@@ -16,11 +16,23 @@ function toPositiveNumber(value, fallback) {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
 }
 
-const env = (process.env.NODE_ENV || 'development').trim();
+const rawEnv = process.env.NODE_ENV;
+const env = (rawEnv || 'development').trim();
 const jwtSecret = process.env.JWT_SECRET || '';
 
-if (env === 'production' && (!jwtSecret || jwtSecret.includes('replace-with') || jwtSecret.includes('change-this'))) {
+// A weak session key is the example placeholder, the development fallback, or none at all.
+const weakJwtSecret = !jwtSecret
+  || jwtSecret.includes('replace-with') || jwtSecret.includes('change-this') || jwtSecret.includes('change-me');
+
+if (env === 'production' && weakJwtSecret) {
   throw new Error('FATAL: Set a strong JWT_SECRET in .env before running in production.');
+}
+
+// Fail-safe for a deploy that forgot NODE_ENV: an undeclared environment must not fall back to a predictable
+// session key, because a predictable key lets a session token be forged. Set NODE_ENV=development for local use,
+// or NODE_ENV=production with a strong JWT_SECRET.
+if (!rawEnv && weakJwtSecret) {
+  throw new Error('FATAL: NODE_ENV is not set. Set NODE_ENV=development for local use, or NODE_ENV=production with a strong JWT_SECRET. Refusing to start on a default session key.');
 }
 
 const config = Object.freeze({
