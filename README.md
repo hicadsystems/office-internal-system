@@ -251,11 +251,16 @@ is written; the other chapters come with G2. The app reads `docs/manual/` as it 
 - `docs/design/demo.html`: the approved look and pages (D1, D2, D4); `docs/design/printouts/`: the approved printouts
   (D3, D4).
 - [docs/manual/](docs/manual/README.md): the user guide's chapters and pictures, and how to write them (G1, G2).
-- `docs/development/` and `docs/handbook/`: the developer documents and the technical handbook (K1).
-- `docs/runbooks/`: [hosting](docs/runbooks/hosting.md), [deployment](docs/runbooks/deployment.md),
+- [docs/README.md](docs/README.md): the index of all the documentation, for whoever builds or runs the system (K1).
+- [docs/development/](docs/development/README.md): the developer documents (K1): [local setup](docs/development/setup.md),
+  [architecture](docs/development/architecture.md), [creating and maintaining modules](docs/development/modules.md),
+  [the database](docs/development/database.md), [the frontend](docs/development/frontend.md) and
+  [testing](docs/development/testing.md).
+- [docs/handbook/](docs/handbook/README.md): the technical handbook, the developer documents and the runbooks as one Word
+  file and one PDF (K1). `npm run docs:book` rebuilds both.
+- [docs/runbooks/](docs/runbooks/README.md): [troubleshooting](docs/runbooks/incident-troubleshooting.md), [hosting](docs/runbooks/hosting.md), [deployment](docs/runbooks/deployment.md),
   [database recovery](docs/runbooks/database-recovery.md), [restore drill](docs/runbooks/restore-drill.md),
-  [key custody](docs/runbooks/key-custody.md), [moving to a VPS](docs/runbooks/vps-migration.md), troubleshooting (as the
-  packages write them).
+  [key custody](docs/runbooks/key-custody.md), [moving to a VPS](docs/runbooks/vps-migration.md).
 - `docs/reports/`: one report note per package.
 - CIRERMS (`hicadsystems/cirerms`): the standard this project follows; its `CONVENTIONS.md` holds the full frontend
   and printout rules.
@@ -265,6 +270,10 @@ is written; the other chapters come with G2. The app reads `docs/manual/` as it 
 1. Node.js `>= 20`, and MySQL 8 in Docker:
    ```bash
    docker run -d --name ois-db -e MYSQL_ROOT_PASSWORD=rootpw -e MYSQL_DATABASE=ois -e MYSQL_USER=ois -e MYSQL_PASSWORD=ois_password -p 3306:3306 mirror.gcr.io/library/mysql:8.0
+   ```
+   Once it has started, let the app sign in to it without TLS ([why](docs/development/setup.md#2-the-database)):
+   ```bash
+   docker exec ois-db mysql -uroot -prootpw -e "ALTER USER 'ois'@'%' IDENTIFIED WITH mysql_native_password BY 'ois_password';"
    ```
 2. Configure:
    ```bash
@@ -336,7 +345,7 @@ invoices) are **settings** in the database, changed on the Settings page, not va
 | `npm run printouts:render` | Render D3's sample printouts to `docs/design/printouts/pdf/` |
 | `npm run guide:shots [-- --stale]` | Take the user guide's pictures, or only those whose screen changed. Needs the app running on a fresh demo database and the machine's Playwright (`NODE_PATH=$(npm root -g)`) |
 | `npm run guide:check` | Check the chapters against the screens: every screen has its section, every picture is there, every link works |
-| `npm run docs:book` | Rebuild the technical handbook (Word and PDF) |
+| `npm run docs:book [-- --check]` | Rebuild the technical handbook (Word and PDF), or only check the documents' links |
 
 ## 7. Deployment
 
@@ -401,6 +410,6 @@ Playwright walkthroughs, one per module, in `tests/e2e/` (`<module>-walkthrough.
 the screens and every printout in the preview, on desktop and phone, light and dark, and finishes in 5 minutes at
 most. CI runs the rule checks and then every walkthrough on every push (`.github/workflows/ci.yml`); the run's
 summary page says which check or walkthrough failed and why. Run `npm run checks` before pushing. Unit tests that need
-no database live in `tests/unit/` (`node --test tests/unit/`); the vault's access table is proved there row by row and
+no database live in `tests/unit/` (`node --test tests/unit/*.test.js`); the vault's access table is proved there row by row and
 billing's money and rate rules case by case, and their walkthroughs run them too. See
 `docs/waves/README.md`, section 3, and `CONVENTIONS.md`, *CI and deployment*.

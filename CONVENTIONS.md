@@ -1125,6 +1125,14 @@ CIRERMS's printouts, unchanged in how they work (CIRERMS `CONVENTIONS.md`, *Fron
   `docs/design/printouts/`, which is frozen, and the shared printout files are unchanged.
 - **The technical handbook** (K1): `docs/development/` (setup, architecture, modules, database, testing, frontend)
   and `docs/runbooks/` built into one Word file and one PDF in `docs/handbook/` (`npm run docs:book`).
+- **What K1 built.** `scripts/docs-book/` (from CIRERMS): `model.js` reads `docs/README.md`, then each folder's README and the
+  files in the order it names them; `html.js` and `word.js` draw the two books; `build.js` writes them. A file added to either
+  folder joins by itself: name it in that folder's README. The books are never edited by hand.
+- **`npm run docs:book -- --check`** fails on a link to a file or a heading that is not there. The PDF needs no database. With
+  LibreOffice on the machine the Word file's contents carry their page numbers at once; without it Word fills them in.
+- **The tutorial in `docs/development/modules.md` is runnable code.** A change to the kit, the guards, the walkthrough helpers
+  or another part it uses means following it again on a fresh clone.
+- **The handbook's template** (`docs-book.hbs` and `.css`) is only in `src/templates/printouts/`, as the user guide's book.
 - Once G1 and K1 are merged, every package that changes a screen updates its chapter and pictures, and every package
   that changes how things are built or run updates `docs/development/` or the runbooks, then rebuilds the books.
 
