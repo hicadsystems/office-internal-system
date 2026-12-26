@@ -6,11 +6,9 @@ and **sprints** inside each project, the **time** spent on them, and the **invoi
 Tailwind CSS + vanilla ES modules SPA** on **Node.js (Express) + MySQL**, built to the CIRERMS standard and hosted on
 shared cPanel for now, ready to move to a VPS.
 
-> **Status (06/12/2026): the skeleton (S0) is built, not yet deployed.** Sign in, the forced password change, the
-> session lock, Manage Users, Manage Roles, the Audit Trail and an empty Settings page run on Express 5 and MySQL, with
-> the vault's crypto core, the daily jobs and the host check; the look is a neutral placeholder until D1's design is
-> merged. The plan is `docs/PLAN.md` (Revision 2); the work is handed out in `docs/waves/`. Each package updates this
-> file with what it built.
+> **Status (26/12/2026): every package is built and merged; the system is not yet installed on its host.** What the first
+> install needs is in `docs/runbooks/deployment.md` and `docs/runbooks/hosting.md` (`npm run check:host` comes first). The
+> plan is `docs/PLAN.md` (Revision 2, with every package's merge date); the briefs are in `docs/waves/`.
 
 ---
 
@@ -222,8 +220,8 @@ cuts the pages, the search, the pictures and the book alike. Open it from the ac
 a desktop, with **Ctrl+H**, which shows the part for the page in view beside it. A link in a step opens its screen and leaves
 **Back to Guide**. The search takes 2 characters and gives at most 10 results. The pictures follow the reader's device and
 theme. **Download PDF Book** makes the same guide as a PDF, with a contents page and the set of pictures the person picks.
-The chapters are Markdown files in `docs/manual/`; its [README](docs/manual/README.md) says how to write one. Getting Started
-is written; the other chapters come with G2. The app reads `docs/manual/` as it runs, so a deployment must include it.
+The chapters are Markdown files in `docs/manual/`; its [README](docs/manual/README.md) says how to write one. Every
+screen has its section. The app reads `docs/manual/` as it runs, so a deployment must include it.
 
 ## 2. Tech stack
 

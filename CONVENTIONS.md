@@ -389,6 +389,9 @@ module.exports = {
 - **Privileges open screens; the services decide records.** A Developer may view every project and task, but edits
   only their own work and the projects they belong to; only an Administrator or the project's lead manages its
   members, links and grants. These rules live in the module's service, never only in the screen.
+- **No one reaches above their own role**: only a full-access role makes an administrator or changes, resets or deactivates
+  one's account (403 `ADMINISTRATORS_ONLY`, `users.service.js`), and no one gives a role a privilege their own role does not
+  hold (403 `BEYOND_OWN_ROLE`, `access.service.js`).
 - **Every write is audited, inside its transaction**: `audit.record(tx, actor, { action, table, recordId, before,
   after })`. The trail is append-only: the audit module has no update or delete, and nothing else writes to the
   table. (Shared hosting gives the database user full rights, so this is enforced in code; a database-level
@@ -402,7 +405,7 @@ module.exports = {
 - **The screens hide what a person may not do**: `can(screen, action)` decides every button, tab and menu item.
 - **Static Tables**: one engine for every `ref_` table, driven by `tables.config.js` (from CIRERMS). Screen
   `tables.<slug>`; a row in use is refused with 409 `IN_USE` and made inactive instead; a system row's delete, and a
-  change to its code or category, are refused with 409 `SYSTEM_ROW` (its name, colour, order and status may change);
+  change to its code or category, or to an environment type's Production flag, are refused with 409 `SYSTEM_ROW` (its name, colour, order and status may change);
   every table has Print List (P1). Only administrators hold the `tables.*` privileges: the Developer role is granted
   none, and every screen's dropdowns read the lists through `/api/lookups` (`lookups.repo.js` names each table, with
   its category or `is_production`), which needs no grant. 10 rows a page.
@@ -445,7 +448,8 @@ module.exports = {
   `requireAuth.allowSetup` lets through Change Password, `POST /api/auth/enrol/start` (the key and its QR picture) and
   `POST /api/auth/enrol` (the first code turns 2FA on and returns the ten recovery codes once); every other route answers
   403 `PASSWORD_CHANGE_REQUIRED` or `TWO_FACTOR_SETUP_REQUIRED`. The sign-in page (`js/sections/auth.js`) draws every
-  step as the demo does and resumes the right one on a reload; the app shell sends an unfinished session back to it.
+  step as the demo does and resumes the right one on a reload; it takes over the form in `index.html` at once and keeps what
+  was typed, and until then the button is disabled and the fields have no names, so a password never reaches the address; the app shell sends an unfinished session back to it.
 - **Codes**: `otplib` 13, SHA-1, 6 digits, 30 seconds, one step either side; the last step used is kept
   (`users.totp_last_step`) and a code is never accepted twice. The secret is 20 random bytes in Base32, encrypted with
   `aes-gcm.js` in `users.totp_*`. Recovery codes are `XXXX-XXXX` from a 32-character set, kept as bcrypt hashes in
@@ -455,7 +459,8 @@ module.exports = {
   (`users.locked_until`). A locked account's password is not checked at all; the answer is 423 `ACCOUNT_LOCKED` with
   the seconds left, and the sign-in page shows the time on the person's clock. A right password does not clear the count
   until the code is right too. Manage Users shows Locked and offers Unlock (`POST /api/users/:id/unlock`, `admin.users`
-  edit). On top: CIRERMS's throttle of failures per address, and `express-rate-limit` (300 requests a 15 minutes per
+  edit). On top: CIRERMS's throttle of failures per address (in memory; the public sign-in routes also count the address's
+  `SIGN IN FAILED` rows since its last sign-in, so a restart does not start it again), and `express-rate-limit` (300 requests a 15 minutes per
   address) on the public sign-in routes.
 - **Audit actions** added: `SIGN IN FAILED` (why, never what was typed), `LOCKOUT`, `PHOTO_SET`, `PHOTO_REMOVE`. A sign-in
   records how it passed the 2FA step (`Two-step check`), and a recovery code how many are left.
@@ -677,9 +682,9 @@ The vault is the highest-risk module. These rules come from the plan (sections 2
 - **Who adds where** (D2): an administrator anywhere; a lead on the project and its environments; a member on the
   project and its non-production environments. A server's and the company's secrets are added by administrators.
 - **The routes** (`/api/vault`, `vault.routes.js` lists them): every answer is `Cache-Control: no-store`; only `POST
-  /secrets/:id/reveal` carries a value. The reveal runs `requireConfirmed(vault.reauth_minutes)`, then an
-  `express-rate-limit` keyed by the user (`vault.reveals_per_hour`, read on each request; refused reveals do not count;
-  429 `REVEAL_LIMIT`). Its counts live in the process's memory, so a restart of the app starts them again.
+  /secrets/:id/reveal` carries a value. The reveal runs `requireConfirmed(vault.reauth_minutes)`, then
+  the service counts the person's `REVEAL` rows of the last hour in the audit trail, under a lock on their row
+  (`vault.reveals_per_hour`; refused reveals do not count; 429 `REVEAL_LIMIT`), so a restart of the app forgets none.
 - **Edit**: a field left empty keeps its value; Generic pairs typed replace the pairs (a pair's empty value keeps the
   value it had under the same key); a changed password field or pair value sets `last_rotated_at`. The whole payload is
   re-encrypted with the current key version. Mark Rotated is an `UPDATE` of `last_rotated_at`. Wipe NULLs the four

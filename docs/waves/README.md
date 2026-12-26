@@ -30,25 +30,25 @@ take before you start, so two people never take the same one.
 | 0 | `wave-0-skeleton-and-design.md` | D5 Design: the demo's missing pages and flows (imports, vault operations, dashboard, exports, e-mails, the two journeys) | `design-gaps` | nothing (D1 to D4 are merged) | Sonnet 5.5 · medium | L | none | none | Done |
 | 0 | `docs/reports/design-standard.md` | Design standard: the demo is the standard for the live code (tokens, the kit's list, the look) | `design-standard` | nothing | Sonnet 5.5 · medium | M | none | none | Done |
 | 0 | `docs/reports/design-touches.md` | Design touches: the account menu, the side menu's scroll place, the teal printouts | `design-touches` | design-standard | Sonnet 5.5 · medium | S | none | none | Done |
-| 1 | `wave-1-foundation.md` | WP1 Accounts and security: 2FA, lockout, Forgot Password, users, roles, audit trail | `accounts` | S0, D1 | Opus 5.5 · high | L | `01` | `002_accounts.sql` | Not started |
-| 1 | `wave-1-foundation.md` | WP2 Static Tables, settings and backups | `static-tables` | S0, D1 | Sonnet 5.5 · medium | M | `02` | `003_lookups.sql` | Not started |
-| 1 | `wave-1-foundation.md` | C1 CI on every push, and the owner's deploy | `ci` | S0 | Sonnet 5.5 · medium | M | none | none | Not started |
-| 1 | `wave-1-foundation.md` | P1 Printouts: the Chromium renderer, the preview, Static Tables' Print List | `printouts` | WP1, D3 | Sonnet 5.5 · medium | M | none | none | Not started |
-| 2 | `wave-2-projects-and-hosting.md` | WP3 Clients and projects | `projects` | WP1, WP2, P1 | Sonnet 5.5 · high | L | `03` | `004_projects.sql` | Not started |
-| 2 | `wave-2-projects-and-hosting.md` | WP4 Servers, environments, deployments, domains | `hosting` | WP3 | Sonnet 5.5 · high | M | `04` | `005_hosting.sql` | Not started |
-| 2 | `wave-2-projects-and-hosting.md` | WP5 Search and imports | `search-import` | WP4 | Sonnet 5.5 · medium | M | `05` (if any) | none | Not started |
-| 3 | `wave-3-vault.md` | WP6 The vault | `vault` | WP4, D2 | Opus 5.5 · high | L | `06` | `006_vault.sql` | Not started |
-| 3 | `wave-3-vault.md` | WP7 Vault operations: password import, restore drill, key custody, VPS runbook | `vault-ops` | WP6 | Sonnet 5.5 · high | M | `07` (if any) | none | Not started |
-| 4 | `wave-4-tasks-sprints-time-billing.md` | WP8 Tasks | `tasks` | WP5, D2 | Sonnet 5.5 · high | L | `08` | `007_tasks.sql` | Not started |
-| 4 | `wave-4-tasks-sprints-time-billing.md` | WP9 Sprints, the backlog and the sprint report | `sprints` | WP8, D4 | Sonnet 5.5 · high | M | `09` | `008_sprints.sql` | Not started |
-| 4 | `wave-4-tasks-sprints-time-billing.md` | WP10 Time tracking: My Time, the timer, Team Time, timesheets | `time-tracking` | WP8, D4 | Sonnet 5.5 · high | M | `10` | `009_time.sql` | Not started |
-| 4 | `wave-4-tasks-sprints-time-billing.md` | WP11 Billing: rates, invoices, payments | `billing` | WP10 | Opus 5.5 · high | L | `11` | `010_billing.sql` | Not started |
-| 5 | `wave-5-polish.md` | WP12 Dashboard and exports | `dashboard-exports` | WP7, WP9, WP11 | Sonnet 5.5 · medium | M | `12` (if any) | `011_dashboard.sql` (if any) | Not started |
-| 5 | `wave-5-polish.md` | X1 The installable app | `installable-app` | WP7, WP9, WP11 | Sonnet 5.5 · medium | S | none | none | Not started |
-| 6 | `wave-6-guide-and-handbook.md` | G1 The user guide's machinery, its picture script, the PDF book, Getting Started | `user-guide` | WP12, X1 | Sonnet 5.5 · high | M | none | none | Not started |
-| 6 | `wave-6-guide-and-handbook.md` | G2 Every module's chapter and its pictures | `user-guide-content` | G1 | Sonnet 5.5 · medium | L | none | none | Not started |
-| 6 | `wave-6-guide-and-handbook.md` | K1 The developer documents and the technical handbook (one Word file, one PDF) | `docs-book` | WP12, X1 | Sonnet 5.5 · medium | M | none | none | Not started |
-| 6 | `wave-6-guide-and-handbook.md` | D6 Dashboard redesign (the project's last package: the dashboard's calmer design, revisited once everything else is done) | `dashboard-redesign` | every other package, G1, G2 and K1 included | Sonnet 5.5 · medium | M | none | none | Not started |
+| 1 | `wave-1-foundation.md` | WP1 Accounts and security: 2FA, lockout, Forgot Password, users, roles, audit trail | `accounts` | S0, D1 | Opus 5.5 · high | L | `01` | `002_accounts.sql` | Done |
+| 1 | `wave-1-foundation.md` | WP2 Static Tables, settings and backups | `static-tables` | S0, D1 | Sonnet 5.5 · medium | M | `02` | `003_lookups.sql` | Done |
+| 1 | `wave-1-foundation.md` | C1 CI on every push, and the owner's deploy | `ci` | S0 | Sonnet 5.5 · medium | M | none | none | Done |
+| 1 | `wave-1-foundation.md` | P1 Printouts: the Chromium renderer, the preview, Static Tables' Print List | `printouts` | WP1, D3 | Sonnet 5.5 · medium | M | none | none | Done |
+| 2 | `wave-2-projects-and-hosting.md` | WP3 Clients and projects | `projects` | WP1, WP2, P1 | Sonnet 5.5 · high | L | `03` | `004_projects.sql` | Done |
+| 2 | `wave-2-projects-and-hosting.md` | WP4 Servers, environments, deployments, domains | `hosting` | WP3 | Sonnet 5.5 · high | M | `04` | `005_hosting.sql` | Done |
+| 2 | `wave-2-projects-and-hosting.md` | WP5 Search and imports | `search-import` | WP4 | Sonnet 5.5 · medium | M | `05` (if any) | none | Done |
+| 3 | `wave-3-vault.md` | WP6 The vault | `vault` | WP4, D2 | Opus 5.5 · high | L | `06` | `006_vault.sql` | Done |
+| 3 | `wave-3-vault.md` | WP7 Vault operations: password import, restore drill, key custody, VPS runbook | `vault-ops` | WP6 | Sonnet 5.5 · high | M | `07` (if any) | none | Done |
+| 4 | `wave-4-tasks-sprints-time-billing.md` | WP8 Tasks | `tasks` | WP5, D2 | Sonnet 5.5 · high | L | `08` | `007_tasks.sql` | Done |
+| 4 | `wave-4-tasks-sprints-time-billing.md` | WP9 Sprints, the backlog and the sprint report | `sprints` | WP8, D4 | Sonnet 5.5 · high | M | `09` | `008_sprints.sql` | Done |
+| 4 | `wave-4-tasks-sprints-time-billing.md` | WP10 Time tracking: My Time, the timer, Team Time, timesheets | `time-tracking` | WP8, D4 | Sonnet 5.5 · high | M | `10` | `009_time.sql` | Done |
+| 4 | `wave-4-tasks-sprints-time-billing.md` | WP11 Billing: rates, invoices, payments | `billing` | WP10 | Opus 5.5 · high | L | `11` | `010_billing.sql` | Done |
+| 5 | `wave-5-polish.md` | WP12 Dashboard and exports | `dashboard-exports` | WP7, WP9, WP11 | Sonnet 5.5 · medium | M | `12` (if any) | `011_dashboard.sql` (if any) | Done |
+| 5 | `wave-5-polish.md` | X1 The installable app | `installable-app` | WP7, WP9, WP11 | Sonnet 5.5 · medium | S | none | none | Done |
+| 6 | `wave-6-guide-and-handbook.md` | G1 The user guide's machinery, its picture script, the PDF book, Getting Started | `user-guide` | WP12, X1 | Sonnet 5.5 · high | M | none | none | Done |
+| 6 | `wave-6-guide-and-handbook.md` | G2 Every module's chapter and its pictures | `user-guide-content` | G1 | Sonnet 5.5 · medium | L | none | none | Done |
+| 6 | `wave-6-guide-and-handbook.md` | K1 The developer documents and the technical handbook (one Word file, one PDF) | `docs-book` | WP12, X1 | Sonnet 5.5 · medium | M | none | none | Done |
+| 6 | `wave-6-guide-and-handbook.md` | D6 Dashboard redesign (the project's last package: the dashboard's calmer design, revisited once everything else is done) | `dashboard-redesign` | every other package, G1, G2 and K1 included | Sonnet 5.5 · medium | M | none | none | Done |
 
 The waves are an order, not a wall: WP1, WP2 and C1 can run at the same time; D2 and D3 run alongside wave 1, and D4
 alongside waves 1 to 3; WP5 and WP6 both need only WP4 (WP6 also D2), so they can run at the same time; WP9 and WP10
@@ -59,7 +59,7 @@ package of the project, after every other one (owner, 10/12/2026): the dashboard
 
 **Status** is kept by the administrator (`docs/PLAN.md`, *Package status*, which has the merge dates). S0 and D1 to D5,
 the design standard and the design touches are done and merged (S0 and D1 to D4 on the `wave-zero` branch, 07/12/2026)
-and the design is frozen.
+and the design is frozen. Every package is merged (D6, the last, on 26/12/2026).
 
 A seed file named in the table is for every environment (roles, grants, lookups, settings). Demo data for the same
 package goes in `src/db/seeds/demo/` under the same number, and never runs in production.
