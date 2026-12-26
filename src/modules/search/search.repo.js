@@ -99,8 +99,9 @@ async function domains(term, limit) {
 async function repos(term, limit) {
   const like = escapeLike(term);
   return db.query(
-    `SELECT r.id, r.url, r.provider, r.label, ${PROJECT_AS}
+    `SELECT r.id, r.url, rp.name AS provider, r.label, ${PROJECT_AS}
        FROM project_repos r
+       JOIN ref_repo_provider rp ON rp.id = r.provider_id
        JOIN projects p ON p.id = r.project_id AND p.deleted_at IS NULL
       WHERE ${contains('r.url')}
       ORDER BY ${ranked('r.url')}, r.is_primary DESC, r.url, r.id

@@ -18,13 +18,13 @@
 import { api } from '../core/api.js';
 import { can, hasFullAccess } from '../core/access.js';
 import { optionsWithHeld } from '../core/lookups.js';
-import { formatDisplayDate, parseDisplayDate, wireDateField } from '../core/dates.js';
+import { formatDisplayDate, parseDisplayDate } from '../core/dates.js';
 import { getUser } from '../shell/session.js';
 import { h, cx } from '../ui/html.js';
 import { avatar } from '../ui/avatar.js';
 import { pill } from '../ui/pill.js';
 import { button } from '../ui/button.js';
-import { field, textInput, selectInput, setFieldErrors, clearFieldErrors, setFieldError } from '../ui/field.js';
+import { field, textInput, selectInput, setFieldErrors, clearFieldErrors, setFieldError, dateInput, textArea } from '../ui/field.js';
 import { openDialog } from '../ui/dialog.js';
 import { confirmDialog } from '../ui/confirm.js';
 import { toast } from '../ui/toast.js';
@@ -118,10 +118,7 @@ export async function applyLogo(projectId, pending) {
   return (res && res.data && res.data.project) || null;
 }
 
-const dateField = (name, label, value) => {
-  const input = wireDateField(textInput({ name, value: dmy(value), placeholder: 'dd/mm/yyyy', inputmode: 'numeric', maxlength: '10' }));
-  return field({ label, optional: true, control: input });
-};
+const dateField = (name, label, value) => field({ label, optional: true, control: dateInput({ name, value }) });
 
 /**
  * New Project and Edit Project, as the demo's form. `meta` is GET /api/projects/meta, `lookups` getLookups().
@@ -166,7 +163,7 @@ export function openProjectForm({ project = null, meta, lookups, onSaved }) {
       : field({ label: 'Leads', control: h('div', { className: 'min-h-control rounded-ctl border border-border bg-subtle px-3 py-2 text-sm', text: project.leads.map((l) => l.fullName).join(', ') || 'None' }), hint: 'Leads are chosen on the Members tab.' }),
     dateField('startDate', 'Start Date', project && project.startDate),
     dateField('endDate', 'End Date', project && project.endDate),
-    field({ label: 'Description', optional: true, control: h('textarea', { name: 'description', rows: '3', className: 'w-full rounded-ctl border border-input bg-background px-3 py-2 text-sm text-foreground shadow-card focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/15', maxlength: '5000' }, project ? project.description || '' : ''), className: 'col-span-2 phone:col-span-1' }),
+    field({ label: 'Description', optional: true, control: textArea({ name: 'description', rows: '3', maxlength: '5000', value: project && project.description }), className: 'col-span-2 phone:col-span-1' }),
     logoField,
   ]);
   function val(name) {

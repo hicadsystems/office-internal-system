@@ -122,10 +122,10 @@ export async function mountTaskBoard(outlet, { info, query = {} } = {}) {
     field({ label: 'Project', className: 'w-full desk:w-96', control: selectInput({ name: 'board-project', options: projects.map((p) => ({ value: p.id, label: `${p.name} (${p.taskPrefix})` })), value: projectId || '', placeholder: projects.length ? null : 'No projects' }) }),
     // WP9: the Sprint filter and the active sprint's line, filled for each project (loadSprints)
     h('div', { className: 'hidden w-56 phone:w-full', dataset: { sprintFilter: '' } }),
-    h('span', { className: 'hidden text-sm text-muted-foreground phone:hidden', dataset: { sprintLine: '' } }),
     h('div', { className: 'w-48 phone:hidden' }, selectInput({ name: 'assigneeId', options: [{ value: 'none', label: 'Unassigned' }, ...people], placeholder: 'Everyone', 'aria-label': 'Assignee' })),
     h('div', { className: 'w-40 phone:hidden' }, selectInput({ name: 'typeId', options: (lookups.taskTypes || []).map((x) => ({ value: x.id, label: x.name })), placeholder: 'All Types', 'aria-label': 'Type' })),
     h('div', { className: 'w-40 phone:hidden' }, selectInput({ name: 'priorityId', options: (lookups.taskPriorities || []).map((x) => ({ value: x.id, label: x.name })), placeholder: 'All Priorities', 'aria-label': 'Priority' })),
+    h('span', { className: 'hidden w-full text-sm text-muted-foreground phone:hidden', dataset: { sprintLine: '' } }),
   ]);
   function filterValues() {
     const v = (n) => { const x = picker.querySelector(`[name="${n}"]`); return x ? x.value : ''; };

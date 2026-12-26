@@ -15,7 +15,7 @@
 import { api } from '../core/api.js';
 import { can } from '../core/access.js';
 import { icon } from '../core/icons.js';
-import { parseDisplayDate, wireDateField } from '../core/dates.js';
+import { parseDisplayDate } from '../core/dates.js';
 import { h } from '../ui/html.js';
 import { avatar } from '../ui/avatar.js';
 import { pill } from '../ui/pill.js';
@@ -23,7 +23,7 @@ import { button } from '../ui/button.js';
 import { card } from '../ui/card.js';
 import { pager } from '../ui/pager.js';
 import { emptyState } from '../ui/empty-state.js';
-import { field, textInput, selectInput, setFieldErrors, setFieldError, clearFieldErrors } from '../ui/field.js';
+import { field, selectInput, setFieldErrors, setFieldError, clearFieldErrors, dateInput } from '../ui/field.js';
 import { openDialog } from '../ui/dialog.js';
 import { confirmDialog } from '../ui/confirm.js';
 import { toast } from '../ui/toast.js';
@@ -142,7 +142,7 @@ async function openGrantForm(p, onSaved) {
     toast(err.message || 'Could not open Grant Access.', 'error');
     return;
   }
-  const expires = wireDateField(textInput({ name: 'expiresOn', placeholder: 'dd/mm/yyyy', inputmode: 'numeric', maxlength: '10' }));
+  const expires = dateInput({ name: 'expiresOn' });
   const form = h('form', { className: 'grid gap-4', novalidate: true, autocomplete: 'off' }, [
     field({ label: 'Member *', hint: 'Only members of the project can be granted.', control: selectInput({ name: 'userId', options: choices.members.map((m) => ({ value: m.id, label: m.fullName })) }) }),
     field({ label: 'Access To *', control: selectInput({ name: 'target', options: choices.targets }) }),

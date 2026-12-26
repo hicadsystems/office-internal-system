@@ -71,14 +71,15 @@ SELECT a.id, b.id, v.link_type, v.notes FROM (
 JOIN projects a ON a.name = v.from_name
 JOIN projects b ON b.name = v.to_name;
 
-INSERT INTO project_repos (project_id, url, provider, label, default_branch, is_primary)
-SELECT p.id, v.url, v.provider, v.label, v.branch, v.is_primary FROM (
+INSERT INTO project_repos (project_id, url, provider_id, label, default_branch, is_primary)
+SELECT p.id, v.url, rp.id, v.label, v.branch, v.is_primary FROM (
   SELECT 'Fleet Tracker' AS project, 'https://github.com/hicad-demo/fleet-tracker' AS url, 'GitHub' AS provider, 'Web app' AS label, 'main' AS branch, 1 AS is_primary
   UNION ALL SELECT 'Fleet Tracker', 'https://github.com/hicad-demo/fleet-infra', 'GitHub', 'Infrastructure', 'main', 0
   UNION ALL SELECT 'Greenfield Results', 'https://gitlab.com/hicad-demo/greenfield-results', 'GitLab', 'Web app', 'develop', 1
   UNION ALL SELECT 'Old Payroll (Access)', 'https://bitbucket.org/hicad-demo/old-payroll', 'Bitbucket', 'Access database', 'master', 1
 ) v
 JOIN projects p ON p.name = v.project
+JOIN ref_repo_provider rp ON rp.name = v.provider
 WHERE NOT EXISTS (SELECT 1 FROM project_repos r WHERE r.project_id = p.id AND r.url = v.url);
 
 INSERT IGNORE INTO project_stack (project_id, tech_stack_id)

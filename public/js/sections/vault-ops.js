@@ -23,7 +23,7 @@
 import { api } from '../core/api.js';
 import { icon } from '../core/icons.js';
 import { can } from '../core/access.js';
-import { formatDisplayDate, parseDisplayDate, wireDateField } from '../core/dates.js';
+import { formatDisplayDate, parseDisplayDate, localDate } from '../core/dates.js';
 import { h, cx } from '../ui/html.js';
 import { CARD, TH } from '../ui/classes.js';
 import { pageHeader } from '../ui/page-header.js';
@@ -33,13 +33,12 @@ import { pill } from '../ui/pill.js';
 import { avatar } from '../ui/avatar.js';
 import { emptyState } from '../ui/empty-state.js';
 import { pager, PAGE_SIZE } from '../ui/pager.js';
-import { field, textInput, selectInput, setFieldError, setFieldErrors, clearFieldErrors } from '../ui/field.js';
+import { field, selectInput, setFieldError, setFieldErrors, clearFieldErrors, dateInput, textArea } from '../ui/field.js';
 import { openDialog } from '../ui/dialog.js';
 import { confirmDialog } from '../ui/confirm.js';
 import { toast } from '../ui/toast.js';
 
 const XLSX = '.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-const TEXTAREA = 'w-full rounded-ctl border border-input bg-background px-3 py-2 text-sm text-foreground shadow-card focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/15';
 const STEPS = [['setup', 'Template and File'], ['map', 'Map the Columns'], ['preview', 'Preview'], ['done', 'Import and Close']];
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const dots = () => h('span', { className: 'font-mono tracking-[0.3em] text-muted-foreground', 'aria-label': 'Hidden', text: '••••••••' });
@@ -399,10 +398,6 @@ export async function mountVaultImport(outlet, { info } = {}) {
 
 const RESULT_PILL = { passed: ['Passed', 'success', 'circle-check'], partial: ['Partly', 'warning', 'triangle-alert'], failed: ['Failed', 'error', 'circle-x'] };
 const resultPill = (r) => { const x = RESULT_PILL[r] || [r, 'neutral', null]; return pill(x[0], x[1], x[2]); };
-const todayLocal = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
 
 export async function mountVaultOperations(outlet, { info } = {}) {
   const canAdd = can('vault.operations', 'add');
@@ -519,7 +514,7 @@ export async function mountVaultOperations(outlet, { info } = {}) {
     const which = copy || ['A', 'B'].find((x) => !taken.includes(x)) || 'A';
     const was = custodianList.find((c) => c.copy === which);
     const holder = was && admins.find((u) => u.id === was.person.id);
-    const date = wireDateField(textInput({ name: 'holdsSince', value: formatDisplayDate(todayLocal()), placeholder: 'dd/mm/yyyy', inputmode: 'numeric', maxlength: '10' }));
+    const date = dateInput({ name: 'holdsSince', value: localDate() });
     const form = h('form', { className: 'grid gap-4', novalidate: true, autocomplete: 'off' }, [
       field({ label: 'Copy', control: h('div', { className: 'rounded-ctl border border-border bg-subtle px-3 py-2 text-sm', text: `Copy ${which}` }) }),
       field({
@@ -602,8 +597,8 @@ export async function mountVaultOperations(outlet, { info } = {}) {
       return;
     }
     const mine = admins.find((u) => u.me);
-    const date = wireDateField(textInput({ name: 'drilledOn', value: formatDisplayDate(todayLocal()), placeholder: 'dd/mm/yyyy', inputmode: 'numeric', maxlength: '10' }));
-    const notes = h('textarea', { name: 'notes', rows: '3', className: TEXTAREA, maxlength: '2000' });
+    const date = dateInput({ name: 'drilledOn', value: localDate() });
+    const notes = textArea({ name: 'notes', rows: '3', maxlength: '2000' });
     const form = h('form', { className: 'grid grid-cols-2 gap-4 phone:grid-cols-1', novalidate: true, autocomplete: 'off' }, [
       field({ label: 'Date *', hint: 'The day the drill was done. Not in the future.', control: date }),
       field({ label: 'Done By *', control: selectInput({ name: 'doneBy', options: admins.map((u) => ({ value: u.id, label: u.fullName })), value: mine ? mine.id : '', placeholder: mine ? null : '-- Select --' }) }),
@@ -639,7 +634,7 @@ export async function mountVaultOperations(outlet, { info } = {}) {
   }
 
   function openCheckForm(c) {
-    const date = wireDateField(textInput({ name: 'checkedOn', value: formatDisplayDate(todayLocal()), placeholder: 'dd/mm/yyyy', inputmode: 'numeric', maxlength: '10' }));
+    const date = dateInput({ name: 'checkedOn', value: localDate() });
     const form = h('form', { className: 'grid gap-4', novalidate: true, autocomplete: 'off' }, [
       field({ label: 'Custodian', control: h('div', { className: 'flex items-center gap-2 rounded-ctl border border-border bg-subtle px-3 py-2 text-sm' }, [avatar({ person: c.person, size: 'sm' }), h('span', { className: 'truncate', text: c.person.fullName })]) }),
       field({ label: 'Checked On *', hint: 'The day the custodian confirmed the copy is there and readable.', control: date }),

@@ -93,13 +93,14 @@ async function getEntry(idRaw) {
   return { ...toItem(row), userAgent: row.user_agent, changes: changes || [] };
 }
 
-/** The choices for the filter lists: actions, tables seen, users seen. */
+/** The choices for the filter lists: actions, tables seen, users seen, and whether the scheduled jobs wrote anything. */
 async function getFilterOptions() {
-  const [tables, users] = await Promise.all([auditRepo.listTables(), auditRepo.listUsers()]);
+  const [tables, users, system] = await Promise.all([auditRepo.listTables(), auditRepo.listUsers(), auditRepo.hasSystemEntries()]);
   return {
     actions: [...ACTIONS],
     tables,
     users: users.map((u) => ({ id: u.id, username: u.username, fullName: u.user_full_name || null })),
+    system,
   };
 }
 

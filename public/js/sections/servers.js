@@ -20,7 +20,8 @@
 import { api } from '../core/api.js';
 import { can } from '../core/access.js';
 import { icon } from '../core/icons.js';
-import { formatDisplayDate, parseDisplayDate, wireDateField } from '../core/dates.js';
+import { getLookups, optionsWithHeld } from '../core/lookups.js';
+import { formatDisplayDate, parseDisplayDate } from '../core/dates.js';
 import { h } from '../ui/html.js';
 import { pageHeader } from '../ui/page-header.js';
 import { toolbar } from '../ui/toolbar.js';
@@ -31,7 +32,7 @@ import { button } from '../ui/button.js';
 import { card } from '../ui/card.js';
 import { facts } from '../ui/facts.js';
 import { emptyState } from '../ui/empty-state.js';
-import { field, textInput, setFieldErrors, setFieldError, clearFieldErrors } from '../ui/field.js';
+import { field, textInput, setFieldErrors, setFieldError, clearFieldErrors, dateInput, textArea, selectInput } from '../ui/field.js';
 import { openDialog } from '../ui/dialog.js';
 import { confirmDialog } from '../ui/confirm.js';
 import { toast } from '../ui/toast.js';
@@ -42,7 +43,6 @@ import { rowTooltip, stamp } from './admin-common.js';
 import { expiryPill, envTypePill, tileIcon, printRenewals, noScheme } from './hosting-common.js';
 import { secretsCard } from './vault-common.js';
 
-const TEXTAREA = 'w-full rounded-ctl border border-input bg-background px-3 py-2 text-sm text-foreground shadow-card focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/15';
 
 // ---------------------------------------------------------------------------------------------------- the list
 
@@ -209,16 +209,23 @@ export async function mountServerRecord(outlet, { params = {} } = {}) {
 // ---------------------------------------------------------------------------------------------------- the dialog
 
 /** New Server (server null) and Edit Server; calls onSaved(server) after a save, onDeleted() after a delete. */
-export function openServerForm({ server = null, onSaved = () => {}, onDeleted = () => {} } = {}) {
+export async function openServerForm({ server = null, onSaved = () => {}, onDeleted = () => {} } = {}) {
   const s = server;
-  const renewal = wireDateField(textInput({ name: 'renewalDate', value: s ? formatDisplayDate(s.renewalDate) : '', placeholder: 'dd/mm/yyyy', inputmode: 'numeric', maxlength: '10' }));
+  let lookups;
+  try {
+    lookups = await getLookups();
+  } catch (err) {
+    toast(err.message || 'Could not load the choices.', 'error');
+    return;
+  }
+  const renewal = dateInput({ name: 'renewalDate', value: s && s.renewalDate });
   const form = h('form', { className: 'grid grid-cols-2 gap-4 phone:grid-cols-1', novalidate: true, autocomplete: 'off' }, [
     field({ label: 'Name *', control: textInput({ name: 'name', value: s ? s.name : '', placeholder: 'vps-lagos-03', maxlength: '100' }) }),
-    field({ label: 'Provider *', control: textInput({ name: 'provider', value: s ? s.provider : '', maxlength: '100' }) }),
+    field({ label: 'Provider *', control: selectInput({ name: 'providerId', options: optionsWithHeld(lookups, 'serverProviders', s && s.providerId), value: s ? s.providerId : '' }) }),
     field({ label: 'IP or Panel URL *', control: textInput({ name: 'address', value: s ? s.address : '', maxlength: '255', spellcheck: 'false' }) }),
     field({ label: 'Operating System', optional: true, control: textInput({ name: 'os', value: s ? s.os || '' : '', maxlength: '100' }) }),
     field({ label: 'Renewal Date', optional: true, control: renewal, hint: 'Reminders go out 30 and 7 days before.' }),
-    field({ label: 'Notes', optional: true, className: 'col-span-2 phone:col-span-1', control: h('textarea', { name: 'notes', rows: '3', className: TEXTAREA, maxlength: '5000' }, s ? s.notes || '' : '') }),
+    field({ label: 'Notes', optional: true, className: 'col-span-2 phone:col-span-1', control: textArea({ name: 'notes', rows: '3', maxlength: '5000', value: s && s.notes }) }),
     h('p', { className: 'col-span-2 rounded-card bg-info-soft px-3.5 py-2.5 text-sm text-info phone:col-span-1' }, [
       icon('info', 'icon mr-1 inline'),
       'No passwords here: add the server\'s credentials in the vault, scoped to the server.',
@@ -237,7 +244,7 @@ export function openServerForm({ server = null, onSaved = () => {}, onDeleted = 
     clearFieldErrors(form);
     const date = parseDisplayDate(val('renewalDate'));
     if (date === null) { setFieldError(form, 'renewalDate', 'Enter a real date (dd/mm/yyyy).'); return; }
-    const body = { name: val('name'), provider: val('provider'), address: val('address'), os: val('os'), renewalDate: date || null, notes: val('notes') };
+    const body = { name: val('name'), providerId: val('providerId'), address: val('address'), os: val('os'), renewalDate: date || null, notes: val('notes') };
     save.disabled = true;
     try {
       const next = (s ? await api.put(`/api/hosting/servers/${s.id}`, body) : await api.post('/api/hosting/servers', body)).data;

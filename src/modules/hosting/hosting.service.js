@@ -106,6 +106,7 @@ function serverDto(r) {
     id: r.id,
     name: r.name,
     provider: r.provider,
+    providerId: r.provider_id,
     address: r.address,
     os: r.os || null,
     renewalDate: plainDate(r.renewal_date),
@@ -145,6 +146,7 @@ function domainDto(r) {
     id: r.id,
     name: r.name,
     registrar: r.registrar,
+    registrarId: r.registrar_id,
     expiryDate: plainDate(r.expiry_date),
     autoRenew: !!r.auto_renew,
     sslExpiryDate: plainDate(r.ssl_expiry_date),
@@ -210,18 +212,27 @@ async function getServer(idRaw) {
   };
 }
 
-async function parseServer(body, exceptId, conn) {
+/** The provider or registrar chosen: an active row, or the one the record already holds; null (with its error) otherwise. */
+async function supplier(list, raw, heldId, errors, conn) {
+  const id = idOf(raw);
+  const r = id ? await repo.findSupplier(list, id, conn) : null;
+  if (r && (r.is_active || Number(r.id) === Number(heldId))) return r.id;
+  errors[`${list}Id`] = raw ? `Choose a ${list} from the list.` : `Choose the ${list}.`;
+  return null;
+}
+
+async function parseServer(body, before, conn) {
+  const exceptId = before ? before.id : null;
   const errors = {};
   const f = {
     name: text(body.name, 100),
-    provider: text(body.provider, 100),
+    providerId: await supplier('provider', body.providerId, before && before.provider_id, errors, conn),
     address: text(body.address, 255),
     os: text(body.os, 100),
     renewalDate: isoDate(body.renewalDate, 'renewalDate', errors),
     notes: text(body.notes, 5000),
   };
   if (!f.name) errors.name = 'Enter the server\'s name, e.g. vps-lagos-03.';
-  if (!f.provider) errors.provider = 'Enter the provider.';
   if (!f.address) errors.address = 'Enter its IP address or panel URL.';
   else if (/\s/.test(f.address)) errors.address = 'An IP address or URL has no spaces.';
   if (Object.keys(errors).length) throw validationError('Check the highlighted fields.', errors);
@@ -249,7 +260,7 @@ async function updateServer(idRaw, body, ctx) {
   await db.transaction(async (tx) => {
     const before = id ? await repo.findServer(id, tx.connection, { lock: true }) : null;
     if (!before) throw notFound('Server not found.');
-    const f = await parseServer(body, id, tx.connection);
+    const f = await parseServer(body, before, tx.connection);
     await repo.updateServer(id, f, ctx.userId, tx.connection);
     const after = await repo.findServer(id, tx.connection);
     await audit.record(tx, ctx.actor, { action: 'UPDATE', table: 'servers', recordId: id, before: serverAudit(before), after: serverAudit(after) });
@@ -499,11 +510,12 @@ async function environmentChoices() {
   }));
 }
 
-async function parseDomain(body, exceptId, conn) {
+async function parseDomain(body, before, conn) {
+  const exceptId = before ? before.id : null;
   const errors = {};
   const f = {
     name: text(body.name, 253),
-    registrar: text(body.registrar, 100),
+    registrarId: await supplier('registrar', body.registrarId, before && before.registrar_id, errors, conn),
     expiryDate: isoDate(body.expiryDate, 'expiryDate', errors, { required: true, label: 'the expiry date' }),
     autoRenew: truthy(body.autoRenew),
     sslExpiryDate: isoDate(body.sslExpiryDate, 'sslExpiryDate', errors),
@@ -511,7 +523,6 @@ async function parseDomain(body, exceptId, conn) {
   if (f.name) f.name = f.name.toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '').replace(/\.$/, '');
   if (!f.name) errors.name = 'Enter the domain, e.g. example.com.';
   else if (!DOMAIN_RE.test(f.name)) errors.name = 'Enter a domain name only, e.g. example.com (no https:// or path).';
-  if (!f.registrar) errors.registrar = 'Enter the registrar.';
   const wanted = [...new Set((Array.isArray(body.environmentIds) ? body.environmentIds : []).map(idOf).filter(Boolean))];
   const found = await repo.existingEnvironments(wanted, conn);
   if (found.length !== wanted.length) errors.environmentIds = 'Choose environments from the list.';
@@ -543,7 +554,7 @@ async function updateDomain(idRaw, body, ctx) {
     const before = id ? await repo.findDomain(id, tx.connection, { lock: true }) : null;
     if (!before) throw notFound('Domain not found.');
     const envsBefore = await repo.domainEnvironments(id, tx.connection);
-    const { f, envIds } = await parseDomain(body, id, tx.connection);
+    const { f, envIds } = await parseDomain(body, before, tx.connection);
     await repo.updateDomain(id, f, ctx.userId, tx.connection);
     await repo.replaceDomainEnvironments(id, envIds, ctx.userId, tx.connection);
     const after = await repo.findDomain(id, tx.connection);

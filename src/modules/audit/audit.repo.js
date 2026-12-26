@@ -62,7 +62,14 @@ async function listUsers() {
   );
 }
 
+/** Whether the scheduled jobs (username SYSTEM, no account) have written anything. */
+async function hasSystemEntries() {
+  const rows = await db.query("SELECT 1 FROM audit_trail WHERE user_id IS NULL AND username = 'SYSTEM' LIMIT 1");
+  return rows.length > 0;
+}
+
 module.exports = {
+  hasSystemEntries,
   listEntries,
   findEntry,
   listTables,

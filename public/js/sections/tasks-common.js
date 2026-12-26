@@ -27,7 +27,7 @@
 import { api } from '../core/api.js';
 import { getLookups, optionsWithHeld } from '../core/lookups.js';
 import { icon } from '../core/icons.js';
-import { formatDisplayDate, parseDisplayDate, wireDateField } from '../core/dates.js';
+import { formatDisplayDate, parseDisplayDate } from '../core/dates.js';
 import { getUser } from '../shell/session.js';
 import { h, cx } from '../ui/html.js';
 import { avatar } from '../ui/avatar.js';
@@ -35,7 +35,7 @@ import { pill } from '../ui/pill.js';
 import { button } from '../ui/button.js';
 import { facts } from '../ui/facts.js';
 import { pager } from '../ui/pager.js';
-import { field, textInput, selectInput, setFieldErrors, setFieldError, clearFieldErrors } from '../ui/field.js';
+import { field, textInput, selectInput, setFieldErrors, setFieldError, clearFieldErrors, dateInput, textArea } from '../ui/field.js';
 import { openDialog } from '../ui/dialog.js';
 import { confirmDialog } from '../ui/confirm.js';
 import { toast } from '../ui/toast.js';
@@ -44,7 +44,6 @@ import { stamp } from './admin-common.js';
 
 export const TASK_EXTRAS = { facts: [], tabs: [], formFields: [], cardPills: [], work: [] };
 
-const TEXTAREA = 'w-full rounded-ctl border border-input bg-background px-3 py-2 text-sm text-foreground shadow-sm placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-4 focus:ring-ring/15';
 const TYPE_ICON = { BUG: 'bug', CHORE: 'wrench', SUPPORT: 'life-buoy' };
 const CATEGORIES = ['todo', 'in_progress', 'done'];
 
@@ -384,7 +383,7 @@ export async function openTask(id, { meta = null, onChanged = () => {} } = {}) {
     const list = h('ul', { className: 'space-y-3', dataset: { comments: '' } });
     const pg = pager({ onPage: (n) => load(n) });
     let current = 'last'; // the page on show, so an edit redraws it
-    const box = h('textarea', { name: 'comment', rows: '2', maxlength: '5000', className: TEXTAREA, placeholder: 'Write a comment. Type @ and a username to mention someone; they get an e-mail.' });
+    const box = textArea({ name: 'comment', rows: '2', maxlength: '5000', placeholder: 'Write a comment. Type @ and a username to mention someone; they get an e-mail.' });
     const send = button({ label: 'Comment', icon: 'send', variant: 'primary', className: 'ml-auto', onClick: () => post() });
     const composer = h('div', { className: 'mt-3 flex gap-3' }, [
       avatar({ person: { fullName: me.fullName || me.username || '', photoUrl: me.photoUrl || null }, size: 'xs', className: 'h-8 w-8 text-2xs' }),
@@ -420,7 +419,7 @@ export async function openTask(id, { meta = null, onChanged = () => {} } = {}) {
         text,
       ]);
       function edit() {
-        const area = h('textarea', { rows: '3', maxlength: '5000', className: cx(TEXTAREA, 'mt-1'), name: 'commentEdit' }, c.body);
+        const area = textArea({ rows: '3', maxlength: '5000', className: 'mt-1', name: 'commentEdit', value: c.body });
         const saveBtn = button({ label: 'Save', icon: 'check', variant: 'primary', onClick: async () => {
           saveBtn.disabled = true;
           try {
@@ -532,14 +531,14 @@ export async function openTaskForm({ task = null, projectId = null, meta = null,
   const projectSel = selectInput({ name: 'projectId', options: choices.map((p) => ({ value: p.id, label: `${p.name} (${p.taskPrefix})` })), value: pid, placeholder: null, disabled: !!t });
   const projectField = field({ label: 'Project *', control: projectSel, hint: keyHint() });
   const parentHolder = h('div', { className: 'col-span-2 phone:col-span-1' });
-  const dueInput = wireDateField(textInput({ name: 'dueDate', value: t && t.dueDate ? formatDisplayDate(t.dueDate) : '', placeholder: 'dd/mm/yyyy', inputmode: 'numeric', maxlength: '10' }));
+  const dueInput = dateInput({ name: 'dueDate', value: t && t.dueDate });
   const extras = TASK_EXTRAS.formFields.flatMap((x) => x.fields(t, pid) || []);
 
   const form = h('form', { className: 'grid grid-cols-2 gap-4 phone:grid-cols-1', novalidate: true, autocomplete: 'off' }, [
     projectField,
     field({ label: 'Type *', control: selectInput({ name: 'typeId', options: opts('taskTypes', t && t.type.id), value: t ? t.type.id : (byCode(lookups.taskTypes, 'FEATURE') || {}).id, placeholder: null }) }),
     field({ label: 'Title *', className: 'col-span-2 phone:col-span-1', control: textInput({ name: 'title', value: t ? t.title : '', maxlength: '200' }) }),
-    field({ label: 'Description', optional: true, className: 'col-span-2 phone:col-span-1', control: h('textarea', { name: 'description', rows: '4', maxlength: '5000', className: TEXTAREA }, t ? t.description || '' : '') }),
+    field({ label: 'Description', optional: true, className: 'col-span-2 phone:col-span-1', control: textArea({ name: 'description', rows: '4', maxlength: '5000', value: t && t.description }) }),
     field({ label: 'Status *', control: selectInput({ name: 'statusId', options: opts('taskStatuses', t && t.status.id), value: t ? t.status.id : (byCode(lookups.taskStatuses, 'TODO') || {}).id, placeholder: null }) }),
     field({ label: 'Priority *', control: selectInput({ name: 'priorityId', options: opts('taskPriorities', t && t.priority.id), value: t ? t.priority.id : (byCode(lookups.taskPriorities, 'NORMAL') || {}).id, placeholder: null }) }),
     field({ label: 'Assignee', optional: true, control: selectInput({ name: 'assigneeId', options: assigneeOptions(meta, t), value: t && t.assignee ? t.assignee.id : '', placeholder: 'Unassigned' }) }),

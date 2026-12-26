@@ -23,7 +23,7 @@ import { api } from '../core/api.js';
 import { can } from '../core/access.js';
 import { getLookups, optionsWithHeld } from '../core/lookups.js';
 import { icon } from '../core/icons.js';
-import { formatDisplayDate, parseDisplayDate } from '../core/dates.js';
+import { parseDisplayDateTime, localDateTime } from '../core/dates.js';
 import { getUser } from '../shell/session.js';
 import { h, cx } from '../ui/html.js';
 import { avatar } from '../ui/avatar.js';
@@ -32,7 +32,7 @@ import { button } from '../ui/button.js';
 import { card } from '../ui/card.js';
 import { emptyState } from '../ui/empty-state.js';
 import { pager } from '../ui/pager.js';
-import { field, textInput, selectInput, setFieldErrors, setFieldError, clearFieldErrors } from '../ui/field.js';
+import { field, textInput, selectInput, setFieldErrors, setFieldError, clearFieldErrors, dateTimeInput, textArea } from '../ui/field.js';
 import { openDialog } from '../ui/dialog.js';
 import { confirmDialog } from '../ui/confirm.js';
 import { toast } from '../ui/toast.js';
@@ -41,8 +41,6 @@ import { exportButton } from '../ui/export-dialog.js';
 import { stamp } from './admin-common.js';
 import { envTypePill, lifecyclePill, noScheme } from './hosting-common.js';
 
-const TEXTAREA = 'w-full rounded-ctl border border-input bg-background px-3 py-2 text-sm text-foreground shadow-card focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/15';
-const pad = (n) => String(n).padStart(2, '0');
 
 /** One page of a project's environments: the API's list response ({ data, meta }). */
 export function loadEnvironments(projectId, page = 1) {
@@ -184,9 +182,9 @@ export async function openEnvironmentForm({ project: p, env = null, onSaved = ()
   const form = h('form', { className: 'grid grid-cols-2 gap-4 phone:grid-cols-1', novalidate: true, autocomplete: 'off' }, [
     field({ label: 'Type *', control: selectInput({ name: 'environmentTypeId', options: optionsWithHeld(lookups, 'environmentTypes', e && e.type.id), value: e ? e.type.id : '' }) }),
     field({ label: 'Server *', control: selectInput({ name: 'serverId', options: servers.map((s) => ({ value: s.id, label: s.name })), value: e ? e.server.id : '' }), hint: servers.length ? '' : 'No servers yet: an administrator adds them under Hosting, Servers.' }),
-    field({ label: 'URL *', className: 'col-span-2 phone:col-span-1', control: textInput({ name: 'url', value: e ? e.url : '', placeholder: 'https://', maxlength: '500', spellcheck: 'false', autocapitalize: 'none' }) }),
+    field({ label: 'URL *', className: 'col-span-2 phone:col-span-1', control: textInput({ name: 'url', type: 'url', value: e ? e.url : '', placeholder: 'https://', maxlength: '500', spellcheck: 'false', autocapitalize: 'none' }) }),
     field({ label: 'Lifecycle *', control: selectInput({ name: 'lifecycle', options: [{ value: 'active', label: 'Active' }, { value: 'decommissioned', label: 'Decommissioned' }], value: e ? e.lifecycle : 'active', placeholder: null }) }),
-    field({ label: 'Notes', optional: true, control: h('textarea', { name: 'notes', rows: '2', className: TEXTAREA, maxlength: '2000' }, e ? e.notes || '' : '') }),
+    field({ label: 'Notes', optional: true, control: textArea({ name: 'notes', rows: '2', maxlength: '2000', value: e && e.notes }) }),
   ]);
   const dlg = openDialog({ title: e ? 'Edit Environment' : 'Add Environment', size: 'lg', body: form, initialFocus: 'input[name="url"]' });
   const save = button({ label: e ? 'Save' : 'Add Environment', icon: e ? 'check' : 'plus', variant: 'primary', onClick: () => submit() });
@@ -222,20 +220,6 @@ export async function openEnvironmentForm({ project: p, env = null, onSaved = ()
   }
 }
 
-/** 'dd/mm/yyyy hh:mm' as an ISO time (the browser's own clock), '' when empty, null when not a real time. */
-function parseDateTime(text) {
-  const raw = String(text || '').trim();
-  if (!raw) return '';
-  const m = /^(\S+)\s+(\d{1,2}):(\d{2})$/.exec(raw);
-  if (!m) return null;
-  const day = parseDisplayDate(m[1]);
-  const hh = Number(m[2]);
-  const mm = Number(m[3]);
-  if (!day || hh > 23 || mm > 59) return null;
-  const [y, mo, d] = day.split('-').map(Number);
-  return new Date(y, mo - 1, d, hh, mm).toISOString();
-}
-
 /** Log Deployment on an environment; calls onSaved(environment) after it is logged. */
 export async function openLogDeployment({ project: p, env: e, onSaved = () => {} }) {
   let lookups;
@@ -247,14 +231,12 @@ export async function openLogDeployment({ project: p, env: e, onSaved = () => {}
   }
   const statuses = lookups.deploymentStatuses || [];
   const ok = statuses.find((s) => s.code === 'OK') || statuses[0];
-  const now = new Date();
-  const nowText = `${formatDisplayDate(`${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`)} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
   const me = getUser() || {};
   const form = h('form', { className: 'grid grid-cols-2 gap-4 phone:grid-cols-1', novalidate: true, autocomplete: 'off' }, [
     field({ label: 'Commit or Version *', className: 'col-span-2 phone:col-span-1', control: textInput({ name: 'version', placeholder: 'v2.15.0 or a1c9e3f', maxlength: '150', spellcheck: 'false' }) }),
-    field({ label: 'Deployed At *', control: textInput({ name: 'deployedAt', value: nowText, placeholder: 'dd/mm/yyyy hh:mm', maxlength: '16', inputmode: 'numeric' }) }),
+    field({ label: 'Deployed At *', control: dateTimeInput({ name: 'deployedAt', value: localDateTime() }) }),
     field({ label: 'Status *', control: selectInput({ name: 'statusId', options: statuses.map((s) => ({ value: s.id, label: s.name })), value: ok ? ok.id : '', placeholder: null }) }),
-    field({ label: 'Notes', optional: true, className: 'col-span-2 phone:col-span-1', control: h('textarea', { name: 'notes', rows: '2', className: TEXTAREA, maxlength: '2000' }) }),
+    field({ label: 'Notes', optional: true, className: 'col-span-2 phone:col-span-1', control: textArea({ name: 'notes', rows: '2', maxlength: '2000' }) }),
   ]);
   const body = h('div', {}, [
     h('div', { className: 'mb-4 rounded-card bg-subtle px-3.5 py-2.5 text-sm' }, [
@@ -273,11 +255,11 @@ export async function openLogDeployment({ project: p, env: e, onSaved = () => {}
 
   async function submit() {
     clearFieldErrors(form);
-    const at = parseDateTime(val('deployedAt'));
+    const at = parseDisplayDateTime(val('deployedAt'));
     if (!at) { setFieldError(form, 'deployedAt', 'Enter when it was deployed: dd/mm/yyyy hh:mm.'); return; }
     save.disabled = true;
     try {
-      const next = (await api.post(`/api/hosting/environments/${e.id}/deployments`, { version: val('version'), deployedAt: at, statusId: val('statusId'), notes: val('notes') })).data;
+      const next = (await api.post(`/api/hosting/environments/${e.id}/deployments`, { version: val('version'), deployedAt: new Date(at).toISOString(), statusId: val('statusId'), notes: val('notes') })).data;
       dlg.close('saved');
       toast('Deployment logged: the history is append-only.');
       onSaved(next);

@@ -58,7 +58,7 @@ const TYPES = {
     list: 'servers',
     columns: [
       { key: 'name', header: 'Name', required: true, help: 'Must not already exist.', max: 100 },
-      { key: 'provider', header: 'Provider', required: true, help: '', max: 100 },
+      { key: 'provider', header: 'Provider', required: true, help: 'A code or name from Static Tables.', max: 100 },
       { key: 'address', header: 'IP or Panel URL', required: true, help: '', max: 255 },
       { key: 'os', header: 'Operating System', required: false, help: '', max: 100 },
       { key: 'renewalDate', header: 'Renewal Date', required: false, help: 'dd/mm/yyyy.', text: true, date: true },

@@ -17,17 +17,16 @@
  */
 import { api } from '../core/api.js';
 import { icon } from '../core/icons.js';
-import { formatDisplayDate, parseDisplayDate, wireDateField } from '../core/dates.js';
+import { formatDisplayDate, parseDisplayDate } from '../core/dates.js';
 import { h, cx } from '../ui/html.js';
 import { button } from '../ui/button.js';
 import { facts } from '../ui/facts.js';
-import { field, textInput, selectInput, setFieldErrors, setFieldError, clearFieldErrors } from '../ui/field.js';
+import { field, textInput, selectInput, setFieldErrors, setFieldError, clearFieldErrors, dateInput, textArea } from '../ui/field.js';
 import { openDialog } from '../ui/dialog.js';
 import { confirmDialog } from '../ui/confirm.js';
 import { toast } from '../ui/toast.js';
 import { openPdfPreview } from '../ui/pdf-preview.js';
 
-const TEXTAREA = 'w-full rounded-ctl border border-input bg-background px-3 py-2 text-sm text-foreground shadow-sm placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-4 focus:ring-ring/15';
 const SVG = 'http://www.w3.org/2000/svg';
 
 export const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
@@ -160,14 +159,14 @@ export async function openSprint(id, { onChanged = () => {}, onEdit = null } = {
 /** New Sprint (`project`) and Edit (`sprint`). onSaved(sprint | null) after a save (null once deleted). */
 export function openSprintForm({ sprint = null, project, onSaved = () => {} } = {}) {
   const s = sprint;
-  const start = wireDateField(textInput({ name: 'startDate', value: s ? formatDisplayDate(s.startDate) : '', placeholder: 'dd/mm/yyyy', inputmode: 'numeric', maxlength: '10' }));
-  const end = wireDateField(textInput({ name: 'endDate', value: s ? formatDisplayDate(s.endDate) : '', placeholder: 'dd/mm/yyyy', inputmode: 'numeric', maxlength: '10' }));
+  const start = dateInput({ name: 'startDate', value: s && s.startDate });
+  const end = dateInput({ name: 'endDate', value: s && s.endDate });
   const form = h('form', { className: 'grid grid-cols-2 gap-4 phone:grid-cols-1', novalidate: true, autocomplete: 'off' }, [
     field({ label: 'Name *', control: textInput({ name: 'name', value: s ? s.name : '', maxlength: '100' }) }),
     field({ label: 'Project', control: h('div', { className: 'truncate rounded-ctl border border-border bg-subtle px-3 py-2 text-sm', text: project.name }) }),
     field({ label: 'Start Date *', control: start }),
     field({ label: 'End Date *', control: end, hint: 'On or after the start date.' }),
-    field({ label: 'Goal', optional: true, className: 'col-span-2 phone:col-span-1', control: h('textarea', { name: 'goal', rows: '2', maxlength: '500', className: TEXTAREA }, s ? s.goal || '' : '') }),
+    field({ label: 'Goal', optional: true, className: 'col-span-2 phone:col-span-1', control: textArea({ name: 'goal', rows: '2', maxlength: '500', value: s && s.goal }) }),
   ]);
   const dlg = openDialog({ title: s ? `Edit ${s.name}` : 'New Sprint', body: form, initialFocus: 'input[name="name"]' });
   const save = button({ label: s ? 'Save' : 'Add Sprint', icon: s ? 'check' : 'plus', variant: 'primary', onClick: () => submit() });

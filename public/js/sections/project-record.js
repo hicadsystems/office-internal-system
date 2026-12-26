@@ -17,7 +17,7 @@
  */
 import { api } from '../core/api.js';
 import { can } from '../core/access.js';
-import { getLookups } from '../core/lookups.js';
+import { getLookups, optionsWithHeld } from '../core/lookups.js';
 import { icon } from '../core/icons.js';
 import { h, cx } from '../ui/html.js';
 import { avatar } from '../ui/avatar.js';
@@ -52,7 +52,6 @@ const TABS = [
   ['activity', 'Activity'],
 ];
 const STACK_GROUPS = [['frontend', 'Frontend'], ['backend', 'Backend'], ['database', 'Database'], ['hosting', 'Hosting']];
-const PROVIDERS = ['GitHub', 'GitLab', 'Bitbucket', 'Other'];
 const LINK_TYPES = [{ value: 'replaces', label: 'Replaces' }, { value: 'extends', label: 'Extends' }, { value: 'migrated_from', label: 'Was migrated from' }];
 const noScheme = (url) => String(url || '').replace(/^https?:\/\//i, '');
 
@@ -349,11 +348,18 @@ export async function mountProjectRecord(outlet, { params = {}, query = {} } = {
     });
   }
 
-  function repoForm(r) {
+  async function repoForm(r) {
+    let lookups;
+    try {
+      lookups = await getLookups();
+    } catch (err) {
+      toast(err.message || 'Could not load the choices.', 'error');
+      return;
+    }
     const form = h('form', { className: 'grid grid-cols-2 gap-4 phone:grid-cols-1', novalidate: true, autocomplete: 'off' }, [
-      field({ label: 'URL *', control: textInput({ name: 'url', value: r ? r.url : '', placeholder: 'https://github.com/...', maxlength: '500' }), className: 'col-span-2 phone:col-span-1' }),
+      field({ label: 'URL *', control: textInput({ name: 'url', type: 'url', value: r ? r.url : '', placeholder: 'https://github.com/...', maxlength: '500' }), className: 'col-span-2 phone:col-span-1' }),
       field({ label: 'Label *', control: textInput({ name: 'label', value: r ? r.label : '', placeholder: 'Web app', maxlength: '100' }) }),
-      field({ label: 'Provider *', control: selectInput({ name: 'provider', options: PROVIDERS, value: r ? r.provider : '' }) }),
+      field({ label: 'Provider *', control: selectInput({ name: 'providerId', options: optionsWithHeld(lookups, 'repoProviders', r && r.providerId), value: r ? r.providerId : '' }) }),
       field({ label: 'Default Branch', optional: true, control: textInput({ name: 'defaultBranch', value: r ? r.defaultBranch || '' : 'main', maxlength: '100' }) }),
       h('div', { className: 'flex items-end pb-2' }, toggleInput({ name: 'isPrimary', checked: r ? r.isPrimary : p.repos.length === 0, label: 'Primary repo', disabled: !!(r && r.isPrimary) })),
     ]);
@@ -365,7 +371,7 @@ export async function mountProjectRecord(outlet, { params = {}, query = {} } = {
     async function submit() {
       clearFieldErrors(form);
       const v = (n) => form.querySelector(`[name="${n}"]`);
-      const body = { url: v('url').value, label: v('label').value, provider: v('provider').value, defaultBranch: v('defaultBranch').value, isPrimary: v('isPrimary').checked };
+      const body = { url: v('url').value, label: v('label').value, providerId: v('providerId').value, defaultBranch: v('defaultBranch').value, isPrimary: v('isPrimary').checked };
       save.disabled = true;
       try {
         refresh((r ? await api.put(`/api/projects/${p.id}/repos/${r.id}`, body) : await api.post(`/api/projects/${p.id}/repos`, body)).data);

@@ -3,10 +3,13 @@
  *
  *   toInputDate(v)        'YYYY-MM-DD' for <input type="date"> ('' for none or 0001-01-01)
  *   formatDisplayDate(v)  'dd/mm/yyyy' ('' for none)
- *   yearsBetween(from, to)  whole years (an age, years of service); to defaults to today
- *   durationSince(from)   '3 yr 2 mo' or '7 mo' up to today
  *   parseDisplayDate(t)   a typed 'dd/mm/yyyy' as 'YYYY-MM-DD' ('' when empty, null when not a date)
  *   wireDateField(input)  tidies a dd/mm/yyyy field when it loses focus
+ *   formatDisplayDateTime(v), parseDisplayDateTime(t)   the same two for 'YYYY-MM-DDThh:mm' and 'dd/mm/yyyy hh:mm',
+ *                         in the browser's own time
+ *   localDate(d), localDateTime(d)   a Date (default now) as 'YYYY-MM-DD' or 'YYYY-MM-DDThh:mm', in the browser's own time
+ *
+ * A form's date field is dateInput() or dateTimeInput() in ui/field.js, which uses these.
  */
 
 /** Normalises 'YYYY-MM-DD' or an ISO timestamp to 'YYYY-MM-DD', '' for null or placeholder dates. */
@@ -23,38 +26,6 @@ export function formatDisplayDate(value) {
   if (!clean) return '';
   const [y, m, d] = clean.split('-');
   return `${d}/${m}/${y}`;
-}
-
-function parts(value) {
-  const clean = toInputDate(value);
-  if (!clean) return null;
-  const [y, m, d] = clean.split('-').map(Number);
-  return { y, m, d };
-}
-
-function today() {
-  const t = new Date();
-  return { y: t.getFullYear(), m: t.getMonth() + 1, d: t.getDate() };
-}
-
-/** Whole years from one date to another (default today); null when `from` is missing. */
-export function yearsBetween(from, to) {
-  const a = parts(from);
-  if (!a) return null;
-  const b = parts(to) || today();
-  let years = b.y - a.y;
-  if (b.m < a.m || (b.m === a.m && b.d < a.d)) years -= 1;
-  return Math.max(0, years);
-}
-
-/** '3 yr 2 mo' (or '7 mo') from a date to today; '' when there is no date. */
-export function durationSince(from) {
-  const a = parts(from);
-  if (!a) return '';
-  const b = today();
-  let months = (b.y - a.y) * 12 + (b.m - a.m) - (b.d < a.d ? 1 : 0);
-  months = Math.max(0, months);
-  return months >= 12 ? `${Math.floor(months / 12)} yr ${months % 12} mo` : `${months} mo`;
 }
 
 /**
@@ -83,4 +54,31 @@ export function wireDateField(input) {
     if (iso) input.value = formatDisplayDate(iso);
   });
   return input;
+}
+
+/** 'dd/mm/yyyy hh:mm' of 'YYYY-MM-DDThh:mm', or '' when there is none. */
+export function formatDisplayDateTime(value) {
+  const day = formatDisplayDate(value);
+  const m = /T(\d{2}:\d{2})/.exec(String(value || ''));
+  return day && m ? `${day} ${m[1]}` : '';
+}
+
+/** Reads a typed 'dd/mm/yyyy hh:mm' as 'YYYY-MM-DDThh:mm', '' when empty, null when it is not a real time. */
+export function parseDisplayDateTime(text) {
+  const raw = String(text || '').trim();
+  if (!raw) return '';
+  const m = /^(\S+)\s+(\d{1,2}):(\d{2})$/.exec(raw);
+  const day = m && parseDisplayDate(m[1]);
+  if (!day || Number(m[2]) > 23 || Number(m[3]) > 59) return null;
+  return `${day}T${m[2].padStart(2, '0')}:${m[3]}`;
+}
+
+const pad = (n) => String(n).padStart(2, '0');
+
+export function localDate(d = new Date()) {
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+export function localDateTime(d = new Date()) {
+  return `${localDate(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }

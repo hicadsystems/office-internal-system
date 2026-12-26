@@ -9,14 +9,15 @@
 -- Inserts only what is missing (servers and domains by name, environments by project and URL, deployments by
 -- environment and version).
 
-INSERT INTO servers (name, provider, address, os, renewal_date, notes)
-SELECT v.name, v.provider, v.address, v.os, DATE_ADD(CURDATE(), INTERVAL v.days DAY), v.notes FROM (
+INSERT INTO servers (name, provider_id, address, os, renewal_date, notes)
+SELECT v.name, sp.id, v.address, v.os, DATE_ADD(CURDATE(), INTERVAL v.days DAY), v.notes FROM (
   SELECT 'cp-shared-01' AS name, 'Whogohost' AS provider, 'https://cp1.host.example:2083' AS address, 'CloudLinux 8 (cPanel)' AS os, 20 AS days, 'Shared hosting: most client websites.' AS notes
   UNION ALL SELECT 'vps-lagos-01', 'Contabo', '203.0.113.21', 'Ubuntu 24.04', 49, 'Node apps behind Nginx.'
   UNION ALL SELECT 'vps-lagos-02', 'Contabo', '203.0.113.22', 'Ubuntu 22.04', 17, 'Staging for everything.'
   UNION ALL SELECT 'win-iis-01', 'Azure', '198.51.100.40', 'Windows Server 2022', 198, '.NET apps for the Health Board.'
   UNION ALL SELECT 'cp-shared-old', 'Whogohost', 'https://cp0.host.example:2083', 'CentOS 7 (cPanel)', 3, 'Being emptied: move what is left before renewal.'
-) v WHERE NOT EXISTS (SELECT 1 FROM servers s WHERE s.name = v.name);
+) v JOIN ref_server_provider sp ON sp.name = v.provider
+WHERE NOT EXISTS (SELECT 1 FROM servers s WHERE s.name = v.name);
 
 INSERT INTO environments (project_id, environment_type_id, url, server_id, lifecycle, notes)
 SELECT p.id, t.id, v.url, s.id, v.lifecycle, v.notes FROM (
@@ -50,15 +51,16 @@ JOIN users u ON u.username = v.username
 JOIN ref_deployment_status st ON st.code = v.status
 WHERE NOT EXISTS (SELECT 1 FROM deployments d WHERE d.environment_id = e.id AND d.version = v.version);
 
-INSERT INTO domains (name, registrar, expiry_date, auto_renew, ssl_expiry_date)
-SELECT v.name, v.registrar, DATE_ADD(CURDATE(), INTERVAL v.days DAY), v.auto_renew,
+INSERT INTO domains (name, registrar_id, expiry_date, auto_renew, ssl_expiry_date)
+SELECT v.name, rg.id, DATE_ADD(CURDATE(), INTERVAL v.days DAY), v.auto_renew,
        IF(v.ssl_days IS NULL, NULL, DATE_ADD(CURDATE(), INTERVAL v.ssl_days DAY)) FROM (
   SELECT 'lagoon.example' AS name, 'Qservers' AS registrar, 110 AS days, 1 AS auto_renew, NULL AS ssl_days
   UNION ALL SELECT 'khb.example', 'Whogohost', 5, 0, NULL
   UNION ALL SELECT 'greenfield.example', 'Whogohost', 24, 0, 40
   UNION ALL SELECT 'hicad.example', 'Namecheap', 279, 1, NULL
   UNION ALL SELECT 'apexrealty.example', 'GoDaddy', -14, 0, NULL
-) v WHERE NOT EXISTS (SELECT 1 FROM domains d WHERE d.name = v.name);
+) v JOIN ref_registrar rg ON rg.name = v.registrar
+WHERE NOT EXISTS (SELECT 1 FROM domains d WHERE d.name = v.name);
 
 INSERT IGNORE INTO domain_environments (domain_id, environment_id)
 SELECT d.id, e.id FROM (

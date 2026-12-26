@@ -33,7 +33,6 @@ const repo = require('./projects.repo');
 const PREFIX = /^[A-Z]{2,6}$/;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const URL_RE = /^https?:\/\/[^\s/$.?#].[^\s]*$/i;
-const PROVIDERS = ['GitHub', 'GitLab', 'Bitbucket', 'Other'];
 const LINK_TYPES = ['replaces', 'extends', 'migrated_from'];
 const ROLES = ['lead', 'member'];
 // statuses whose project must keep a lead
@@ -135,6 +134,7 @@ function repoDto(r) {
     id: r.id,
     url: r.url,
     provider: r.provider,
+    providerId: r.provider_id,
     label: r.label,
     defaultBranch: r.default_branch || null,
     isPrimary: !!r.is_primary,
@@ -548,11 +548,11 @@ async function removeMember(idRaw, userIdRaw, ctx) {
 
 // ---------------------------------------------------------------------------------------------------- repos
 
-function parseRepo(body) {
+async function parseRepo(body, before, conn) {
   const errors = {};
   const f = {
     url: text(body.url, 500),
-    provider: text(body.provider, 30),
+    providerId: idOf(body.providerId),
     label: text(body.label, 100),
     defaultBranch: text(body.defaultBranch, 100),
     isPrimary: body.isPrimary === true || body.isPrimary === 'true' || body.isPrimary === 1 || body.isPrimary === '1',
@@ -560,8 +560,10 @@ function parseRepo(body) {
   if (!f.url) errors.url = 'Enter the repository\'s URL.';
   else if (!URL_RE.test(f.url)) errors.url = 'The URL starts with http:// or https://.';
   if (!f.label) errors.label = 'Enter a label, e.g. Web app.';
-  if (!f.provider) errors.provider = 'Choose the provider.';
-  else if (!PROVIDERS.includes(f.provider)) errors.provider = `Choose one of ${PROVIDERS.join(', ')}.`;
+  // an active provider, or the one the repo already holds
+  const provider = f.providerId ? await repo.findRef('repoProvider', f.providerId, conn) : null;
+  if (!provider) errors.providerId = body.providerId ? 'Choose a provider from the list.' : 'Choose the provider.';
+  else if (!provider.is_active && !(before && Number(before.provider_id) === Number(provider.id))) errors.providerId = `${provider.name} is no longer in use: choose another provider.`;
   if (f.defaultBranch && /\s/.test(f.defaultBranch)) errors.defaultBranch = 'A branch name has no spaces.';
   if (Object.keys(errors).length) throw validationError('Check the highlighted fields.', errors);
   return f;
@@ -575,18 +577,18 @@ async function saveRepo(idRaw, repoIdRaw, body, ctx) {
   await db.transaction(async (tx) => {
     const { role } = await lockProject(tx, ctx, id);
     requireEdit(ctx, role);
-    const f = parseRepo(body);
+    const before = repoId ? await repo.findRepo(id, repoId, tx.connection) : null;
+    if (repoIdRaw !== null && !before) throw notFound('Repo not found.');
+    const f = await parseRepo(body, before, tx.connection);
     const existing = await repo.listRepos(id, tx.connection);
     // the first repo is the primary one; a project always has one primary while it has repos
-    if (!existing.length || (repoId === null && !existing.some((r) => r.is_primary))) f.isPrimary = true;
-    if (repoId === null) {
+    if (!existing.length || (repoIdRaw === null && !existing.some((r) => r.is_primary))) f.isPrimary = true;
+    if (repoIdRaw === null) {
       const newId = await repo.insertRepo(id, f, ctx.userId, tx.connection);
       if (f.isPrimary) await repo.clearPrimary(id, newId, ctx.userId, tx.connection);
       const after = await repo.findRepo(id, newId, tx.connection);
       await audit.record(tx, ctx.actor, { action: 'INSERT', table: 'project_repos', recordId: `${id}/${newId}`, after: repoAudit(after) });
     } else {
-      const before = repoId ? await repo.findRepo(id, repoId, tx.connection) : null;
-      if (!before) throw notFound('Repo not found.');
       if (before.is_primary && !f.isPrimary) f.isPrimary = true; // choose another primary instead of leaving none
       await repo.updateRepo(repoId, f, ctx.userId, tx.connection);
       if (f.isPrimary) await repo.clearPrimary(id, repoId, ctx.userId, tx.connection);
@@ -610,7 +612,7 @@ async function removeRepo(idRaw, repoIdRaw, ctx) {
       // the next repo becomes the primary one
       const rest = await repo.listRepos(id, tx.connection);
       if (rest.length) {
-        await repo.updateRepo(rest[0].id, { url: rest[0].url, provider: rest[0].provider, label: rest[0].label, defaultBranch: rest[0].default_branch, isPrimary: true }, ctx.userId, tx.connection);
+        await repo.updateRepo(rest[0].id, { url: rest[0].url, providerId: rest[0].provider_id, label: rest[0].label, defaultBranch: rest[0].default_branch, isPrimary: true }, ctx.userId, tx.connection);
       }
     }
     await audit.record(tx, ctx.actor, { action: 'DELETE', table: 'project_repos', recordId: `${id}/${repoId}`, before: repoAudit(before) });
@@ -845,6 +847,5 @@ module.exports = {
   // for the logo service and later packages
   canManage,
   canEdit,
-  PROVIDERS,
   LINK_WORDS,
 };
