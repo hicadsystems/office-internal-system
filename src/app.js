@@ -12,7 +12,7 @@ const { notFoundHandler, errorHandler } = require('./middleware/error');
 
 const app = express();
 
-app.set('trust proxy', 1);
+app.set('trust proxy', 'loopback');
 app.disable('x-powered-by');
 
 // A strict Content-Security-Policy: no inline scripts, nothing from another origin, never framed.
@@ -42,6 +42,16 @@ app.use(
     },
   })
 );
+
+// Disable browser features the app does not use (defence in depth; Helmet no longer sets this header).
+app.use((_req, res, next) => {
+  res.setHeader(
+    'Permissions-Policy',
+    'camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), '
+    + 'accelerometer=(), gyroscope=(), magnetometer=(), midi=(), display-capture=(), screen-wake-lock=()'
+  );
+  next();
+});
 
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: false, limit: '1mb' }));
