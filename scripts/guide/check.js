@@ -17,20 +17,8 @@ const fs = require('fs');
 const path = require('path');
 const lib = require('./lib');
 
-/** The screens whose sections are still to be written (package G2). Each comes off as its section is written; at the end the list is empty. */
-const NOT_WRITTEN = [
-  'dashboard.home',
-  'projects.list', 'projects.clients', 'projects.works-done',
-  'hosting.servers', 'hosting.domains',
-  'vault.secrets', 'vault.company', 'vault.offboarding', 'imports.secrets', 'vault.operations',
-  'tasks.board', 'tasks.list',
-  'sprints.backlog',
-  'time.mine', 'time.team',
-  'billing.invoices', 'billing.rates',
-  'tables.project-statuses', 'tables.project-types', 'tables.engagement-types', 'tables.environment-types', 'tables.deployment-statuses',
-  'tables.tech-stack', 'tables.task-statuses', 'tables.task-types', 'tables.task-priorities', 'tables.payment-methods',
-  'admin.users', 'admin.roles', 'admin.audit', 'imports.clients', 'admin.settings',
-];
+/** Screens allowed to have no section yet. Empty since every chapter was written (package G2): a new screen gets its section, never a place here. */
+const NOT_WRITTEN = [];
 
 const { chapters, problems: found } = lib.store.get({ quiet: true });
 const problems = [...found];
@@ -61,7 +49,7 @@ if (fs.existsSync(lib.IMG)) {
 }
 
 const count = (list, of) => list.reduce((n, x) => n + of(x), 0);
-console.log(`guide:check: ${chapters.length} chapter(s), ${count(chapters, (c) => c.sections.length)} sections, ${count(chapters, (c) => count(c.sections, (s) => s.tasks.length))} tasks, ${count(chapters, (c) => Object.keys(c.shots).length)} pictures; ${NOT_WRITTEN.length} screen(s) still to be written (G2)`);
+console.log(`guide:check: ${chapters.length} chapter(s), ${count(chapters, (c) => c.sections.length)} sections, ${count(chapters, (c) => count(c.sections, (s) => s.tasks.length))} tasks, ${count(chapters, (c) => Object.keys(c.shots).length)} pictures${NOT_WRITTEN.length ? `; ${NOT_WRITTEN.length} screen(s) still to be written` : ''}`);
 if (old.length) console.log(`  ${old.length} picture(s) whose screen changed since they were taken (npm run guide:shots -- --stale): ${old.join(', ')}`);
 if (problems.length) {
   console.error(`  ${problems.length} problem(s):\n  ${problems.join('\n  ')}`);

@@ -1,0 +1,18 @@
+{
+  "search-imports-page": {
+    "spec": "af5025dffd3b60e9",
+    "source": "7f65c98f7fa32336",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "search-imports-server": {
+    "spec": "ddf3f4154f38c483",
+    "source": "890026a4c40c712f",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  }
+}

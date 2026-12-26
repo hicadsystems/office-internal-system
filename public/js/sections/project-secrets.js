@@ -65,7 +65,7 @@ export function projectSecretsTab({ project, data, onChanged = () => {} }) {
   ];
   return [
     data.blocked ? notAllowedNote() : null,
-    h('div', { className: 'grid gap-4', dataset: { projectSecrets: '' } }, cards),
+    h('div', { className: 'grid grid-cols-1 gap-4', dataset: { projectSecrets: '' } }, cards),
   ].filter(Boolean);
 }
 

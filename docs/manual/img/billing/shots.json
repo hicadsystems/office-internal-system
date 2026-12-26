@@ -1,0 +1,50 @@
+{
+  "billing-draft-dialog": {
+    "spec": "af32448469af4848",
+    "source": "819969f3ab56d4f9",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "billing-invoices-list": {
+    "spec": "c36072cb2cbf0704",
+    "source": "819969f3ab56d4f9",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "billing-new-form": {
+    "spec": "59d2f22f9d40c14e",
+    "source": "819969f3ab56d4f9",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "billing-payment-form": {
+    "spec": "b2c4b3c65fad0415",
+    "source": "819969f3ab56d4f9",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "billing-rates-dialog": {
+    "spec": "1afcdb459675c434",
+    "source": "a32e0156fd46b8c1",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "billing-rates-list": {
+    "spec": "0b8ca97cdeb4c374",
+    "source": "a32e0156fd46b8c1",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  }
+}

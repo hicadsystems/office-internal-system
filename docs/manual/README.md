@@ -7,8 +7,7 @@ page is for whoever writes or corrects a chapter.
 
 ## When your package changes a screen
 
-1. Correct the words of its section in `docs/manual/<chapter>.md` (a new screen: write its section, and take the screen off
-   `NOT_WRITTEN` in `scripts/guide/check.js` if it is there).
+1. Correct the words of its section in `docs/manual/<chapter>.md` (a new screen: write its section).
 2. Start the app on a fresh demo database and run `npm run guide:shots -- --stale`: it retakes the pictures whose spec or
    screen changed. Look at them.
 3. Run `npm run guide:check` until it passes. It fails for a screen with no section, a picture that is not there, a picture
@@ -73,7 +72,7 @@ marks:
 - **Steps** are a numbered list, one action each. Steps a reader does not receive are not counted: the others are numbered again.
 - **Bold is a name as it reads on screen** (**Sign In**, **Username**), never emphasis. Keys are `code` (`Ctrl`, `K`).
 - **Links**: `[Clients](#clients)` opens a screen (the words are the screen's name; to a screen the reader may not open
-  it becomes plain words, and one pressed in a step leaves a **Back to Guide** chip that returns to the same step);
+  it becomes plain words; an address of two words takes a slash, `[Works Done](#/works-done)`; and one pressed in a step leaves a **Back to Guide** chip that returns to the same step);
   `[Correct a client](#clients-correct)` goes to another part of the guide; `https://...` opens a page outside.
 - **Notes**: `> **Tip:** ...`, `> **Important:** ...` or a plain `> ...` (it is headed **Note:** by itself).
 - **Tables** are pipe tables, for a form's fields (Field, What to enter, Needed). The first cell of a row can start with `{needs="..."}`.
