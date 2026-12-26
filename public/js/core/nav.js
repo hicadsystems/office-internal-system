@@ -32,6 +32,7 @@ export const TABLES = [
   { slug: 'task-statuses', tab: 'Task Statuses', title: 'Task Statuses' },
   { slug: 'task-types', tab: 'Task Types', title: 'Task Types' },
   { slug: 'task-priorities', tab: 'Task Priorities', title: 'Task Priorities' },
+  { slug: 'payment-methods', tab: 'Payment Methods', title: 'Payment Methods' }, // WP11
 ];
 
 // The rail, grouped by area. A module marked `soon` has no screens yet (its package builds them).
@@ -80,6 +81,15 @@ export const AREAS = [
         { route: 'vault/import', label: 'Import Passwords', screen: 'imports.secrets' },
         { route: 'vault/operations', label: 'Restore Drill and Keys', screen: 'vault.operations' },
       ] },
+    ],
+  },
+  {
+    // WP11: administrators only (no billing privilege is ever granted to the Developer role)
+    key: 'billing',
+    label: 'Billing',
+    modules: [
+      { key: 'invoices', label: 'Invoices', short: 'Invoices', icon: 'receipt', href: 'billing/invoices', tabs: [] },
+      { key: 'rates', label: 'Rates and Billing Details', short: 'Rates', icon: 'landmark', href: 'billing/rates', tabs: [] },
     ],
   },
   {
@@ -158,6 +168,9 @@ export const PAGES = [
   // WP10: My Time (the week, the timer, Log Time) and Team Time
   { pattern: 'time/mine', module: 'my-time', title: 'My Time', subtitle: 'Your week, from Monday: each day\'s time, the timer and Log Time', short: 'My Time', screen: 'time.mine', view: { file: 'time.js', mount: 'mountMyTime' } },
   { pattern: 'time/team', module: 'team-time', title: 'Team Time', subtitle: 'The time logged on the projects you lead; administrators see everyone\'s', short: 'Team Time', screen: 'time.team', view: { file: 'time.js', mount: 'mountTeamTime' } },
+  // WP11: invoices (one opens in its dialog: ?open=<id>; the dashboard's ?filter=outstanding or overdue) and the rates
+  { pattern: 'billing/invoices', module: 'invoices', title: 'Invoices', subtitle: 'Drafted from logged time and fixed lines; an issued invoice never changes', short: 'Invoices', screen: 'billing.invoices', view: { file: 'billing-invoices.js', mount: 'mountInvoices' } },
+  { pattern: 'billing/rates', module: 'rates', title: 'Rates and Billing Details', subtitle: 'Who an invoice is addressed to, where it is e-mailed, and the hourly rates with their history', short: 'Rates', screen: 'billing.rates', view: { file: 'billing-rates.js', mount: 'mountRates' } },
   { pattern: 'domains', module: 'domains', title: 'Domains', subtitle: 'Domain names and the SSL certificates renewed by hand, soonest first', short: 'Domains', screen: 'hosting.domains', view: { file: 'domains.js', mount: 'mountDomains' } },
   ...TABLES.map((t) => ({
     pattern: `tables/${t.slug}`,

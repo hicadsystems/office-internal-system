@@ -17,6 +17,12 @@
  *   list.el  list.reload({ resetPage })  list.setPage(n)  list.rows()  list.meta()  list.setPicked(key)
  *
  * Phones: each row is a card (avatar, title, subtitle, chevron); the pager sits under the cards.
+ *
+ * Table only (WP11; short, money-like rows: owner, 09/12/2026): with no `card` the table is drawn at every width, its
+ * columns fixed, with a chevron at the end of a row that opens. A column then also takes:
+ *     w         its width classes, for example 'w-[15%] phone:w-[34%]'
+ *     right     true: right-aligned (money)
+ *     phone     false: hidden at 760 px and below       narrow   false: hidden at 1100 px and below
  */
 import { cx, h } from './html.js';
 import { icon } from '../core/icons.js';
@@ -28,7 +34,7 @@ import { toast } from './toast.js';
 
 const text = (v) => (v === null || v === undefined || v === '' ? '-' : v);
 
-export function listView({ columns = [], load, card = {}, onPick = null, rowKey = (r) => r.id, empty = {}, onLoaded, autoLoad = true } = {}) {
+export function listView({ columns = [], load, card: cardOptions = null, onPick = null, rowKey = (r) => r.id, empty = {}, onLoaded, autoLoad = true } = {}) {
   let page = 1;
   let rows = [];
   let meta = { page: 1, pageSize: PAGE_SIZE, total: 0, totalPages: 1 };
@@ -36,13 +42,22 @@ export function listView({ columns = [], load, card = {}, onPick = null, rowKey 
   let token = 0;
   let failure = null; // the last load's error: a list that could not load is never shown as empty
 
+  const only = !cardOptions; // the table at every width
+  const card = cardOptions || {};
+  const span = String((columns.length || 1) + (only ? 1 : 0));
+  const hide = (c) => cx(c.phone === false && 'phone:hidden', c.narrow === false && '[@media(max-width:1100px)]:hidden');
   const cell = (col, row) => (typeof col.render === 'function' ? col.render(row) : row[col.key]);
   const title = card.title || ((r) => cell(columns[1] || columns[0], r));
   const subtitle = card.subtitle || ((r) => (columns[1] ? cell(columns[0], r) : ''));
 
   const tbody = h('tbody');
-  const table = h('table', { className: 'w-full text-sm' }, [
-    h('thead', { className: 'bg-subtle' }, h('tr', {}, columns.map((c) => h('th', { className: cx(TH, c.headClassName), scope: 'col', text: c.label })))),
+  const table = h('table', { className: cx('w-full text-sm', only && 'table-fixed') }, [
+    h('thead', { className: 'bg-subtle' }, h('tr', {}, only
+      ? [
+          ...columns.map((c) => h('th', { className: cx(TH, '[@media(min-width:761px)_and_(max-width:1100px)]:px-3 phone:px-1.5 phone:first:pl-3', c.w, hide(c), c.right && 'text-right'), scope: 'col', text: c.label })),
+          h('th', { className: cx(TH, 'w-10 phone:w-4 phone:px-0'), scope: 'col' }, h('span', { className: 'sr-only', text: 'Open' })),
+        ]
+      : columns.map((c) => h('th', { className: cx(TH, c.headClassName), scope: 'col', text: c.label })))),
     tbody,
   ]);
   const deskPager = pager({ onPage: (n) => setPage(n) });
@@ -50,7 +65,10 @@ export function listView({ columns = [], load, card = {}, onPick = null, rowKey 
   const cards = h('div', { className: 'space-y-2' });
   const status = h('div', { className: 'sr-only', 'aria-live': 'polite' });
 
-  const el = h('div', { className: 'min-w-0' }, [
+  const el = h('div', { className: 'min-w-0' }, only ? [
+    status,
+    h('div', { className: cx(CARD, 'overflow-hidden'), dataset: { tableOnly: '' } }, [table, deskPager]),
+  ] : [
     status,
     h('div', { className: cx(CARD, 'overflow-hidden phone:hidden') }, [h('div', { className: 'overflow-x-auto' }, table), deskPager]),
     h('div', { className: 'space-y-2 desk:hidden' }, [cards, h('div', { className: CARD }, phonePager)]),
@@ -64,26 +82,30 @@ export function listView({ columns = [], load, card = {}, onPick = null, rowKey 
     tbody.replaceChildren();
     cards.replaceChildren();
     if (failure) {
-      tbody.appendChild(h('tr', {}, h('td', { colspan: String(columns.length || 1) }, failedNode())));
+      tbody.appendChild(h('tr', {}, h('td', { colspan: span }, failedNode())));
       cards.appendChild(h('div', { className: CARD }, failedNode()));
     } else if (!rows.length) {
-      tbody.appendChild(h('tr', {}, h('td', { colspan: String(columns.length || 1) }, emptyNode())));
+      tbody.appendChild(h('tr', {}, h('td', { colspan: span }, emptyNode())));
       cards.appendChild(h('div', { className: CARD }, emptyNode()));
     }
     rows.forEach((row) => {
       const key = rowKey(row);
       const on = picked !== null && key === picked;
       const tr = h('tr', {
-        className: cx('border-t border-border transition-colors', onPick && 'cursor-pointer', on ? 'bg-secondary/10 shadow-[inset_3px_0_0_0_rgb(var(--secondary))]' : 'hover:bg-subtle'),
+        className: cx('border-t border-border transition-colors', only && 'group', onPick && 'cursor-pointer', on ? 'bg-secondary/10 shadow-[inset_3px_0_0_0_rgb(var(--secondary))]' : 'hover:bg-subtle'),
         tabindex: onPick ? '0' : undefined,
         'aria-selected': onPick ? String(on) : undefined,
-      }, columns.map((c, i) => h('td', { className: cx('whitespace-nowrap px-4 py-2.5', i === 0 && 'text-muted-foreground', i === 1 && 'font-medium', c.className) }, text(cell(c, row)))));
+      }, only ? [
+        ...columns.map((c) => h('td', { className: cx('truncate px-4 py-3 [@media(min-width:761px)_and_(max-width:1100px)]:px-3 phone:px-1.5 phone:first:pl-3', hide(c), c.right && 'text-right', c.className) }, text(cell(c, row)))),
+        h('td', { className: 'px-2 text-muted-foreground phone:px-0' }, onPick ? icon('chevron-right', 'icon opacity-0 transition-opacity group-hover:opacity-100 phone:-ml-1 phone:h-4 phone:w-4 phone:opacity-100') : null),
+      ] : columns.map((c, i) => h('td', { className: cx('whitespace-nowrap px-4 py-2.5', i === 0 && 'text-muted-foreground', i === 1 && 'font-medium', c.className) }, text(cell(c, row)))));
       if (onPick) {
         tr.addEventListener('click', (e) => { if (!e.target.closest('a,button')) onPick(row); });
         tr.addEventListener('keydown', (e) => { if (e.key === 'Enter') onPick(row); });
       }
       tbody.appendChild(tr);
 
+      if (only) return;
       const who = card.avatar ? card.avatar(row) : null;
       const inner = [
         card.avatarNode ? card.avatarNode(row) : who ? avatar(typeof who === 'object' ? { person: who, size: 'md' } : { name: who, size: 'md' }) : null,
@@ -104,7 +126,7 @@ export function listView({ columns = [], load, card = {}, onPick = null, rowKey 
 
   function loading() {
     const row = h('div', { className: 'flex items-center justify-center gap-2 px-4 py-10 text-sm text-muted-foreground' }, [icon('loader-circle', 'icon animate-spin'), 'Loading']);
-    tbody.replaceChildren(h('tr', {}, h('td', { colspan: String(columns.length || 1) }, row)));
+    tbody.replaceChildren(h('tr', {}, h('td', { colspan: span }, row)));
     cards.replaceChildren(h('div', { className: CARD }, row.cloneNode(true)));
     status.textContent = 'Loading';
   }

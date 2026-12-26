@@ -50,6 +50,8 @@ const ICONS = [
   'iteration-ccw', 'grip-vertical', 'play', 'inbox',
   // time (WP10): the rail's My Time and Team Time, the timer's Stop, Team Time's note of time not yet invoiced
   'timer', 'users-round', 'square', 'hourglass',
+  // billing (WP11): the rail's Invoices and Rates and Billing Details, Record Payment, Void, Issue
+  'receipt', 'landmark', 'banknote', 'ban', 'file-check-2',
   // light and dark
   'sun', 'moon',
 ];
