@@ -12,7 +12,9 @@ const { notFoundHandler, errorHandler } = require('./middleware/error');
 
 const app = express();
 
-app.set('trust proxy', 'loopback');
+// Passenger reaches the app over a Unix socket, which has no address: trust that and the loopback only
+const trustLoopback = require('proxy-addr').compile('loopback');
+app.set('trust proxy', (ip, i) => !ip || trustLoopback(ip, i));
 app.disable('x-powered-by');
 
 // A strict Content-Security-Policy: no inline scripts, nothing from another origin, never framed.
