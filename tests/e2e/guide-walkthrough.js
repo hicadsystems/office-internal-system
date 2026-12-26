@@ -123,6 +123,12 @@ async function theCut(admin, dev) {
   check(wordsOf(ga).includes(ADMIN_TIP) && !wordsOf(gd).includes(ADMIN_TIP) && !wordsOf(gd).includes('admin/users'), "Getting Started: the administrators' tip reaches the Administrator only");
   const list = (await get(dev, '/api/guide')).json.data.chapters;
   check(list[0].slug === 'getting-started' && list[0].sections.length === 8, 'the contents open with Getting Started and its 8 sections');
+  // the real chapters (G2)
+  const all = (await get(admin, '/api/guide')).json.data.chapters.map((c) => c.slug);
+  const own = list.map((c) => c.slug);
+  check(all.length === 13 && all.filter((s) => !own.includes(s)).join() === 'billing,administration', 'the Administrator receives all 13 chapters, the Developer all but Billing and Administration', `${all.join()} / ${own.join()}`);
+  const shown = list.flatMap((c) => c.sections.map((s) => s.screen)).filter(Boolean);
+  check(!shown.some((s) => /^(billing|admin|imports|tables)\.|^vault\.(company|offboarding|operations)$/.test(s)), "no section about an administrators' screen reaches the Developer", shown.join());
 }
 
 async function theApi(admin, dev, guest) {
@@ -199,7 +205,7 @@ async function onDesktop(s) {
   check(await page.locator('[data-guide-article]').isHidden(), 'the search shows its results in place of the text');
   await page.locator('[data-guide-result="getting-started-lock"]').filter({ hasText: 'Step 2' }).click();
   await page.waitForFunction(() => /getting-started-lock\?step=2/.test(window.location.hash) && document.querySelector('#getting-started-lock-step-2'));
-  await page.waitForFunction(() => { const r = document.querySelector('#getting-started-lock-step-2').getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight; }, null, { timeout: 5000 })
+  await page.waitForFunction(() => { const step = document.querySelector('#getting-started-lock-step-2'); if (!step) return false; const r = step.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight; }, null, { timeout: 5000 })
     .then(() => check(true, 'a result opens the guide at its step, in view'), () => check(false, 'a result opens the guide at its step, in view'));
 
   section('Back to Guide');

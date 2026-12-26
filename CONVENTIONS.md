@@ -1114,8 +1114,11 @@ CIRERMS's printouts, unchanged in how they work (CIRERMS `CONVENTIONS.md`, *Fron
   person, and its page in `nav.js` is `open: true`. Never send a part of a chapter that did not come from `cutFor(user)`.
 - **The panel** (`js/shell/guide-panel.js`) stands beside the page, not over it, and leaves the page at least 884 px: the menu
   folds below 1600 px (`holdFold` in `rail.js`), and below 1366 px the panel lies over the page.
-- **`npm run guide:check` fails** for a screen in `nav.js` with no section. `NOT_WRITTEN` in `scripts/guide/check.js` lists the
-  screens G2 still has to write, and each comes off as it is written. **A new screen is never added to it.**
+- **`npm run guide:check` fails** for a screen in `nav.js` with no section. Every screen has
+  one since G2, so `NOT_WRITTEN` in `scripts/guide/check.js` is empty. **A new screen is never added to it.**
+- **What G2 wrote**: a chapter for each area in the menu's order (Dashboard, Projects, Clients, Works Done, Tasks, Backlog and
+  Sprints, Time, Hosting, Vault, Billing, Search and Imports, Administration). A project's Environments and Secrets tabs are in
+  Hosting and Vault. A link to Works Done is written `#/works-done`: without the slash it reads as a part of the guide.
 - **Pictures of the sign-in side** use invented answers (`scripts/guide/answers.js`), never a real 2FA key or recovery code; `mask`
   in a picture's spec hides anything else that must not be read.
 - **The book's template** (`user-guide-book.hbs` and `.css`) is CIRERMS's in the printouts' style. It is not in
