@@ -10,7 +10,9 @@
  *   GET    /board                      ?projectId=&assigneeId=&typeId=&priorityId=   one project's
  *                                      tasks, every one (not paged: a board is seen whole)           (tasks.board view)
  *   GET    /                           ?q=&projectId=&assigneeId=|none&statusId=&status=open&priorityId=&typeId=&mine=1
- *                                      &page=   10 a page; mine=1 is My Tasks                        (tasks.list view)
+ *                                      &filter=overdue&page=   10 a page; mine=1 is My Tasks         (tasks.list view)
+ *   GET    /export                     ?format=xlsx|csv and the same filters, or view=board and the
+ *                                      board's: every row (WP12)                                     (either view)
  *   GET    /print                      the same filters: the task report (PDF), not paged             (tasks.list view)
  *   GET    /parent-choices             ?projectId=   the form's Parent Task list                       (either add or edit)
  *   POST   /                           New Task, Add Subtask (parentId)                               (either add)
@@ -30,6 +32,8 @@
 const express = require('express');
 const service = require('./tasks.service');
 const { printTaskReport } = require('./tasks.printouts');
+const { exportTasks } = require('./tasks.exports');
+const { sendExport } = require('../../shared/exports');
 const { contextOf } = require('../projects/projects.service');
 const { sendPdf } = require('../../shared/printouts');
 const { requireAuth } = require('../../middleware/auth');
@@ -51,6 +55,7 @@ const EDITING = requireAnyPrivilege([['tasks.board', 'add'], ['tasks.list', 'add
 router.get('/meta', EITHER('view'), async (req, res) => res.json({ data: await service.meta(ctx(req)) }));
 router.get('/board', requirePrivilege('tasks.board', 'view'), async (req, res) => res.json({ data: await service.board(query(req)) }));
 router.get('/print', requirePrivilege('tasks.list', 'view'), async (req, res) => sendPdf(res, await printTaskReport(query(req), ctx(req), who(req))));
+router.get('/export', EITHER('view'), async (req, res) => sendExport(res, await exportTasks(query(req), ctx(req))));
 router.get('/parent-choices', EDITING, async (req, res) => res.json({ data: await service.parentChoices(query(req)) }));
 router.get('/', requirePrivilege('tasks.list', 'view'), async (req, res) => list(res, await service.list(query(req), ctx(req))));
 router.post('/', EITHER('add'), async (req, res) => res.status(201).json({ data: await service.create(req.body || {}, ctx(req)) }));

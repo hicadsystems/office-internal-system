@@ -5,11 +5,14 @@
  * service's. Fixed paths come before `/:id`.
  *
  *   GET    /meta                         the dialogs' and filters' choices: clients, active people, Works Done years  (projects.list view)
- *   GET    /                             ?q=&statusId=&clientId=&typeId=&leadId=&page=   10 a page                      (projects.list view)
+ *   GET    /                             ?q=&statusId=&clientId=&typeId=&leadId=&filter=active|deployed7&page=                 (projects.list view)
+ *   GET    /export                       ?format=xlsx|csv and the same filters: every row (WP12)                            (projects.list view)
  *   POST   /                             New Project (with its lead)                                                     (projects.list add)
  *   POST   /legacy                       New Legacy Project: a name and, optionally, a client                            (projects.list add)
  *   GET    /works-done                   ?q=&year=&clientId=&typeId=&page=   10 a page                                  (projects.works-done view)
  *   GET    /works-done/print             the works done report (PDF), the same filters, not paged                       (projects.works-done view)
+ *   GET    /works-done/export            ?format= and the same filters: every row (WP12)                                     (projects.works-done view)
+ *   GET    /clients/export               ?format=&q=   every row (WP12)                                                     (projects.clients view)
  *   GET    /clients ... /clients/:id/contacts/:contactId                                                                (projects.clients ...)
  *   GET    /:id                          the record: members, repos, stack, links, counts, what the person may do        (projects.list view)
  *   PUT    /:id                          Edit (a member, a lead or an administrator)                                     (projects.list edit)
@@ -30,6 +33,8 @@ const service = require('./projects.service');
 const clients = require('./projects.clients');
 const logo = require('./projects.logo');
 const { printSheet, printWorksDone } = require('./projects.printouts');
+const { exportProjects, exportWorksDone, exportClients } = require('./projects.exports');
+const { sendExport } = require('../../shared/exports');
 const { sendPdf } = require('../../shared/printouts');
 const { MAX_BYTES } = require('../../shared/image');
 const { AppError } = require('../../shared/errors');
@@ -62,6 +67,7 @@ const EDIT = requirePrivilege('projects.list', 'edit');
 // ---- projects: the list and its choices
 router.get('/meta', VIEW, async (_req, res) => res.json({ data: await service.meta() }));
 router.get('/', VIEW, async (req, res) => list(res, await service.list(query(req))));
+router.get('/export', VIEW, async (req, res) => sendExport(res, await exportProjects(query(req))));
 router.post('/', requirePrivilege('projects.list', 'add'), async (req, res) => {
   res.status(201).json({ data: await service.create(req.body || {}, ctx(req)) });
 });
@@ -75,7 +81,10 @@ router.get('/works-done/print', requirePrivilege('projects.works-done', 'view'),
   sendPdf(res, await printWorksDone(query(req), who(req)));
 });
 
+router.get('/works-done/export', requirePrivilege('projects.works-done', 'view'), async (req, res) => sendExport(res, await exportWorksDone(query(req))));
+
 // ---- clients and their contacts
+router.get('/clients/export', requirePrivilege('projects.clients', 'view'), async (req, res) => sendExport(res, await exportClients(query(req))));
 router.get('/clients', requirePrivilege('projects.clients', 'view'), async (req, res) => list(res, await clients.list(query(req))));
 router.post('/clients', requirePrivilege('projects.clients', 'add'), async (req, res) => {
   res.status(201).json({ data: await clients.create(req.body || {}, ctx(req)) });

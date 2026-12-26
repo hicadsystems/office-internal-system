@@ -189,16 +189,47 @@ async function leadsByProject(rows) {
 
 // ---------------------------------------------------------------------------------------------------- lists
 
-/** Projects: ?q=&statusId=&clientId=&typeId=&leadId=&page=. Legacy stubs only when a status filter asks for one. */
-async function list(query = {}) {
-  const { page, pageSize } = pageOf(query);
-  const filters = {
+// the Deployments tile and the list it opens count the same days
+const DEPLOYED_DAYS = 7;
+const deployedSince = () => new Date(Date.now() - DEPLOYED_DAYS * 86400000);
+
+/** The list's filters. `filter` is the dashboard's link (WP12): active, or deployed7. */
+function listFilters(query = {}) {
+  return {
     q: text(query.q, 100),
     statusId: idOf(query.statusId),
     clientId: idOf(query.clientId),
     typeId: idOf(query.typeId),
     leadId: idOf(query.leadId),
+    category: query.filter === 'active' ? 'active' : null,
+    deployedSince: query.filter === 'deployed7' ? deployedSince() : null,
   };
+}
+
+/** How many projects the list would hold (the dashboard's tiles). */
+async function count(query = {}) {
+  return repo.countProjects(listFilters(query));
+}
+
+async function withLeads(items) {
+  const leads = await leadsByProject(items);
+  return items.map((r) => listItem(r, leads.get(Number(r.id)) || []));
+}
+
+/** Every project the list's filters match (the export; not paged). */
+async function exportList(query = {}) {
+  return withLeads((await repo.listProjects(listFilters(query))).items);
+}
+
+/** Every completed project Works Done's filters match (the export; not paged). */
+async function exportWorksDone(query = {}) {
+  return withLeads((await repo.worksDone(worksDoneFilters(query))).items);
+}
+
+/** Projects: ?q=&statusId=&clientId=&typeId=&leadId=&filter=&page=. Legacy stubs only when a status filter asks for one. */
+async function list(query = {}) {
+  const { page, pageSize } = pageOf(query);
+  const filters = listFilters(query);
   const { items, total } = await repo.listProjects(filters, { page, pageSize });
   const leads = await leadsByProject(items);
   return {
@@ -781,6 +812,10 @@ module.exports = {
   contextOf,
   roleOf,
   list,
+  count,
+  exportList,
+  exportWorksDone,
+  deployedSince,
   worksDone,
   meta,
   get,

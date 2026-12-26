@@ -68,13 +68,13 @@ async function countInvoices(f, today) {
   return Number(total);
 }
 
-/** One page: drafts first, then the newest issued. */
-async function listInvoices(f, today, { page, pageSize }) {
+/** Drafts first, then the newest issued: paged when `paging` is given, else every row (the export). */
+async function listInvoices(f, today, paging = null) {
   const w = invoiceWhere(f, today);
   return db.query(
     `SELECT ${INVOICE_COLUMNS} ${INVOICE_FROM} ${w.sql}
-      ORDER BY CASE WHEN i.status = 'draft' THEN 0 ELSE 1 END, i.issue_date DESC, i.id DESC LIMIT ? OFFSET ?`,
-    [...w.params, pageSize, (page - 1) * pageSize]
+      ORDER BY CASE WHEN i.status = 'draft' THEN 0 ELSE 1 END, i.issue_date DESC, i.id DESC${paging ? ' LIMIT ? OFFSET ?' : ''}`,
+    paging ? [...w.params, paging.pageSize, (paging.page - 1) * paging.pageSize] : w.params
   );
 }
 
@@ -278,6 +278,17 @@ async function payments(invoiceId, page = null) {
   );
 }
 
+/** Every payment of the invoices the filters match, by date (the export). */
+async function paymentsOfInvoices(f, today) {
+  const w = invoiceWhere(f, today);
+  return db.query(
+    `SELECT x.paid_on, ${MINOR('x.amount')} AS amount, x.reference, m.name AS method_name, i.number, i.currency ${INVOICE_FROM}
+       JOIN invoice_payments x ON x.invoice_id = i.id JOIN ref_payment_method m ON m.id = x.method_id
+       ${w.sql} ORDER BY x.paid_on, x.id`,
+    w.params
+  );
+}
+
 async function findPayment(invoiceId, id, conn) {
   const rows = await db.query(
     `SELECT ${PAYMENT_COLUMNS} FROM invoice_payments y JOIN ref_payment_method m ON m.id = y.method_id WHERE y.id = ? AND y.invoice_id = ? LIMIT 1`,
@@ -446,7 +457,7 @@ module.exports = {
   countInvoices, listInvoices, allInvoices, findInvoice, lockInvoice, figures, invoiceYears, insertInvoice, issueInvoice, voidInvoice, deleteDraft,
   takeNumber, peekNumber, lines, insertLine, setLineOrder, deleteLine,
   entriesOn, freeEntries, lockFree, invoicedAmong, attach, release, setEntryLine, unbilledEntries,
-  countPayments, payments, findPayment, insertPayment, deletePayment, activeMethod, history,
+  countPayments, payments, paymentsOfInvoices, findPayment, insertPayment, deletePayment, activeMethod, history,
   client, lockClient, listClients, countClients, projectsOf, projectPeople, saveDetails, ratesOf, findRate, insertRate, updateRate,
   owedDueBetween, lastRun, administrators,
 };

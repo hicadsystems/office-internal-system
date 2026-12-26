@@ -2,7 +2,7 @@
  * servers (hosting.servers): the Servers page and a server's record, drawn to the demo (docs/design/demo/30-hosting.js,
  * viewServers, viewServer and openServerForm).
  *
- *   mountServers(outlet, { info })               (#servers) the VPSs and hosting accounts projects share, 10 a page:
+ *   mountServers(outlet, { info, query })        (#servers; ?filter=due30, the dashboard's: renewing within 30 days) the VPSs and hosting accounts projects share, 10 a page:
  *                                                name and address, provider and OS, What Runs Here (how many active
  *                                                environments, and their projects) and the renewal pill. Search. Print
  *                                                is the Renewals Report; New Server with the grant
@@ -14,7 +14,7 @@
  * The server dialog (New Server and Edit): Name, Provider, IP or Panel URL, OS, Renewal Date, Notes, and the reminder
  * that passwords go in the vault. Delete in the Edit dialog (not in the demo: the brief's "a server with active
  * environments cannot be deleted"), refused by the server while an environment names it.
- * Export (Excel and CSV) is WP12's: the demo's Export button arrives with it. The server's Secrets card (WP6:
+ * Export (Excel and CSV, WP12) holds every server the list matches, never a credential. The server's Secrets card (WP6:
  * vault-common.js) shows under What Runs Here to those who may open the vault; Add Secret there is an administrator's.
  */
 import { api } from '../core/api.js';
@@ -36,6 +36,8 @@ import { openDialog } from '../ui/dialog.js';
 import { confirmDialog } from '../ui/confirm.js';
 import { toast } from '../ui/toast.js';
 import { openPdfPreview } from '../ui/pdf-preview.js';
+import { exportButton } from '../ui/export-dialog.js';
+import { filterStrip } from '../ui/filter-strip.js';
 import { rowTooltip, stamp } from './admin-common.js';
 import { expiryPill, envTypePill, tileIcon, printRenewals, noScheme } from './hosting-common.js';
 import { secretsCard } from './vault-common.js';
@@ -44,9 +46,16 @@ const TEXTAREA = 'w-full rounded-ctl border border-input bg-background px-3 py-2
 
 // ---------------------------------------------------------------------------------------------------- the list
 
-export async function mountServers(outlet, { info } = {}) {
+export async function mountServers(outlet, { info, query = {} } = {}) {
+  const filter = query.filter === 'due30' ? 'due30' : '';
+  const params = (extra = {}) => {
+    const qs = new URLSearchParams(extra);
+    Object.entries({ ...tb.values(), filter }).forEach(([k, v]) => { if (v) qs.set(k, v); });
+    return qs;
+  };
   const actions = [
-    button({ label: 'Renewals Report', icon: 'printer', variant: 'blue', onClick: () => printRenewals() }),
+    button({ label: 'Renewals Report', icon: 'printer', variant: 'blue', onClick: () => printRenewals(filter ? { within: 30 } : {}) }),
+    exportButton({ what: 'Servers', columns: 'Name, provider, IP or panel URL, operating system, renewal date, notes (never a credential)', url: () => `/api/hosting/servers/export?${params()}` }),
     can('hosting.servers', 'add') ? button({ label: 'New Server', icon: 'plus', variant: 'primary', onClick: () => openServerForm({ onSaved: (s) => { window.location.hash = `#servers/${s.id}`; } }) }) : null,
   ].filter(Boolean);
   const header = pageHeader({ title: info ? info.title : 'Servers', subtitle: info ? info.subtitle : '', actions });
@@ -92,12 +101,7 @@ export async function mountServers(outlet, { info } = {}) {
       },
       { key: 'renewal', label: 'Renewal', headClassName: 'w-[20%]', render: (s) => expiryPill(s.renewalDate) },
     ],
-    load: ({ page }) => {
-      const v = tb.values();
-      const qs = new URLSearchParams({ page: String(page) });
-      if (v.q) qs.set('q', v.q);
-      return api.get(`/api/hosting/servers?${qs}`);
-    },
+    load: ({ page }) => api.get(`/api/hosting/servers?${params({ page: String(page) })}`),
     onPick: (s) => { window.location.hash = `#servers/${s.id}`; },
     card: {
       avatarNode: () => tileIcon('server'),
@@ -109,7 +113,13 @@ export async function mountServers(outlet, { info } = {}) {
     onLoaded: ({ meta }) => tb.setCount(meta.total),
   });
   rowTooltip(lv.el);
-  outlet.replaceChildren(header, tb.el, lv.el);
+  const strip = filter ? filterStrip({
+    name: filter,
+    label: 'Servers renewing within 30 days, or past their date',
+    clear: '#servers',
+    also: can('hosting.domains', 'view') ? { href: '#domains?filter=due30', label: 'Domains and SSL due within 30 days' } : null,
+  }) : null;
+  outlet.replaceChildren(...[header, strip, tb.el, lv.el].filter(Boolean));
 }
 
 // ---------------------------------------------------------------------------------------------------- the record

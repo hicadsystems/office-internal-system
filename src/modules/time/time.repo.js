@@ -51,15 +51,22 @@ function entryWhere(f = {}) {
 
 // ---------------------------------------------------------------------------------------------------- entries
 
-/** One page of entries, newest day first. */
-async function listEntries(f, { page, pageSize }) {
+/** Entries, newest day first: paged when `paging` is given, else every row (the export). */
+async function listEntries(f, paging = null) {
   const w = entryWhere(f);
   const [{ total }] = await db.query(`SELECT COUNT(*) AS total FROM time_entries e ${w.sql}`, w.params);
   const items = await db.query(
-    `SELECT ${ENTRY_COLUMNS} ${ENTRY_FROM} ${w.sql} ${ORDER} LIMIT ? OFFSET ?`,
-    [...w.params, pageSize, (page - 1) * pageSize]
+    `SELECT ${ENTRY_COLUMNS} ${ENTRY_FROM} ${w.sql} ${ORDER}${paging ? ' LIMIT ? OFFSET ?' : ''}`,
+    paging ? [...w.params, paging.pageSize, (paging.page - 1) * paging.pageSize] : w.params
   );
   return { items, total: Number(total) };
+}
+
+/** The numbers of some invoices, as { id: number } (null on a draft): Team Time's export for administrators (WP12). */
+async function invoiceNumbers(ids) {
+  if (!ids.length) return {};
+  const rows = await db.query('SELECT id, number FROM invoices WHERE id IN (?)', [ids]);
+  return Object.fromEntries(rows.map((r) => [Number(r.id), r.number]));
 }
 
 /** How many entries the filters match (a printout counts first). */
@@ -347,7 +354,7 @@ async function utcNow(conn = null) {
 
 module.exports = {
   entryWhere,
-  listEntries,
+  listEntries, invoiceNumbers,
   countEntries,
   allEntries,
   sumEntries,

@@ -77,7 +77,7 @@ office-internal-system/
 │  │  ├─ migrations/            # 20261210_WW####_name.sql
 │  │  └─ seeds/                 # NNN_name.sql for every environment; demo/NNN_name.sql for development and tests only
 │  ├─ middleware/               # auth.js (session), access.js (privileges), error.js, rate-limit.js
-│  ├─ shared/                   # audit.js, password.js, totp.js, errors.js, dates.js, excel.js, mail/, settings/,
+│  ├─ shared/                   # audit.js, password.js, totp.js, errors.js, dates.js, excel.js, exports.js, mail/, settings/,
 │  │                            # crypto/ (key-provider.js, aes-gcm.js: the only code that touches the master key),
 │  │                            # jobs/ (the daily jobs), printouts/ (renderPdf: Chromium and Handlebars),
 │  │                            # backup/ (the nightly backup and its restore, with a small tar writer: WP2)
@@ -943,6 +943,28 @@ The vault is the highest-risk module. These rules come from the plan (sections 2
   too), `billing-rates.js` and `billing-common.js` (`pagedTable`: a table in a dialog, 10 rows a page from the server). The kit
   gained `ui/summary-strip.js` and `listView` **with no `card`**: the table at every width, its columns taking `w`, `right`,
   `phone: false` and `narrow: false`.
+
+## Dashboard and exports (WP12)
+
+- **No tables, no seed, no setting** (block `12` and `011_dashboard.sql` unused).
+- **The dashboard** (`dashboard.service.js`, `GET /api/dashboard/summary`) holds no SQL: **each figure is counted by the
+  module that owns it, with the filters of the list its tile opens** (`projects.service.count`, `hosting.service.renewalsDue`
+  and `recentDeployments`, `tasks.service.myCounts`, `sprints.service.mine`, `time.service.mine` and `unbilledTotals`,
+  `billing.service.owed`, `vault.service.rotationCount`, `vault.operations.status`). A new tile does the same. A figure whose
+  screen the person may not view is left out of the answer and never read; `administrators` is for full-access roles only.
+- **`?filter=` on a list's address** is a tile's filter. The list's API takes the same `filter`, beside its toolbar's own, so
+  the export and the printout follow it; the page names it with `filterStrip` (`js/ui/filter-strip.js`). `due30` is due within
+  30 days **or expired**. Renewals Due counts dates (a domain and its hand-renewed SSL are two), so its figure is the sum of
+  the dates on the Domains and Servers lists, and Deployments counts deployments where its list shows their projects.
+- **An export** is `GET <the list's address>/export?format=xlsx|csv` with the list's filters and its view privilege, written in
+  `<module>.exports.js` with `exporter` and sent by `sendExport` (`src/shared/exports.js`). It calls the list's own repo query
+  with no paging (`paging = null`), never a copy of it, and has no row limit. A column's `kind` in `src/shared/excel.js`
+  (`date`, `datetime`, `money`) makes a real date or number in Excel; money is given in whole minor units. Text that begins
+  like a formula is made harmless. Only the vault's offboarding checklist leaves the vault (WP6).
+- **Billing's exports** need `billing.invoices` view. Team Time's gives an invoice's number only to a person with that
+  privilege; a lead's says Yes or No.
+- **Screens**: `js/sections/dashboard.js`; `exportButton({ what, columns, url })` (`js/ui/export-dialog.js`) puts Export and
+  its dialog on a list, `url()` reading the filters when Download is pressed.
 
 ## Sprints, time and billing
 

@@ -2,7 +2,8 @@
  * sprints (WP9): Backlog and Sprints (#sprints, sprints.backlog), drawn to the demo (docs/design/demo/70-sprints.js:
  * viewBacklog, sprintBlock, sprintTaskRow).
  *
- *   mountBacklog(outlet, { info, query })   ?project=<id> picks the project
+ *   mountBacklog(outlet, { info, query })   ?project=<id> picks the project; ?filter=mine (the dashboard's My Sprints)
+ *                                           offers only the projects with an active sprint the person belongs to
  *
  * One project at a time (the picker). The active sprint (name, Active, dates, days left, goal; its tasks; tasks, points
  * and points done), then each planned sprint (Start), then the Backlog (tasks in no sprint and not done; New Task), then
@@ -25,6 +26,7 @@ import { card } from '../ui/card.js';
 import { pager } from '../ui/pager.js';
 import { emptyState } from '../ui/empty-state.js';
 import { field, selectInput } from '../ui/field.js';
+import { filterStrip } from '../ui/filter-strip.js';
 import { loadMeta, openTask, openTaskForm, statusPill, mayEdit } from './tasks-common.js';
 import './sprints-task-extras.js';
 import './time-task-extras.js';
@@ -34,7 +36,8 @@ import {
 } from './sprints-common.js';
 
 export async function mountBacklog(outlet, { info, query = {} } = {}) {
-  const [projects, meta] = await Promise.all([api.get('/api/sprints/projects').then((r) => r.data), loadMeta()]);
+  const mine = query.filter === 'mine';
+  const [projects, meta] = await Promise.all([api.get(`/api/sprints/projects${mine ? '?filter=mine' : ''}`).then((r) => r.data), loadMeta()]);
   const first = projects.find((p) => Number(p.id) === Number(query.project))
     || projects.find((p) => p.hasActive) || projects.find((p) => p.sprints > 0) || projects.find((p) => p.open) || projects[0] || null;
   let projectId = first ? first.id : null;
@@ -63,7 +66,8 @@ export async function mountBacklog(outlet, { info, query = {} } = {}) {
     }
   });
   const holder = h('div', { className: 'grid gap-4', dataset: { backlog: '' } });
-  outlet.replaceChildren(header, picker, holder);
+  const strip = mine ? filterStrip({ name: 'mine', label: 'Active sprints of the projects I belong to', clear: '#sprints' }) : null;
+  outlet.replaceChildren(...[header, strip, picker, holder].filter(Boolean));
 
   const canPlan = () => !!(data && data.me.canPlan);
   const canMove = () => !!(data && data.me.canMove && can('sprints.backlog', 'edit'));
@@ -76,7 +80,7 @@ export async function mountBacklog(outlet, { info, query = {} } = {}) {
 
   async function load() {
     if (!projectId) {
-      holder.replaceChildren(card({ body: emptyState({ icon: 'iteration-ccw', title: 'No Projects Yet', text: 'A project with a task key prefix holds tasks and sprints.' }), padded: false }));
+      holder.replaceChildren(card({ body: emptyState({ icon: 'iteration-ccw', ...(mine ? { title: 'No Active Sprint', text: 'None of your projects has a sprint running.' } : { title: 'No Projects Yet', text: 'A project with a task key prefix holds tasks and sprints.' }) }), padded: false }));
       return;
     }
     try {

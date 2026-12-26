@@ -2,7 +2,8 @@
  * domains (hosting.domains): the Domains page, drawn to the demo (docs/design/demo/30-hosting.js, viewDomains,
  * openDomain and openDomainForm).
  *
- *   mountDomains(outlet, { info, query })   (#domains; ?open=<id> opens that domain's dialog)
+ *   mountDomains(outlet, { info, query })   (#domains; ?open=<id> opens that domain's dialog;
+ *                                           ?filter=due30, the dashboard's: due within 30 days or expired)
  *
  * Domain names and the SSL certificates renewed by hand, soonest first, 10 a page: the domain and its registrar, the
  * domain expiry pill, the SSL pill (only for a certificate renewed by hand; "Automatic" otherwise) and how many
@@ -13,7 +14,7 @@
  * (with the grant; the record only, never the domain at its registrar; not in the demo, the owner's request 14/12/2026).
  * New Domain and Edit: Domain, Registrar, Expiry, Renews automatically, SSL Expiry and the Linked Environments (a domain
  * may serve several: chips to pick, not the demo's single select).
- * Export (Excel and CSV) is WP12's: the demo's Export button arrives with it.
+ * Export (Excel and CSV, WP12) holds every domain the filters on show match.
  */
 import { api } from '../core/api.js';
 import { can } from '../core/access.js';
@@ -29,15 +30,24 @@ import { field, textInput, toggleInput, setFieldErrors, setFieldError, clearFiel
 import { openDialog } from '../ui/dialog.js';
 import { confirmDialog } from '../ui/confirm.js';
 import { toast } from '../ui/toast.js';
+import { exportButton } from '../ui/export-dialog.js';
+import { filterStrip } from '../ui/filter-strip.js';
 import { rowTooltip } from './admin-common.js';
 import { expiryPill, tileIcon, printRenewals } from './hosting-common.js';
 
 const DUE = [{ value: '7', label: 'Within 7 days' }, { value: '30', label: 'Within 30 days' }, { value: 'past', label: 'Expired' }];
 
 export async function mountDomains(outlet, { info, query = {} } = {}) {
+  const filter = query.filter === 'due30' ? 'due30' : '';
+  const params = (extra = {}) => {
+    const qs = new URLSearchParams(extra);
+    Object.entries({ ...tb.values(), filter }).forEach(([k, v]) => { if (v) qs.set(k, v); });
+    return qs;
+  };
   const allow = { add: can('hosting.domains', 'add'), edit: can('hosting.domains', 'edit'), del: can('hosting.domains', 'delete') };
   const actions = [
-    button({ label: 'Renewals Report', icon: 'printer', variant: 'blue', onClick: () => { const due = tb.values().due; printRenewals({ within: due === '7' || due === '30' ? due : due === 'past' ? 0 : 90 }); } }),
+    button({ label: 'Renewals Report', icon: 'printer', variant: 'blue', onClick: () => { const due = tb.values().due; printRenewals({ within: due === '7' || due === '30' ? due : due === 'past' ? 0 : filter ? 30 : 90 }); } }),
+    exportButton({ what: 'Domains', columns: 'Domain, registrar, expiry, auto-renew, SSL expiry, environments', url: () => `/api/hosting/domains/export?${params()}` }),
     allow.add ? button({ label: 'New Domain', icon: 'plus', variant: 'primary', onClick: () => openDomainForm(null) }) : null,
   ].filter(Boolean);
   const header = pageHeader({ title: info ? info.title : 'Domains', subtitle: info ? info.subtitle : '', actions });
@@ -73,13 +83,7 @@ export async function mountDomains(outlet, { info, query = {} } = {}) {
       { key: 'ssl', label: 'SSL (by Hand)', headClassName: 'w-[24%]', className: 'font-normal', render: (x) => (x.sslExpiryDate ? expiryPill(x.sslExpiryDate) : h('span', { className: 'text-muted-foreground', text: 'Automatic' })) },
       { key: 'used', label: 'Used By', headClassName: 'w-[22%]', className: 'font-normal', render: usedBy },
     ],
-    load: ({ page }) => {
-      const v = tb.values();
-      const qs = new URLSearchParams({ page: String(page) });
-      if (v.q) qs.set('q', v.q);
-      if (v.due) qs.set('due', v.due);
-      return api.get(`/api/hosting/domains?${qs}`);
-    },
+    load: ({ page }) => api.get(`/api/hosting/domains?${params({ page: String(page) })}`),
     onPick: (x) => openDomain(x.id),
     card: {
       avatarNode: () => tileIcon('globe'),
@@ -91,7 +95,13 @@ export async function mountDomains(outlet, { info, query = {} } = {}) {
     onLoaded: ({ meta }) => tb.setCount(meta.total),
   });
   rowTooltip(lv.el);
-  outlet.replaceChildren(header, legend, tb.el, lv.el);
+  const strip = filter ? filterStrip({
+    name: filter,
+    label: 'Domains and hand-renewed SSL due within 30 days, or expired',
+    clear: '#domains',
+    also: can('hosting.servers', 'view') ? { href: '#servers?filter=due30', label: 'Servers due within 30 days' } : null,
+  }) : null;
+  outlet.replaceChildren(...[header, strip, legend, tb.el, lv.el].filter(Boolean));
   if (query.open) openDomain(query.open);
 
   // ---- a domain's dialog

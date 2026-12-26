@@ -175,10 +175,21 @@ const domainAudit = (r, envs) => ({
 
 // ---------------------------------------------------------------------------------------------------- servers
 
+// the dashboard's Renewals Due (WP12) and the lists it opens (?filter=due30): due within 30 days or already expired
+const DUE_DAYS = 30;
+const dueBy = async (query) => (query.filter === 'due30' ? addDays(await printouts.todayIso(), DUE_DAYS) : null);
+
+const serverFilters = async (query) => ({ q: text(query.q, 100), dueBy: await dueBy(query) });
+
 async function listServers(query = {}) {
   const p = pageOf(query);
-  const { items, total } = await repo.listServers({ q: text(query.q, 100) }, p);
+  const { items, total } = await repo.listServers(await serverFilters(query), p);
   return paged(items.map(serverDto), total, p);
+}
+
+/** Every server the list's filters match (the export; not paged). */
+async function exportServerList(query = {}) {
+  return (await repo.listServers(await serverFilters(query))).items.map(serverDto);
 }
 
 /** The servers, for the environment dialog's Server list. */
@@ -298,6 +309,12 @@ async function listEnvironments(projectIdRaw, query = {}, ctx) {
   const histories = await Promise.all(envs.map((e) => repo.listDeployments(e.id, { page: 1, pageSize: p.pageSize })));
   envs.forEach((e, i) => { e.history = { items: histories[i].items.map(deploymentDto), total: histories[i].total }; });
   return paged(envs, total, p);
+}
+
+/** Every environment of a project, with its last deployment (the export; not paged). */
+async function exportEnvironmentList(projectIdRaw, ctx) {
+  const { p: project } = await projectAndRole(projectIdRaw, ctx);
+  return withLast((await repo.listEnvironments(project.id)).items);
 }
 
 async function parseEnvironment(body, { current = null, conn }) {
@@ -445,12 +462,23 @@ async function sheetEnvironments(projectId) {
 
 // ---------------------------------------------------------------------------------------------------- domains
 
+const domainFilters = async (query) => ({
+  q: text(query.q, 100),
+  due: ['7', '30', 'past'].includes(query.due) ? query.due : null,
+  dueBy: await dueBy(query),
+});
+
 async function listDomains(query = {}) {
   const p = pageOf(query);
-  const due = ['7', '30', 'past'].includes(query.due) ? query.due : null;
-  const today = await printouts.todayIso();
-  const { items, total } = await repo.listDomains({ q: text(query.q, 100), due }, p, today);
+  const { items, total } = await repo.listDomains(await domainFilters(query), p, await printouts.todayIso());
   return paged(items.map(domainDto), total, p);
+}
+
+/** Every domain the list's filters match, with the environments it serves (the export; not paged). */
+async function exportDomainList(query = {}) {
+  const { items } = await repo.listDomains(await domainFilters(query), null, await printouts.todayIso());
+  const envs = await repo.environmentsOfDomains(items.map((d) => d.id));
+  return items.map((d) => ({ ...domainDto(d), environments: envs.filter((e) => Number(e.domain_id) === Number(d.id)).map(envLabel) }));
 }
 
 async function getDomain(idRaw) {
@@ -568,7 +596,11 @@ async function renewalRows(query = {}) {
   const today = await printouts.todayIso();
   const upTo = addDays(today, within);
   printouts.checkLines(await repo.countRenewals(upTo));
-  const rows = (await repo.renewals(upTo)).filter((r) => kinds.includes(r.kind)).map((r) => {
+  return { today, within, kinds, rows: await renewalsBy(upTo, kinds, today) };
+}
+
+async function renewalsBy(upTo, kinds, today) {
+  return (await repo.renewals(upTo)).filter((r) => kinds.includes(r.kind)).map((r) => {
     const due = plainDate(r.due_date);
     const days = daysBetween(today, due);
     return {
@@ -584,7 +616,18 @@ async function renewalRows(query = {}) {
       used: Number(r.used) || 0,
     };
   });
-  return { today, within, kinds, rows };
+}
+
+/** Every renewal of some kinds due within 30 days or expired, soonest first (the dashboard, WP12). */
+async function renewalsDue(kinds) {
+  const today = await printouts.todayIso();
+  return renewalsBy(addDays(today, DUE_DAYS), kinds, today);
+}
+
+/** The deployments since a moment (how many) and the newest few of all, each with its project (the dashboard, WP12). */
+async function recentDeployments(since, limit) {
+  const [count, rows] = await Promise.all([repo.countDeploymentsSince(since), repo.recentDeployments(limit)]);
+  return { count, items: rows.map((r) => ({ ...deploymentDto(r), project: projectDto(r, { prefix: 'project_' }), type: r.type_name })) };
 }
 
 /** The two reminder thresholds, largest first: [30, 7] until the owner sets them. */
@@ -659,6 +702,7 @@ async function recordReminder(tx, actor, item, threshold, today, recipients) {
 module.exports = {
   // servers
   listServers,
+  exportServerList,
   serverChoices,
   getServer,
   createServer,
@@ -666,6 +710,8 @@ module.exports = {
   removeServer,
   // environments and deployments
   listEnvironments,
+  exportEnvironmentList,
+  recentDeployments,
   getEnvironment,
   createEnvironment,
   updateEnvironment,
@@ -674,6 +720,7 @@ module.exports = {
   sheetEnvironments,
   // domains
   listDomains,
+  exportDomainList,
   getDomain,
   environmentChoices,
   createDomain,
@@ -682,6 +729,7 @@ module.exports = {
   removeDomain,
   // renewals (the report and the daily job)
   renewalRows,
+  renewalsDue,
   reminderDays,
   dueReminders,
   recordReminder,

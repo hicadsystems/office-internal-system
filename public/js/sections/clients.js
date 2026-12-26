@@ -9,7 +9,7 @@
  *   mountClients(outlet, { info, query })   (the page's `view` in core/nav.js); ?open=<id> opens that client's dialog
  *                                           (a Ctrl K result, WP5)
  *
- * Export (Excel and CSV) is WP12's: the demo's Export button arrives with it.
+ * Export (Excel and CSV, WP12) holds every client the search matches.
  */
 import { api } from '../core/api.js';
 import { can } from '../core/access.js';
@@ -26,6 +26,7 @@ import { field, textInput, setFieldErrors, clearFieldErrors } from '../ui/field.
 import { openDialog } from '../ui/dialog.js';
 import { confirmDialog } from '../ui/confirm.js';
 import { toast } from '../ui/toast.js';
+import { exportButton } from '../ui/export-dialog.js';
 import { rowTooltip } from './admin-common.js';
 
 const TEXTAREA = 'w-full rounded-ctl border border-input bg-background px-3 py-2 text-sm text-foreground shadow-card focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/15';
@@ -33,7 +34,14 @@ const TEXTAREA = 'w-full rounded-ctl border border-input bg-background px-3 py-2
 export async function mountClients(outlet, { info, query = {} } = {}) {
   const allow = { add: can('projects.clients', 'add'), edit: can('projects.clients', 'edit'), del: can('projects.clients', 'delete') };
   const addBtn = allow.add ? button({ label: 'New Client', icon: 'plus', variant: 'primary', onClick: () => clientForm(null) }) : null;
-  const header = pageHeader({ title: info ? info.title : 'Clients', subtitle: info ? info.subtitle : '', actions: addBtn ? [addBtn] : null });
+  const params = (extra = {}) => {
+    const qs = new URLSearchParams(extra);
+    const { q } = tb.values();
+    if (q) qs.set('q', q);
+    return qs;
+  };
+  const exportBtn = exportButton({ what: 'Clients', columns: 'Name, notes, main contact, number of projects', url: () => `/api/projects/clients/export?${params()}` });
+  const header = pageHeader({ title: info ? info.title : 'Clients', subtitle: info ? info.subtitle : '', actions: [exportBtn, addBtn].filter(Boolean) });
 
   const tb = toolbar({
     search: { placeholder: 'Search clients', name: 'q' },
@@ -56,12 +64,7 @@ export async function mountClients(outlet, { info, query = {} } = {}) {
       { key: 'projectCount', label: 'Projects', headClassName: 'w-[16%] text-right', className: 'text-right', render: (c) => String(c.projectCount) },
       { key: 'activeCount', label: 'Active', headClassName: 'w-[16%] text-right', className: 'text-right', render: (c) => String(c.activeCount) },
     ],
-    load: ({ page }) => {
-      const v = tb.values();
-      const qs = new URLSearchParams({ page: String(page) });
-      if (v.q) qs.set('q', v.q);
-      return api.get(`/api/projects/clients?${qs}`);
-    },
+    load: ({ page }) => api.get(`/api/projects/clients?${params({ page: String(page) })}`),
     onPick: (c) => openClient(c.id),
     card: {
       avatarNode: () => h('span', { className: 'flex h-10 w-10 flex-none items-center justify-center rounded-ctl bg-muted text-muted-foreground' }, icon('building-2')),

@@ -6,9 +6,10 @@
  * a phone) opens its dialog, then lands on the new project's Members tab. New Legacy Stub sits with the note under
  * the list (not in the demo: the brief's New Legacy Project). A row opens the project's record.
  *
- *   mountProjects(outlet, { info, query })   (the page's `view` in core/nav.js); ?statusId= presets the Status filter
+ *   mountProjects(outlet, { info, query })   (the page's `view` in core/nav.js); ?statusId= presets the Status filter;
+ *                                            ?filter=active | deployed7 (the dashboard's tiles) cuts the list, under a strip
  *
- * Export (Excel and CSV) is WP12's: the demo's Export button arrives with it.
+ * Export (Excel and CSV, WP12) holds every project the filters on show match.
  */
 import { api } from '../core/api.js';
 import { can } from '../core/access.js';
@@ -20,17 +21,29 @@ import { toolbar } from '../ui/toolbar.js';
 import { listView } from '../ui/list-view.js';
 import { avatar } from '../ui/avatar.js';
 import { button } from '../ui/button.js';
+import { exportButton } from '../ui/export-dialog.js';
+import { filterStrip } from '../ui/filter-strip.js';
 import { rowTooltip } from './admin-common.js';
 import { statusPill, projectName, openProjectForm, openLegacyForm } from './projects-common.js';
 
+const FILTERS = { active: 'Active projects: every status in the Active category', deployed7: 'Projects deployed in the last 7 days' };
+
 export async function mountProjects(outlet, { info, query = {} } = {}) {
+  const filter = FILTERS[query.filter] ? query.filter : '';
   const allowAdd = can('projects.list', 'add');
   const [meta, lookups] = await Promise.all([api.get('/api/projects/meta').then((r) => r.data), getLookups()]);
   const legacy = (lookups.projectStatuses || []).find((s) => s.category === 'legacy');
 
   const openNew = () => openProjectForm({ meta, lookups, onSaved: (p) => { window.location.hash = `#projects/${p.id}/members?new=1`; } });
-  const newBtn = allowAdd ? button({ label: 'New Project', icon: 'plus', variant: 'primary', onClick: openNew }) : null;
-  const header = pageHeader({ title: info ? info.title : 'Projects', subtitle: info ? info.subtitle : '', actions: newBtn ? [newBtn] : null, phoneActions: 'hide' });
+  // a phone has its own New Project button (below), so only Export shows in its header
+  const newBtn = allowAdd ? button({ label: 'New Project', icon: 'plus', variant: 'primary', className: 'phone:hidden', onClick: openNew }) : null;
+  const params = (extra = {}) => {
+    const qs = new URLSearchParams(extra);
+    Object.entries({ ...tb.values(), filter }).forEach(([k, v]) => { if (v) qs.set(k, v); });
+    return qs;
+  };
+  const exportBtn = exportButton({ what: 'Projects', columns: 'Name, client, type, engagement, status, lead, start and end dates', url: () => `/api/projects/export?${params()}` });
+  const header = pageHeader({ title: info ? info.title : 'Projects', subtitle: info ? info.subtitle : '', actions: [newBtn, exportBtn].filter(Boolean) });
 
   const tb = toolbar({
     search: { placeholder: 'Search projects', name: 'q' },
@@ -70,12 +83,7 @@ export async function mountProjects(outlet, { info, query = {} } = {}) {
       },
       { key: 'status', label: 'Status', headClassName: 'w-[16%]', render: (p) => statusPill(p.status) },
     ],
-    load: ({ page }) => {
-      const v = tb.values();
-      const qs = new URLSearchParams({ page: String(page) });
-      ['q', 'statusId', 'clientId', 'typeId', 'leadId'].forEach((k) => { if (v[k]) qs.set(k, v[k]); });
-      return api.get(`/api/projects?${qs}`);
-    },
+    load: ({ page }) => api.get(`/api/projects?${params({ page: String(page) })}`),
     onPick: (p) => { window.location.hash = `#projects/${p.id}`; },
     card: {
       avatarNode: (p) => avatar({ project: p, size: 'md' }),
@@ -110,7 +118,8 @@ export async function mountProjects(outlet, { info, query = {} } = {}) {
     }, icon('plus', 'icon h-6 w-6'))
     : null;
 
-  outlet.replaceChildren(header, tb.el, lv.el, note);
+  const strip = filter ? filterStrip({ name: filter, label: FILTERS[filter], clear: '#projects' }) : null;
+  outlet.replaceChildren(...[header, strip, tb.el, lv.el, note].filter(Boolean));
   if (fab) document.body.appendChild(fab);
   return () => { if (fab) fab.remove(); };
 }

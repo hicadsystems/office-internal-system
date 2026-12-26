@@ -215,11 +215,17 @@ function filtersOf(query = {}, ctx = null) {
   return f;
 }
 
+/** The list's filters and order. `filter=overdue` is the dashboard's link to My Tasks (WP12). */
+async function listing(query, ctx) {
+  const f = filtersOf(query, ctx);
+  if (query.filter === 'overdue') { f.open = true; f.dueBefore = await printouts.todayIso(); }
+  return { f, order: query.mine === '1' ? 'mine' : query.order === 'sprint' ? 'sprint' : 'list' };
+}
+
 /** The list (and My Tasks, ?mine=1): 10 a page, every task and subtask the filters match. */
 async function list(query = {}, ctx) {
   const p = pageOf(query);
-  const f = filtersOf(query, ctx);
-  const order = query.mine === '1' ? 'mine' : query.order === 'sprint' ? 'sprint' : 'list';
+  const { f, order } = await listing(query, ctx);
   const { items, total } = await repo.listTasks(f, order, p);
   return paged(items.map(taskDto), total, p);
 }
@@ -228,6 +234,23 @@ async function list(query = {}, ctx) {
 async function sprintTasks(sprintId) {
   const { items } = await repo.listTasks({ sprintId }, 'sprint');
   return items.map(taskDto);
+}
+
+/** Every task of the page the export was pressed on: the list, My Tasks or a board (WP12; not paged). */
+async function exportList(query = {}, ctx) {
+  if (query.view === 'board') return (await board(query)).tasks;
+  const { f, order } = await listing(query, ctx);
+  return (await repo.listTasks(f, order)).items.map(taskDto);
+}
+
+/** My Tasks in figures, for the dashboard (WP12): open, due from today to a week on, and overdue. */
+async function myCounts(ctx) {
+  const mine = { assigneeId: ctx.userId, open: true };
+  const today = await printouts.todayIso();
+  const [open, overdue, byNextWeek] = await Promise.all([
+    repo.countTasks(mine), repo.countTasks({ ...mine, dueBefore: today }), repo.countTasks({ ...mine, dueBy: addDays(today, 7) }),
+  ]);
+  return { open, overdue, dueThisWeek: byNextWeek - overdue };
 }
 
 /** The board's columns: the active statuses in board order, and any inactive one that still holds a task. */
@@ -625,7 +648,7 @@ async function activity(taskIdRaw, query = {}) {
  * the tasks that are not done (D3: "the task report prints open tasks by default"). 422 TOO_MANY_LINES over 3,000.
  */
 async function printRows(query = {}, ctx) {
-  const f = filtersOf(query, ctx);
+  const { f } = await listing(query, ctx);
   if (!f.statusId) f.open = true;
   const total = await repo.countTasks(f);
   printouts.checkLines(total);
@@ -639,7 +662,7 @@ async function printRows(query = {}, ctx) {
     filters: {
       project: f.projectId ? name(choices, f.projectId) : '',
       assignee: query.mine === '1' ? 'Me' : f.unassigned ? 'Unassigned' : f.assigneeId ? name(people, f.assigneeId, (u) => u.full_name) : '',
-      status: f.statusId ? name(statuses, f.statusId) : 'Not Done',
+      status: f.dueBefore ? 'Overdue' : f.statusId ? name(statuses, f.statusId) : 'Not Done',
       priority: await refName('priority', f.priorityId),
       type: await refName('type', f.typeId),
       q: f.q || '',
@@ -671,6 +694,8 @@ async function dueByPerson(today, conn) {
 
 module.exports = {
   list,
+  exportList,
+  myCounts,
   sprintTasks,
   board,
   meta,

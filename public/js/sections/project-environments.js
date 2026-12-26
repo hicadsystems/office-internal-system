@@ -17,7 +17,7 @@
  * signed in. The history is append-only: no edit or delete, a mistake is put right by logging another row.
  * Edit Environment (not in the demo, which has Add only: the brief's "edit, decommission") holds the same fields as Add;
  * choosing Decommissioned asks first. An administrator or a lead only.
- * Export is WP12's: the demo's Export button arrives with it.
+ * Export (Excel and CSV, WP12) holds every environment of the project.
  */
 import { api } from '../core/api.js';
 import { can } from '../core/access.js';
@@ -37,6 +37,7 @@ import { openDialog } from '../ui/dialog.js';
 import { confirmDialog } from '../ui/confirm.js';
 import { toast } from '../ui/toast.js';
 import { CARD } from '../ui/classes.js';
+import { exportButton } from '../ui/export-dialog.js';
 import { stamp } from './admin-common.js';
 import { envTypePill, lifecyclePill, noScheme } from './hosting-common.js';
 
@@ -159,6 +160,7 @@ export function environmentsTab({ project: p, list, onChanged = () => {} }) {
   return [
     h('div', { className: 'mb-3 flex flex-wrap items-center gap-2' }, [
       h('p', { className: 'min-w-[16rem] flex-1 text-sm text-muted-foreground', text: 'Type, lifecycle and last deployment are three things: the type says live or staging, the lifecycle active or decommissioned, and the last deployment is the newest row of its history (append-only).' }),
+      exportButton({ what: 'Environments', columns: 'Project, type, URL, server, lifecycle, last deployment', url: () => `/api/hosting/projects/${p.id}/environments/export` }),
       manage ? button({ label: 'Add Environment', icon: 'plus', variant: 'primary', onClick: () => openEnvironmentForm({ project: p, env: null, onSaved: () => load(1) }) }) : null,
     ]),
     holder,

@@ -176,6 +176,20 @@ project's, the client's, then the default in Settings. The daily job `billing.ov
 invoices that became overdue that day. The currency, VAT, payment terms, number prefix, default rate and the details
 printed on invoices are in **Settings**, Billing: **placeholders until the owner sets them**.
 
+The **Dashboard** (`#dashboard`, WP12) is two surfaces of tiles, each opening its filtered list: **At a Glance** (active
+projects, renewals due in 30 days or expired, deployments in 7 days, my open and overdue tasks, my hours this week) and,
+for administrators only, secrets not rotated in `vault.rotation_days`, the last restore drill, billable time not invoiced,
+the amount outstanding and the overdue invoices. Under them are my active sprints, my tasks due soon, the recent
+deployments and the renewals due. A person sees only what they may open. The list a tile opens has `?filter=` on its address
+and a strip naming the filter, with **Clear Filter**: `#projects` (`active`, `deployed7`), `#domains` and `#servers`
+(`due30`), `#tasks/mine` (`open`, `overdue`), `#sprints` (`mine`), `#vault` (`rotation`), `#time/team` (`unbilled`) and
+`#billing/invoices` (`outstanding`, `overdue`).
+
+**Export** (WP12) is on Projects, Works Done, Clients, Servers, Domains, a project's Environments, the Tasks pages, My Time,
+Team Time and, for administrators, Invoices (**Export** and **Export Payments**): Excel or CSV, the list as filtered, every
+row and not only the 10 on screen. In Excel a date is a date and an amount a number; a CSV writes dates as `yyyy-mm-dd`. No
+secret is ever in an export.
+
 **Printouts** (P1) are PDFs made on the server from D3's approved templates (`src/templates/printouts/`, Handlebars)
 by Chromium (`src/shared/printouts/`, `renderPdf`), and opened in the app's own preview (`js/ui/pdf-preview.js`):
 Close, Download PDF and Print, never a new tab. On a desktop the browser's own viewer shows the PDF with its toolbar

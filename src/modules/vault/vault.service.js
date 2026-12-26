@@ -153,6 +153,13 @@ async function listMine(query = {}, ctx) {
   return paged(await listDtos(items, ctx), total, p);
 }
 
+/** How many secrets are older than vault.rotation_days: the count of the list ?filter=rotation opens (WP12). */
+async function rotationCount() {
+  const { days, before } = await rotationLimit();
+  const { total } = await repo.listSecrets({ scopes: ['project', 'environment', 'server', 'company'], rotatedBefore: before }, { page: 1, pageSize: 1 });
+  return { days, count: total };
+}
+
 /** Company Secrets (vault.company view, on the route). */
 async function listCompany(query = {}, ctx) {
   const p = pageOf(query);
@@ -639,6 +646,7 @@ module.exports = {
   accessShape,
   scopeLabel,
   listMine,
+  rotationCount,
   listCompany,
   listScope,
   projectSecrets,

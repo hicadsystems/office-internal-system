@@ -7,7 +7,7 @@
  *
  *   mountWorksDone(outlet, { info })      (the page's `view` in core/nav.js)
  *
- * Export (Excel and CSV) is WP12's: the demo's Export button arrives with it.
+ * Export (Excel and CSV, WP12) holds every project the filters on show match.
  */
 import { api } from '../core/api.js';
 import { can } from '../core/access.js';
@@ -19,6 +19,7 @@ import { avatar } from '../ui/avatar.js';
 import { button } from '../ui/button.js';
 import { pill } from '../ui/pill.js';
 import { openPdfPreview } from '../ui/pdf-preview.js';
+import { exportButton } from '../ui/export-dialog.js';
 import { rowTooltip } from './admin-common.js';
 import { projectName, dmy } from './projects-common.js';
 
@@ -39,7 +40,8 @@ export async function mountWorksDone(outlet, { info } = {}) {
     variant: 'blue',
     onClick: () => openPdfPreview({ url: `/api/projects/works-done/print?${filtersQuery()}`, title: 'Works Done Report', filename: 'OIS_works_done.pdf' }),
   });
-  const header = pageHeader({ title: info ? info.title : 'Works Done', subtitle: info ? info.subtitle : '', actions: [printBtn] });
+  const exportBtn = exportButton({ what: 'Works Done', columns: 'Name, client, type, completion date, description', url: () => `/api/projects/works-done/export?${filtersQuery()}` });
+  const header = pageHeader({ title: info ? info.title : 'Works Done', subtitle: info ? info.subtitle : '', actions: [printBtn, exportBtn] });
 
   const tb = toolbar({
     search: { placeholder: 'Search works done', name: 'q' },

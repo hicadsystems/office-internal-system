@@ -4,7 +4,8 @@
  * /api/hosting (WP4). Every route after requireAuth carries its privilege; the record rules (who adds an environment,
  * who logs a deployment) are the service's. Fixed paths come before `/:id`.
  *
- *   GET    /servers                          ?q=&page=   10 a page                                       (hosting.servers view)
+ *   GET    /servers                          ?q=&filter=due30&page=   10 a page                          (hosting.servers view)
+ *   GET    /servers/export                   ?format=xlsx|csv and the same filters: every row (WP12)     (hosting.servers view)
  *   GET    /servers/choices                  the environment dialog's Server list              (projects.environments add|edit, or hosting.servers view)
  *   POST   /servers                          New Server                                                    (hosting.servers add)
  *   GET    /servers/:id                      the record: details, What Runs Here, the domains pointing here (hosting.servers view)
@@ -12,7 +13,8 @@
  *   DELETE /servers/:id                      refused while an environment names it                         (hosting.servers delete)
  *   GET    /servers/:id/print                the server sheet (PDF)                                        (hosting.servers view)
  *   GET    /renewals/print                   ?within=&kinds=   the renewals report (PDF), not paged        (hosting.servers or hosting.domains view)
- *   GET    /domains                          ?q=&due=7|30|past&page=   soonest first, 10 a page            (hosting.domains view)
+ *   GET    /domains                          ?q=&due=7|30|past&filter=due30&page=   soonest first, 10 a page   (hosting.domains view)
+ *   GET    /domains/export                   ?format= and the same filters: every row (WP12)             (hosting.domains view)
  *   GET    /domains/environment-choices      the environments a domain may serve                           (hosting.domains add|edit)
  *   POST   /domains                          New Domain                                                    (hosting.domains add)
  *   GET    /domains/:id                      the domain and its linked environments                        (hosting.domains view)
@@ -20,6 +22,7 @@
  *   POST   /domains/:id/renew                Mark Renewed: the expiry moves on a year                      (hosting.domains edit)
  *   DELETE /domains/:id                      the domain's record (not the domain at its registrar)         (hosting.domains delete)
  *   GET    /projects/:projectId/environments ?page=   10 a page, each with its last deployment and history (projects.environments view)
+ *   GET    /projects/:projectId/environments/export   ?format=   every environment (WP12)               (projects.environments view)
  *   POST   /projects/:projectId/environments Add Environment (an administrator or a lead)                  (projects.environments add)
  *   GET    /environments/:id                 one environment                                               (projects.environments view)
  *   PUT    /environments/:id                 Edit (and decommission) an environment (an administrator or a lead) (projects.environments edit)
@@ -31,6 +34,8 @@
 const express = require('express');
 const service = require('./hosting.service');
 const { printServerSheet, printRenewals } = require('./hosting.printouts');
+const { exportServers, exportDomains, exportEnvironments } = require('./hosting.exports');
+const { sendExport } = require('../../shared/exports');
 const { contextOf } = require('../projects/projects.service');
 const { sendPdf } = require('../../shared/printouts');
 const { requireAuth } = require('../../middleware/auth');
@@ -51,6 +56,7 @@ const ENVS = (action) => requirePrivilege('projects.environments', action);
 
 // ---- servers
 router.get('/servers', SERVERS('view'), async (req, res) => list(res, await service.listServers(query(req))));
+router.get('/servers/export', SERVERS('view'), async (req, res) => sendExport(res, await exportServers(query(req))));
 router.get('/servers/choices', requireAnyPrivilege([['projects.environments', 'add'], ['projects.environments', 'edit'], ['hosting.servers', 'view']]), async (_req, res) => {
   res.json({ data: await service.serverChoices() });
 });
@@ -67,6 +73,7 @@ router.get('/renewals/print', requireAnyPrivilege([['hosting.servers', 'view'], 
 
 // ---- domains
 router.get('/domains', DOMAINS('view'), async (req, res) => list(res, await service.listDomains(query(req))));
+router.get('/domains/export', DOMAINS('view'), async (req, res) => sendExport(res, await exportDomains(query(req))));
 router.get('/domains/environment-choices', requireAnyPrivilege([['hosting.domains', 'add'], ['hosting.domains', 'edit']]), async (_req, res) => {
   res.json({ data: await service.environmentChoices() });
 });
@@ -78,6 +85,7 @@ router.delete('/domains/:id', DOMAINS('delete'), async (req, res) => res.json({ 
 
 // ---- a project's environments and their deployments
 router.get('/projects/:projectId/environments', ENVS('view'), async (req, res) => list(res, await service.listEnvironments(req.params.projectId, query(req), ctx(req))));
+router.get('/projects/:projectId/environments/export', ENVS('view'), async (req, res) => sendExport(res, await exportEnvironments(query(req), req.params.projectId, ctx(req))));
 router.post('/projects/:projectId/environments', ENVS('add'), async (req, res) => {
   res.status(201).json({ data: await service.createEnvironment(req.params.projectId, req.body || {}, ctx(req)) });
 });
