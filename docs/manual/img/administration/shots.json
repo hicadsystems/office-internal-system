@@ -17,7 +17,7 @@
   },
   "administration-role-dialog": {
     "spec": "03605ed699a385f4",
-    "source": "9dea6a55de12f76d",
+    "source": "523d022748c73e8b",
     "devices": [
       "desktop",
       "phone"
@@ -41,7 +41,7 @@
   },
   "administration-table-form": {
     "spec": "bca34a9e098c22c7",
-    "source": "d9d5d6a0c52c4846",
+    "source": "b3a5992368da79d1",
     "devices": [
       "desktop",
       "phone"
@@ -49,7 +49,7 @@
   },
   "administration-table-list": {
     "spec": "26f772105a2dafee",
-    "source": "d9d5d6a0c52c4846",
+    "source": "b3a5992368da79d1",
     "devices": [
       "desktop",
       "phone"
@@ -57,7 +57,7 @@
   },
   "administration-user-dialog": {
     "spec": "81a216c006776ab4",
-    "source": "96ba82309bbcbb62",
+    "source": "6604025a46ff4f99",
     "devices": [
       "desktop",
       "phone"
@@ -65,7 +65,7 @@
   },
   "administration-user-form": {
     "spec": "ebca05492c081f77",
-    "source": "96ba82309bbcbb62",
+    "source": "6604025a46ff4f99",
     "devices": [
       "desktop",
       "phone"
@@ -73,7 +73,7 @@
   },
   "administration-users-list": {
     "spec": "7e7016dc810f4126",
-    "source": "96ba82309bbcbb62",
+    "source": "6604025a46ff4f99",
     "devices": [
       "desktop",
       "phone"

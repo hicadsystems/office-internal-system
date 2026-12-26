@@ -9,7 +9,7 @@
   },
   "getting-started-enrol": {
     "spec": "a78d5e15381f3604",
-    "source": "e2aa0d5f1dece298",
+    "source": "6752453aec3ba37c",
     "devices": [
       "desktop",
       "phone"
@@ -17,7 +17,7 @@
   },
   "getting-started-guide-beside": {
     "spec": "1028ad8660fb4c88",
-    "source": "f6d9282fdc6293f2",
+    "source": "38de8cba675a8e11",
     "devices": [
       "desktop"
     ]
@@ -40,14 +40,14 @@
   },
   "getting-started-layout-desktop": {
     "spec": "d769f47f87559d19",
-    "source": "229f21cf9c4e2a31",
+    "source": "1195e6cb63817621",
     "devices": [
       "desktop"
     ]
   },
   "getting-started-layout-phone": {
     "spec": "174c50b804cbc8c7",
-    "source": "229f21cf9c4e2a31",
+    "source": "1195e6cb63817621",
     "devices": [
       "phone"
     ]
@@ -62,14 +62,14 @@
   },
   "getting-started-more-sheet": {
     "spec": "8af153cc7ef70c89",
-    "source": "229f21cf9c4e2a31",
+    "source": "1195e6cb63817621",
     "devices": [
       "phone"
     ]
   },
   "getting-started-printout": {
     "spec": "4965c4a4549ea3ef",
-    "source": "cea6dc374ce92280",
+    "source": "fa5e8077f4c698c5",
     "devices": [
       "desktop",
       "phone"
@@ -77,7 +77,7 @@
   },
   "getting-started-recovery-codes": {
     "spec": "50695beccf4c3c90",
-    "source": "e2aa0d5f1dece298",
+    "source": "6752453aec3ba37c",
     "devices": [
       "desktop",
       "phone"
@@ -85,7 +85,7 @@
   },
   "getting-started-reset-password": {
     "spec": "34c37e503de7c25d",
-    "source": "e2aa0d5f1dece298",
+    "source": "6752453aec3ba37c",
     "devices": [
       "desktop",
       "phone"
@@ -101,7 +101,7 @@
   },
   "getting-started-sign-in-page": {
     "spec": "3e21e34b39fc9b09",
-    "source": "8958c5bd802c024d",
+    "source": "09d1ac040033f155",
     "devices": [
       "desktop",
       "phone"
@@ -109,7 +109,7 @@
   },
   "getting-started-two-step": {
     "spec": "9ca73c084942cc16",
-    "source": "e2aa0d5f1dece298",
+    "source": "6752453aec3ba37c",
     "devices": [
       "desktop",
       "phone"
