@@ -11,6 +11,7 @@
  *   GET    /mine?week=               My Time: the week from Monday holding `week` (today's by default), its entries,
  *                                    each day's total, the week's totals and the timer             (time.mine view)
  *   GET    /mine/print?from=&to=     My Time's timesheet (PDF)                                      (time.mine view)
+ *   GET    /mine/export?week=        ?format=xlsx|csv: the week's entries (WP12)                    (time.mine view)
  *   GET    /timer                    the person's running timer, or null                            (time.mine view)
  *   POST   /timer                    Start: { projectId, taskId, note }                             (time.mine add)
  *   POST   /timer/stop               Stop: what Log Time fills in (date, minutes rounded up, project, task, note)
@@ -19,6 +20,7 @@
  *   GET    /team?personId=&projectId=&from=&to=&billable=yes|no&q=&filter=unbilled&page=
  *                                    Team Time: 10 a page, and the totals by person and by project (time.team view)
  *   GET    /team/print?...           Team Time's timesheet with the same filters (PDF)              (time.team view)
+ *   GET    /team/export?...          ?format= and the same filters: every entry (WP12)              (time.team view)
  *   GET    /task/:taskId?page=       a task's Time tab: the people who logged time on it, 10 a page (time.mine view,
  *                                    tasks.board view or tasks.list view)
  *   POST   /entries                  Log Time: an entry of the person signed in                     (time.mine add)
@@ -30,6 +32,8 @@
 const express = require('express');
 const service = require('./time.service');
 const { printTimesheet } = require('./time.printouts');
+const { exportMine, exportTeam } = require('./time.exports');
+const { sendExport } = require('../../shared/exports');
 const { contextOf } = require('../projects/projects.service');
 const { sendPdf } = require('../../shared/printouts');
 const { requireAuth } = require('../../middleware/auth');
@@ -54,6 +58,7 @@ router.get('/tasks', EITHER, async (req, res) => res.json({ data: await service.
 
 router.get('/mine', MINE, async (req, res) => res.json({ data: await service.mine(query(req), ctx(req)) }));
 router.get('/mine/print', MINE, async (req, res) => sendPdf(res, await printTimesheet(query(req), ctx(req), 'mine', who(req))));
+router.get('/mine/export', MINE, async (req, res) => sendExport(res, await exportMine(query(req), ctx(req))));
 
 router.get('/timer', MINE, async (req, res) => res.json({ data: await service.timer(ctx(req)) }));
 router.post('/timer', requirePrivilege('time.mine', 'add'), async (req, res) => res.status(201).json({ data: await service.startTimer(req.body || {}, ctx(req)) }));
@@ -61,6 +66,7 @@ router.post('/timer/stop', requirePrivilege('time.mine', 'add'), async (req, res
 
 router.get('/team/meta', TEAM, async (req, res) => res.json({ data: await service.teamMeta(ctx(req)) }));
 router.get('/team/print', TEAM, async (req, res) => sendPdf(res, await printTimesheet(query(req), ctx(req), 'team', who(req))));
+router.get('/team/export', TEAM, async (req, res) => sendExport(res, await exportTeam(query(req), ctx(req), { numbers: req.can('billing.invoices', 'view') })));
 router.get('/team', TEAM, async (req, res) => list(res, await service.team(query(req), ctx(req))));
 
 router.get('/task/:taskId', TASK_TIME, async (req, res) => list(res, await service.taskTime(req.params.taskId, query(req), ctx(req))));

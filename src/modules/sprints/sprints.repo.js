@@ -158,6 +158,16 @@ async function activeSprints(conn = null) {
   );
 }
 
+/** The active sprints of the projects a person belongs to (every project's when `userId` is null), soonest end first. */
+async function activeSprintsOf(userId) {
+  return db.query(
+    `SELECT ${SPRINT_COLUMNS} ${SPRINT_FROM}
+      WHERE s.status = 'active' AND (? IS NULL OR EXISTS (SELECT 1 FROM project_members pm WHERE pm.project_id = s.project_id AND pm.user_id = ?))
+      ORDER BY s.end_date, p.name, s.id`,
+    [userId, userId]
+  );
+}
+
 // ---------------------------------------------------------------------------------------------------- tasks
 
 // a task as the sprint rules and the closing record read it
@@ -322,6 +332,7 @@ module.exports = {
   closeSprint,
   deleteSprint,
   activeSprints,
+  activeSprintsOf,
   lockTask,
   tasksOfSprint,
   setTaskSprint,

@@ -163,9 +163,17 @@ async function meOn(projectId, ctx) {
 
 // ---------------------------------------------------------------------------------------------------- reading
 
-/** The projects the backlog page offers (those that hold tasks), each with whether it has sprints and an active one. */
-async function projectChoices() {
-  return (await repo.projectChoices()).map((r) => ({
+/** The active sprints of the projects the person belongs to; an administrator reaches every project (WP12). */
+async function mine(ctx) {
+  const day = await today();
+  return (await repo.activeSprintsOf(ctx.fullAccess ? null : ctx.userId)).map((r) => sprintDto(r, day));
+}
+
+/** The projects the backlog page offers (those that hold tasks), each with whether it has sprints and an active one;
+ * `filter=mine` (the dashboard's link, WP12) keeps those with one of the person's active sprints. */
+async function projectChoices(query = {}, ctx = null) {
+  const only = query.filter === 'mine' ? new Set((await mine(ctx)).map((s) => s.project.id)) : null;
+  return (await repo.projectChoices()).filter((r) => !only || only.has(Number(r.id))).map((r) => ({
     ...projectDto(r),
     open: ['planned', 'active', 'on_hold'].includes(r.category),
     sprints: num(r.sprint_count),
@@ -519,6 +527,7 @@ async function reportData(idRaw) {
 }
 
 module.exports = {
+  mine,
   projectChoices,
   choices,
   backlog,

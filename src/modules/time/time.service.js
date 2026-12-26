@@ -253,6 +253,17 @@ async function teamMeta(ctx) {
   };
 }
 
+/** Every entry Team Time's filters match, in the person's scope, each with its invoice's number (the export; not paged). */
+async function exportTeamList(query, ctx) {
+  const scope = await teamScope(ctx);
+  const { items } = await repo.listEntries({ ...teamFilters(query), projectIds: scope.projectIds });
+  const numbers = await repo.invoiceNumbers([...new Set(items.map((r) => r.invoice_id).filter(Boolean))]);
+  return items.map((r) => ({ ...entryDto(r, ctx, null), invoiceNumber: numbers[r.invoice_id] || null }));
+}
+
+/** Billable time on no invoice, everyone's: { entries, minutes } (the dashboard, WP12). */
+const unbilledTotals = () => repo.sumEntries({ unbilled: true });
+
 /**
  * Team Time: one page of entries (10), and over every entry the filters match the totals by person and by project
  * (billable and in all). An administrator also gets the billable time not yet on an invoice (D5's note).
@@ -530,6 +541,8 @@ module.exports = {
   timer,
   teamMeta,
   team,
+  exportTeamList,
+  unbilledTotals,
   taskTime,
   minutesOnTasks,
   create,

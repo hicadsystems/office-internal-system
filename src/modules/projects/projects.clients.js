@@ -152,4 +152,9 @@ async function removeContact(clientIdRaw, contactIdRaw, ctx) {
   return get(clientId);
 }
 
-module.exports = { list, get, create, update, remove, saveContact, removeContact };
+/** Every client the search matches (the export; not paged). */
+async function exportList(query = {}) {
+  return (await repo.listClients({ q: text(query.q, 100) })).items.map(listItem);
+}
+
+module.exports = { list, exportList, get, create, update, remove, saveContact, removeContact };

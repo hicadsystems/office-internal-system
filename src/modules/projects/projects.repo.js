@@ -33,12 +33,13 @@ const CLIENT_COLUMNS = `c.id, c.name, c.notes, c.created_at,
 const MAIN_CONTACT = `LEFT JOIN client_contacts mc ON mc.id = (
          SELECT x.id FROM client_contacts x WHERE x.client_id = c.id ORDER BY x.sort_order, x.id LIMIT 1)`;
 
-async function listClients(filters, { page, pageSize }) {
+/** Clients by name: paged when `paging` is given, else every row (the export). */
+async function listClients(filters, paging = null) {
   const { sql, params } = clientWhere(filters);
   const [count] = await db.query(`SELECT COUNT(*) AS total FROM clients c ${sql}`, params);
   const items = await db.query(
-    `SELECT ${CLIENT_COLUMNS} FROM clients c ${MAIN_CONTACT} ${sql} ORDER BY c.name LIMIT ? OFFSET ?`,
-    [...params, pageSize, (page - 1) * pageSize]
+    `SELECT ${CLIENT_COLUMNS} FROM clients c ${MAIN_CONTACT} ${sql} ORDER BY c.name${paging ? ' LIMIT ? OFFSET ?' : ''}`,
+    paging ? [...params, paging.pageSize, (paging.page - 1) * paging.pageSize] : params
   );
   return { items, total: Number(count.total) || 0 };
 }
@@ -145,7 +146,8 @@ const PROJECT_FROM = `FROM projects p
        LEFT JOIN ref_project_type t ON t.id = p.project_type_id
        LEFT JOIN ref_engagement_type e ON e.id = p.engagement_type_id`;
 
-function projectWhere({ q, statusId, clientId, typeId, leadId }) {
+// WP12: `category` keeps one status category; `deployedSince` the projects with a deployment since that moment
+function projectWhere({ q, statusId, clientId, typeId, leadId, category, deployedSince }) {
   const where = ['p.deleted_at IS NULL'];
   const params = [];
   if (q) {
@@ -161,17 +163,30 @@ function projectWhere({ q, statusId, clientId, typeId, leadId }) {
     where.push("EXISTS (SELECT 1 FROM project_members lm WHERE lm.project_id = p.id AND lm.user_id = ? AND lm.role = 'lead')");
     params.push(leadId);
   }
+  if (category) { where.push('s.category = ?'); params.push(category); }
+  if (deployedSince) {
+    where.push(`EXISTS (SELECT 1 FROM deployments dp JOIN environments de ON de.id = dp.environment_id
+                 WHERE de.project_id = p.id AND dp.deployed_at >= ?)`);
+    params.push(deployedSince);
+  }
   return { sql: `WHERE ${where.join(' AND ')}`, params };
 }
 
-async function listProjects(filters, { page, pageSize }) {
+async function countProjects(filters) {
   const { sql, params } = projectWhere(filters);
   const [count] = await db.query(`SELECT COUNT(*) AS total ${PROJECT_FROM} ${sql}`, params);
+  return Number(count.total) || 0;
+}
+
+/** Projects by name: paged when `paging` is given, else every row (the export). */
+async function listProjects(filters, paging = null) {
+  const { sql, params } = projectWhere(filters);
+  const total = await countProjects(filters);
   const items = await db.query(
-    `SELECT ${PROJECT_COLUMNS} ${PROJECT_FROM} ${sql} ORDER BY p.name, p.id LIMIT ? OFFSET ?`,
-    [...params, pageSize, (page - 1) * pageSize]
+    `SELECT ${PROJECT_COLUMNS} ${PROJECT_FROM} ${sql} ORDER BY p.name, p.id${paging ? ' LIMIT ? OFFSET ?' : ''}`,
+    paging ? [...params, paging.pageSize, (paging.page - 1) * paging.pageSize] : params
   );
-  return { items, total: Number(count.total) || 0 };
+  return { items, total };
 }
 
 function worksDoneWhere({ q, year, clientId, typeId }) {
@@ -568,6 +583,7 @@ module.exports = {
   insertContact,
   updateContact,
   deleteContact,
+  countProjects,
   listProjects,
   worksDone,
   worksDoneYears,

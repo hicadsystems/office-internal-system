@@ -176,4 +176,4 @@ function sendPdf(res, { buffer, fileName }) {
   res.send(buffer);
 }
 
-module.exports = { renderPdf, checkLines, sendPdf, today, todayIso, MAX_LINES, close: browser.close, stats: browser.stats };
+module.exports = { renderPdf, checkLines, sendPdf, today, todayIso, zoned, MAX_LINES, close: browser.close, stats: browser.stats };

@@ -3,7 +3,7 @@
  *
  *   mountTaskBoard(outlet, { info, query })   #tasks/board (tasks.board); ?project=<id> picks the project
  *   mountTaskList(outlet, { info, query })    #tasks/list (tasks.list); ?open=<id> opens that task (Ctrl K)
- *   mountMyTasks(outlet, { info, query })     #tasks/mine (tasks.list)
+ *   mountMyTasks(outlet, { info, query })     #tasks/mine (tasks.list); ?filter=open | overdue (the dashboard's tiles)
  *
  * The board: one project at a time (the picker) and the Assignee, Type and Priority filters; columns by status, grouped
  * by category (To Do, In Progress, Done), each with its count and **every** task (not paged: a board is seen whole);
@@ -12,7 +12,7 @@
  * the Project, Assignee, Status, Priority and Type filters; a row opens the task's dialog. My Tasks: the list filtered to
  * the person signed in and not done, soonest first, 10 a page, each page's cards under Overdue, Due This Week and Later.
  * Each page's header has Print (the task report, with the page's filters) and New Task.
- * Export (Excel and CSV) is WP12's: the demo's Export button arrives with it.
+ * Export (Excel and CSV, WP12) holds every task of the page it is on: the board's, the list's or My Tasks, as filtered.
  * WP9: the board's Sprint filter (the project's planned and active sprints; the active one by default, as D4 drew it)
  * with the active sprint's days left and points done; points on the cards, Sprint and Points in the task's dialog and
  * form, and Move to Sprint (sprints-task-extras.js).
@@ -32,6 +32,8 @@ import { emptyState } from '../ui/empty-state.js';
 import { field, selectInput } from '../ui/field.js';
 import { toast } from '../ui/toast.js';
 import { formatDisplayDate } from '../core/dates.js';
+import { exportButton } from '../ui/export-dialog.js';
+import { filterStrip } from '../ui/filter-strip.js';
 import { rowTooltip } from './admin-common.js';
 import {
   loadMeta, taskCard, openTask, openTaskForm, openMove, moveTask, printTasks, priorityPill, statusPill, personLine,
@@ -43,10 +45,15 @@ import { sprintChoices, plural as countOf } from './sprints-common.js';
 
 const mayAdd = () => can('tasks.board', 'add') || can('tasks.list', 'add');
 
-/** The header every Tasks page shares: Print (with the list's view) and New Task (with an add grant and a project). */
-function tasksHeader({ info, title, subtitle, meta, onPrint, onNew }) {
+/** The header every Tasks page shares: Print (with the list's view), Export (`exported()`: the page's filters) and New Task (with an add grant and a project). */
+function tasksHeader({ info, title, subtitle, meta, onPrint, exported, onNew }) {
   const actions = [
     can('tasks.list', 'view') ? button({ label: 'Print', icon: 'printer', variant: 'blue', onClick: onPrint }) : null,
+    exportButton({
+      what: 'Tasks',
+      columns: 'Key, project, title, type, status, priority, assignee, due date, sprint, points',
+      url: () => `/api/tasks/export?${new URLSearchParams(Object.entries(exported()).filter(([, v]) => v))}`,
+    }),
     mayAdd() && addableProjects(meta).length ? button({ label: 'New Task', icon: 'plus', variant: 'primary', onClick: onNew }) : null,
   ].filter(Boolean);
   return pageHeader({ title: title || (info && info.title) || 'Tasks', subtitle: subtitle || (info && info.subtitle) || '', actions });
@@ -105,6 +112,7 @@ export async function mountTaskBoard(outlet, { info, query = {} } = {}) {
     title: 'Tasks',
     subtitle: 'The board: each project\'s tasks by status',
     onPrint: () => printTasks({ projectId, ...filterValues(), status: '' }),
+    exported: () => ({ view: 'board', projectId, ...filterValues() }),
     onNew: () => openTaskForm({ projectId, meta, onSaved: (t) => { load(); openTask(t.id, { meta, onChanged: () => load() }); } }),
   });
 
@@ -279,6 +287,7 @@ export async function mountTaskList(outlet, { info, query = {} } = {}) {
     title: 'Tasks',
     subtitle: 'Every task, 10 a page, filtered your way',
     onPrint: () => printTasks(tb.values()),
+    exported: () => tb.values(),
     onNew: () => openTaskForm({ projectId: tb.values().projectId || null, meta, onSaved: (t) => { lv.reload(); openTask(t.id, { meta, onChanged: () => lv.reload() }); } }),
   });
   const tb = toolbar({
@@ -311,20 +320,26 @@ export async function mountTaskList(outlet, { info, query = {} } = {}) {
 
 // ---------------------------------------------------------------------------------------------------- My Tasks
 
-export async function mountMyTasks(outlet, { info } = {}) {
+const MY_FILTERS = { open: 'My open tasks', overdue: 'My overdue tasks' };
+
+export async function mountMyTasks(outlet, { info, query = {} } = {}) {
+  const filter = MY_FILTERS[query.filter] ? query.filter : '';
+  const params = { mine: '1', ...(filter ? { filter } : {}) };
   const meta = await loadMeta();
   const header = tasksHeader({
     info,
     meta,
     title: 'My Tasks',
     subtitle: 'Assigned to you and not done, soonest first',
-    onPrint: () => printTasks({ mine: '1' }),
+    onPrint: () => printTasks(params),
+    exported: () => params,
     onNew: () => openTaskForm({ meta, onSaved: (t) => { load(1); openTask(t.id, { meta, onChanged: () => load(page) }); } }),
   });
   const holder = h('div', { dataset: { mine: '' } });
   const pg = pager({ onPage: (n) => load(n) });
   const pgBox = h('div', { className: 'mt-4 rounded-card border border-border/60 bg-card/75' }, pg);
-  outlet.replaceChildren(header, holder, pgBox);
+  const strip = filter ? filterStrip({ name: filter, label: MY_FILTERS[filter], clear: '#tasks/mine' }) : null;
+  outlet.replaceChildren(...[header, strip, holder, pgBox].filter(Boolean));
   let page = 1;
   const reopen = (t) => openTask(t.id, { meta, onChanged: () => load(page) });
   const onMove = (t) => openMove(t, meta, { onMoved: () => load(page) });
@@ -336,12 +351,14 @@ export async function mountMyTasks(outlet, { info } = {}) {
 
   async function load(n) {
     try {
-      const res = await api.get(`/api/tasks?mine=1&page=${n}`);
+      const res = await api.get(`/api/tasks?${new URLSearchParams({ ...params, page: String(n) })}`);
       page = res.meta.page;
       pg.update(res.meta);
       pgBox.classList.toggle('hidden', res.meta.totalPages <= 1);
       if (!res.data.length) {
-        holder.replaceChildren(card({ body: emptyState({ icon: 'circle-check', title: 'Nothing Assigned to You', text: 'Tasks assigned to you show here.' }), padded: false }));
+        holder.replaceChildren(card({ body: emptyState(filter === 'overdue'
+          ? { icon: 'circle-check', title: 'Nothing Is Late', text: 'None of your tasks is past its due date.' }
+          : { icon: 'circle-check', title: 'Nothing Assigned to You', text: 'Tasks assigned to you show here.' }), padded: false }));
         return;
       }
       holder.replaceChildren(h('div', { className: 'grid gap-4' }, groups.map(([label, test]) => {

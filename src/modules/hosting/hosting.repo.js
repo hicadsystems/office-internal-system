@@ -28,7 +28,8 @@ const SERVER_COLUMNS = `s.id, s.name, s.provider, s.address, s.os, s.renewal_dat
           JOIN projects p ON p.id = e.project_id AND p.deleted_at IS NULL
          WHERE e.server_id = s.id AND e.lifecycle = 'active') AS project_names`;
 
-function serverWhere({ q }) {
+// `dueBy` (WP12): the servers whose renewal date is on or before that day, expired ones included
+function serverWhere({ q, dueBy }) {
   const where = [];
   const params = [];
   if (q) {
@@ -37,13 +38,15 @@ function serverWhere({ q }) {
                  OR s.os LIKE CONCAT('%', ?, '%'))`);
     params.push(like, like, like, like);
   }
+  if (dueBy) { where.push('s.renewal_date <= ?'); params.push(dueBy); }
   return { sql: where.length ? `WHERE ${where.join(' AND ')}` : '', params };
 }
 
-async function listServers(filters, paging) {
+/** Servers by name: paged when `paging` is given, else every row (the export). */
+async function listServers(filters, paging = null) {
   const { sql, params } = serverWhere(filters);
   const [count] = await db.query(`SELECT COUNT(*) AS total FROM servers s ${sql}`, params);
-  const items = await db.query(`SELECT ${SERVER_COLUMNS} FROM servers s ${sql} ORDER BY s.name, s.id LIMIT ? OFFSET ?`, [...params, ...page(paging)]);
+  const items = await db.query(`SELECT ${SERVER_COLUMNS} FROM servers s ${sql} ORDER BY s.name, s.id${paging ? ' LIMIT ? OFFSET ?' : ''}`, paging ? [...params, ...page(paging)] : params);
   return { items, total: Number(count.total) || 0 };
 }
 
@@ -200,6 +203,21 @@ async function listDeployments(envId, paging, conn = null) {
   return { items, total: Number(count.total) || 0 };
 }
 
+// WP12: the dashboard's deployments, whatever their status, of projects that are not deleted
+const RECENT_FROM = `${DEPLOY_FROM} JOIN environments e ON e.id = d.environment_id
+       JOIN projects p ON p.id = e.project_id AND p.deleted_at IS NULL
+       JOIN ref_environment_type t ON t.id = e.environment_type_id`;
+
+async function countDeploymentsSince(since) {
+  const [r] = await db.query(`SELECT COUNT(*) AS total ${RECENT_FROM} WHERE d.deployed_at >= ?`, [since]);
+  return Number(r.total) || 0;
+}
+
+/** The newest deployments of every project, each with its project and environment type. */
+async function recentDeployments(limit) {
+  return db.query(`SELECT ${DEPLOY_COLUMNS}, t.name AS type_name, ${PROJECT_AS} ${RECENT_FROM} ORDER BY d.deployed_at DESC, d.id DESC LIMIT ?`, [limit]);
+}
+
 async function findDeployment(id, conn = null) {
   const rows = await db.query(`SELECT ${DEPLOY_COLUMNS} ${DEPLOY_FROM} WHERE d.id = ? LIMIT 1`, [id], conn);
   return rows[0] || null;
@@ -228,7 +246,8 @@ const DOMAIN_COLUMNS = `d.id, d.name, d.registrar, d.expiry_date, d.auto_renew, 
          WHERE de.domain_id = d.id) AS env_count`;
 
 // `due`: '7' or '30' (the domain or its hand-renewed SSL due from today to that many days ahead) or 'past' (expired)
-function domainWhere({ q, due }, today) {
+// `dueBy` (WP12): the domain or its hand-renewed SSL due on or before that day, expired ones included
+function domainWhere({ q, due, dueBy }, today) {
   const where = [];
   const params = [];
   if (q) {
@@ -243,14 +262,15 @@ function domainWhere({ q, due }, today) {
     where.push('(d.expiry_date < ? OR d.ssl_expiry_date < ?)');
     params.push(today, today);
   }
+  if (dueBy) { where.push('(d.expiry_date <= ? OR d.ssl_expiry_date <= ?)'); params.push(dueBy, dueBy); }
   return { sql: where.length ? `WHERE ${where.join(' AND ')}` : '', params };
 }
 
-/** Domains, soonest first. */
+/** Domains, soonest first: paged when `paging` is given, else every row (the export). */
 async function listDomains(filters, paging, today) {
   const { sql, params } = domainWhere(filters, today);
   const [count] = await db.query(`SELECT COUNT(*) AS total FROM domains d ${sql}`, params);
-  const items = await db.query(`SELECT ${DOMAIN_COLUMNS} FROM domains d ${sql} ORDER BY d.expiry_date, d.name LIMIT ? OFFSET ?`, [...params, ...page(paging)]);
+  const items = await db.query(`SELECT ${DOMAIN_COLUMNS} FROM domains d ${sql} ORDER BY d.expiry_date, d.name${paging ? ' LIMIT ? OFFSET ?' : ''}`, paging ? [...params, ...page(paging)] : params);
   return { items, total: Number(count.total) || 0 };
 }
 
@@ -271,6 +291,16 @@ async function domainEnvironments(domainId, conn = null) {
       WHERE de.domain_id = ? ORDER BY p.name, t.sort_order, e.id`,
     [domainId],
     conn
+  );
+}
+
+/** The environments each of some domains serves, as [{ domain_id, project_name, type_name }] (the export). */
+async function environmentsOfDomains(domainIds) {
+  if (!domainIds.length) return [];
+  return db.query(
+    `SELECT de.domain_id, p.name AS project_name, t.name AS type_name ${ENV_FROM} JOIN domain_environments de ON de.environment_id = e.id
+      WHERE de.domain_id IN (?) ORDER BY p.name, t.sort_order, e.id`,
+    [domainIds]
   );
 }
 
@@ -451,6 +481,8 @@ module.exports = {
   updateEnvironment,
   lastDeployments,
   listDeployments,
+  countDeploymentsSince,
+  recentDeployments,
   findDeployment,
   findDeploymentStatus,
   insertDeployment,
@@ -458,6 +490,7 @@ module.exports = {
   findDomain,
   findDomainByName,
   domainEnvironments,
+  environmentsOfDomains,
   serverDomains,
   insertDomain,
   updateDomain,

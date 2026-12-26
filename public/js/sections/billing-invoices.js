@@ -8,7 +8,7 @@
  * One summary strip (Outstanding, Overdue, Paid This Month: over every invoice, whatever the filters), the filters (client,
  * status, year) and a search, and a table at every width (never cards), 10 a page: drafts first, then the newest. A row opens
  * the invoice's dialog (billing-invoice.js). Print is the billing report for the filters on show.
- * Export and Export Payments are WP12's: the demo's buttons arrive with it.
+ * Export (the invoices) and Export Payments (every payment of those invoices) are WP12's, Excel or CSV, as filtered.
  */
 import { api } from '../core/api.js';
 import { can } from '../core/access.js';
@@ -23,6 +23,7 @@ import { toolbar } from '../ui/toolbar.js';
 import { listView } from '../ui/list-view.js';
 import { summaryStrip } from '../ui/summary-strip.js';
 import { openPdfPreview } from '../ui/pdf-preview.js';
+import { exportButton } from '../ui/export-dialog.js';
 import { rowTooltip } from './admin-common.js';
 import { formatMoney, money, statusPill, na, STATES } from './billing-common.js';
 import { openInvoice, openNewInvoice } from './billing-invoice.js';
@@ -91,6 +92,10 @@ export async function mountInvoices(outlet, { info, query = {} } = {}) {
   });
   rowTooltip(lv.el);
 
+  const exports = [
+    exportButton({ what: 'Invoices', columns: 'Number, client, project, status, issued, due, currency, total, paid, balance', url: () => `/api/billing/invoices/export?${params()}` }),
+    exportButton({ label: 'Export Payments', what: 'Payments', columns: 'Invoice, date, currency, amount, method, reference', url: () => `/api/billing/invoices/payments/export?${params()}` }),
+  ];
   const report = () => {
     const { year } = tb.values();
     openPdfPreview({ url: `/api/billing/invoices/print?${params()}`, title: `Billing Report${year ? `: ${year}` : ''}`, filename: 'OIS_billing_report.pdf' });
@@ -99,7 +104,7 @@ export async function mountInvoices(outlet, { info, query = {} } = {}) {
     pageHeader({
       title: info ? info.title : 'Invoices',
       subtitle: info ? info.subtitle : '',
-      actions: [button({ label: 'Print', icon: 'printer', variant: 'blue', onClick: report }), can('billing.invoices', 'add') ? newInvoice() : null].filter(Boolean),
+      actions: [button({ label: 'Print', icon: 'printer', variant: 'blue', onClick: report }), ...exports, can('billing.invoices', 'add') ? newInvoice() : null].filter(Boolean),
     }),
     filter ? h('div', { className: 'mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-card border border-info/30 bg-info-soft px-3.5 py-2.5 text-sm text-info', role: 'status', dataset: { filterStrip: filter } }, [
       icon('funnel', 'icon flex-none'),

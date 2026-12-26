@@ -52,6 +52,8 @@ const ICONS = [
   'timer', 'users-round', 'square', 'hourglass',
   // billing (WP11): the rail's Invoices and Rates and Billing Details, Record Payment, Void, Issue
   'receipt', 'landmark', 'banknote', 'ban', 'file-check-2',
+  // the dashboard (WP12): Renewals Due, My Overdue Tasks, Overdue Invoices
+  'calendar-clock', 'alarm-clock', 'receipt-text',
   // light and dark
   'sun', 'moon',
 ];

@@ -25,6 +25,7 @@ const db = require('../../db');
 const audit = require('../../shared/audit');
 const mail = require('../../shared/mail');
 const printouts = require('../../shared/printouts');
+const settings = require('../../shared/settings');
 const { personDto } = require('../../shared/person');
 const { projectDto } = require('../../shared/project');
 const { pageOf } = require('../../shared/paging');
@@ -141,6 +142,51 @@ async function meta() {
   };
 }
 
+/** An invoice as a row of the list. */
+async function rowDto(r, cfg, day) {
+  const t = await totals(r, cfg);
+  return {
+    id: r.id,
+    number: r.number,
+    client: { id: r.client_id, name: r.client_name },
+    project: projectDto(r, { prefix: 'project_' }),
+    state: stateOf(r, day),
+    issueDate: r.issue_date,
+    dueDate: r.due_date,
+    currency: r.currency || cfg.currency,
+    total: t.total,
+    balance: r.status === 'issued' ? t.total - Number(r.paid) : null,
+  };
+}
+
+/** Every invoice the list's filters match, with what was paid (the export, WP12; not paged). */
+async function exportList(query) {
+  const f = parseFilters(query);
+  const [day, cfg] = [await today(), await config()];
+  const items = [];
+  for (const r of await repo.listInvoices(f, day)) {
+    const row = await rowDto(r, cfg, day);
+    items.push({ ...row, stateLabel: STATE_LABEL[row.state], paid: r.status === 'issued' ? Number(r.paid) : null });
+  }
+  return items;
+}
+
+/** Every payment of those invoices, by date (Export Payments, WP12; not paged). */
+async function exportPaymentList(query) {
+  return (await repo.paymentsOfInvoices(parseFilters(query), await today())).map((p) => ({
+    invoice: p.number, date: p.paid_on, currency: p.currency, amount: Number(p.amount), method: p.method_name, reference: p.reference,
+  }));
+}
+
+/** What is owed and overdue, and on how many invoices: the dashboard's tiles, counted as the lists they open (WP12). */
+async function owed() {
+  const day = await today();
+  const [sums, outstanding, overdue, currency] = await Promise.all([
+    repo.figures(day, day, day), repo.countInvoices({ filter: 'outstanding' }, day), repo.countInvoices({ filter: 'overdue' }, day), settings.get('billing.currency'),
+  ]);
+  return { currency, outstanding: { amount: sums.outstanding, invoices: outstanding }, overdue: { amount: sums.overdue, invoices: overdue } };
+}
+
 async function list(query) {
   const f = parseFilters(query);
   const p = pageOf(query);
@@ -150,21 +196,7 @@ async function list(query) {
   const monthEnd = addDays(addDays(monthStart, 31).slice(0, 8).concat('01'), -1);
   const [total, rows, figures] = [await repo.countInvoices(f, day), await repo.listInvoices(f, day, p), await repo.figures(day, monthStart, monthEnd)];
   const items = [];
-  for (const r of rows) {
-    const t = await totals(r, cfg);
-    items.push({
-      id: r.id,
-      number: r.number,
-      client: { id: r.client_id, name: r.client_name },
-      project: projectDto(r, { prefix: 'project_' }),
-      state: stateOf(r, day),
-      issueDate: r.issue_date,
-      dueDate: r.due_date,
-      currency: r.currency || cfg.currency,
-      total: t.total,
-      balance: r.status === 'issued' ? t.total - Number(r.paid) : null,
-    });
-  }
+  for (const r of rows) items.push(await rowDto(r, cfg, day));
   return pageOut(items, total, p, { summary: { ...figures, currency: cfg.currency } });
 }
 
@@ -674,7 +706,7 @@ async function becameOverdue(day, jobName, conn) {
 }
 
 module.exports = {
-  meta, list, get, paymentsPage, historyPage, lineEntries, freeTime,
+  meta, list, exportList, exportPaymentList, owed, get, paymentsPage, historyPage, lineEntries, freeTime,
   create, addTime, addFixedLine, removeLine, removeEntry, removeDraft,
   issue, voidInvoice, addPayment, removePayment, printData, email, reportData, becameOverdue,
   administrators: repo.administrators,

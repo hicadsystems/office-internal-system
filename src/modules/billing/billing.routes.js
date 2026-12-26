@@ -9,6 +9,8 @@
  *   GET    /invoices/meta                the clients (with their projects, and whether they have billing details), the years  view
  *   GET    /invoices?clientId=&status=&year=&q=&filter=outstanding|overdue&page=      10 a page, with the figures in `summary`  view
  *   GET    /invoices/print?...           the billing report for the same filters, also from= and to= (PDF)                    view
+ *   GET    /invoices/export?...          ?format=xlsx|csv and the same filters: every invoice (WP12)                          view
+ *   GET    /invoices/payments/export?... every payment of those invoices (WP12)                                               view
  *   POST   /invoices                     New Invoice: { clientId, projectId, from, to, takeTime }                             add
  *   GET    /invoices/:id                 the invoice, its lines and totals; a draft's worked out now                          view
  *   DELETE /invoices/:id                 Delete Draft: its time is released                                                   delete
@@ -37,6 +39,8 @@ const express = require('express');
 const service = require('./billing.service');
 const rates = require('./billing.rates');
 const { printInvoice, printReport } = require('./billing.printouts');
+const { exportInvoices, exportPayments } = require('./billing.exports');
+const { sendExport } = require('../../shared/exports');
 const { contextOf } = require('../projects/projects.service');
 const { sendPdf } = require('../../shared/printouts');
 const { requireAuth } = require('../../middleware/auth');
@@ -57,6 +61,8 @@ const EDIT = may('edit');
 
 router.get('/invoices/meta', VIEW, async (req, res) => res.json({ data: await service.meta() }));
 router.get('/invoices/print', VIEW, async (req, res) => sendPdf(res, await printReport(query(req), who(req))));
+router.get('/invoices/export', VIEW, async (req, res) => sendExport(res, await exportInvoices(query(req))));
+router.get('/invoices/payments/export', VIEW, async (req, res) => sendExport(res, await exportPayments(query(req))));
 router.get('/invoices', VIEW, async (req, res) => list(res, await service.list(query(req))));
 router.post('/invoices', may('add'), async (req, res) => res.status(201).json({ data: await service.create(req.body || {}, ctx(req)) }));
 

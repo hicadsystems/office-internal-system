@@ -55,7 +55,7 @@ const ORDERS = Object.freeze({
  * The WHERE of the task lists. filters: { q, projectId, assigneeId, unassigned, statusId, priorityId, typeId, open,
  * topLevel, parentId, sprintId, backlog }; `open` leaves out the done category, `topLevel` the subtasks (the board's
  * cards). WP9: `sprintId` keeps one sprint's tasks; `backlog` the tasks in no sprint (or left in a closed one) that are
- * not done and not subtasks.
+ * not done and not subtasks. WP12: `dueBefore` and `dueBy` keep the tasks due before a day, or on or before it.
  */
 function taskWhere(f = {}) {
   const where = ['t.deleted_at IS NULL'];
@@ -72,6 +72,8 @@ function taskWhere(f = {}) {
   if (f.priorityId) { where.push('t.priority_id = ?'); params.push(f.priorityId); }
   if (f.typeId) { where.push('t.task_type_id = ?'); params.push(f.typeId); }
   if (f.open) where.push("st.category <> 'done'");
+  if (f.dueBefore) { where.push('t.due_date < ?'); params.push(f.dueBefore); }
+  if (f.dueBy) { where.push('t.due_date <= ?'); params.push(f.dueBy); }
   if (f.topLevel) where.push('t.parent_id IS NULL');
   if (f.parentId) { where.push('t.parent_id = ?'); params.push(f.parentId); }
   if (f.sprintId) { where.push('t.sprint_id = ?'); params.push(f.sprintId); }

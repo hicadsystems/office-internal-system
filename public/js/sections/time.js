@@ -14,7 +14,7 @@
  * the filters (person, project, billable) and a search of the notes; the totals by person and by project; the entries,
  * 10 a page; Print is the timesheet for the filters. A row opens the entry (Edit Time for its author within the edit
  * window, or an administrator; read only otherwise; an entry on an invoice says why it cannot change).
- * Export (Excel and CSV) is WP12's: the demo's Export button arrives with it.
+ * Export (Excel and CSV, WP12): My Time's holds the week on show; Team Time's every entry the filters match.
  */
 import { api } from '../core/api.js';
 import { can } from '../core/access.js';
@@ -33,6 +33,7 @@ import { toolbar } from '../ui/toolbar.js';
 import { listView } from '../ui/list-view.js';
 import { toast } from '../ui/toast.js';
 import { onLayout } from '../ui/media.js';
+import { exportButton } from '../ui/export-dialog.js';
 import { rowTooltip } from './admin-common.js';
 import { currentTimer, timerClock } from '../shell/timer-chip.js';
 import { openNewInvoice } from './billing-invoice.js';
@@ -78,6 +79,7 @@ export async function mountMyTime(outlet, { info, query = {} } = {}) {
   const thisWeek = button({ label: 'This Week', onClick: () => go('') });
   const next = button({ icon: 'chevron-right', ariaLabel: 'Next week', onClick: () => go(addDays(data.from, 7)) });
   const print = button({ label: 'Print', icon: 'printer', variant: 'blue', onClick: () => printTimesheet(`/api/time/mine/print?from=${data.from}&to=${data.to}`, `Timesheet: week of ${formatDisplayDate(data.from)}`) });
+  const exportBtn = exportButton({ what: 'My Time', columns: 'Date, project, task, minutes, billable, note', url: () => `/api/time/mine/export?week=${data.from}` });
   const logBtn = can('time.mine', 'add') ? button({ label: 'Log Time', icon: 'plus', variant: 'primary', onClick: () => log() }) : null;
   const headerHolder = h('div');
   const timerHolder = h('div', { dataset: { timerCard: '' } });
@@ -115,7 +117,7 @@ export async function mountMyTime(outlet, { info, query = {} } = {}) {
     headerHolder.replaceChildren(pageHeader({
       title: (info && info.title) || 'My Time',
       subtitle: `${formatDisplayDate(data.from)} to ${formatDisplayDate(data.to)}`,
-      actions: [prev, thisWeek, next, print, logBtn].filter(Boolean),
+      actions: [prev, thisWeek, next, print, exportBtn, logBtn].filter(Boolean),
     }));
     drawTimer();
     totalsHolder.replaceChildren(h('div', { className: 'mb-4 grid grid-cols-3 gap-3', dataset: { weekTotals: '' } }, [
@@ -301,10 +303,15 @@ export async function mountTeamTime(outlet, { info, query = {} } = {}) {
       printTimesheet(`/api/time/team/print?${params()}`, `Timesheet: ${what}${when}`);
     },
   });
+  const exportBtn = exportButton({
+    what: 'Team Time',
+    columns: `Date, person, project, task, minutes, billable, ${can('billing.invoices', 'view') ? 'invoice number' : 'whether it is on an invoice'}`,
+    url: () => `/api/time/team/export?${params()}`,
+  });
   const header = pageHeader({
     title,
     subtitle: tm.scope === 'all' ? 'Everyone\'s time' : 'Time on the projects you lead',
-    actions: tm.scope === 'none' ? [] : [print],
+    actions: tm.scope === 'none' ? [] : [print, exportBtn],
   });
 
   const strip = unbilled

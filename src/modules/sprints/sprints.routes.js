@@ -4,7 +4,8 @@
  * /api/sprints (WP9). Every route after requireAuth carries its privilege; the record rules (who plans, starts, completes
  * and deletes a sprint; who moves a task between sprints) are the service's. Fixed paths come before `/:id`.
  *
- *   GET    /projects                  the projects the backlog page offers                                  (view)
+ *   GET    /projects                  the projects the backlog page offers; ?filter=mine those with an active
+ *                                     sprint of the person's (the dashboard's link, WP12)                    (view)
  *   GET    /choices?projectId=        a project's planned and active sprints: the board's Sprint filter, the task
  *                                     form's Sprint, Move to Sprint             (sprints.backlog, tasks.board or tasks.list view)
  *   GET    /backlog?projectId=        the backlog page: the active sprint, the planned ones, the backlog's numbers and
@@ -46,7 +47,7 @@ const query = (req) => Object.fromEntries(Object.entries(req.query || {}).map(([
 const VIEW = requirePrivilege('sprints.backlog', 'view');
 const SEES_SPRINTS = requireAnyPrivilege([['sprints.backlog', 'view'], ['tasks.board', 'view'], ['tasks.list', 'view']]);
 
-router.get('/projects', VIEW, async (req, res) => res.json({ data: await service.projectChoices() }));
+router.get('/projects', VIEW, async (req, res) => res.json({ data: await service.projectChoices(query(req), ctx(req)) }));
 router.get('/choices', SEES_SPRINTS, async (req, res) => res.json({ data: await service.choices(query(req)) }));
 router.get('/backlog', VIEW, async (req, res) => res.json({ data: await service.backlog(query(req), ctx(req)) }));
 router.get('/closed', VIEW, async (req, res) => list(res, await service.closedList(query(req))));

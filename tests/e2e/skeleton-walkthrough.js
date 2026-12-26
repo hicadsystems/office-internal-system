@@ -89,7 +89,7 @@ async function developerJourney(browser, dev) {
   await t.shot(page, 'forced-change-desktop-light');
   await t.finishSetup(page, { oneTime: dev.password, password: DEV_NEW_PASSWORD });
   await page.waitForSelector('#app-main h1', { timeout: 10000 });
-  check((await page.textContent('#app-main h1')).includes('Dashboard'), 'after the change the dashboard opens');
+  check(/^Good (morning|afternoon|evening)/.test(await page.textContent('#app-main h1')), 'after the change the dashboard opens');
 
   // a screen without the grant: the not-allowed state, and a 403 from the API
   await page.goto(`${BASE}/app.html#admin/users`);
@@ -288,7 +288,9 @@ async function menuScroll(browser) {
     const mb = await menu.boundingBox();
     const bb = await btn.boundingBox();
     check(Math.round(mb.width) === 224 && mb.y + mb.height <= bb.y, `the account menu is 224 px wide and opens above the button (${theme})`);
-    check((await d.page.evaluate(() => document.activeElement.textContent.trim())) === 'Change Password', 'the first row has the focus');
+    // the menu takes the focus a moment after it opens: wait for it, then press the key
+    const focused = await d.page.waitForFunction(() => document.activeElement.textContent.trim() === 'Change Password', null, { timeout: 5000 }).then(() => true, () => false);
+    check(focused, 'the first row has the focus');
     await d.page.keyboard.press('ArrowDown');
     check((await d.page.evaluate(() => document.activeElement.textContent.trim())) === 'Lock Screen', 'the arrow keys move through the rows');
     await t.shot(d.page, `account-menu-1440-${theme}`);
