@@ -166,7 +166,7 @@ async function validate(cfg, body, existingId, conn) {
   return { values, active, sortOrder };
 }
 
-/** A system row's fixed columns (its code and category) stay as they are: 409 SYSTEM_ROW. */
+/** A system row's fixed columns (its code and category, and an environment type's Production) stay as they are: 409 SYSTEM_ROW. */
 function guardSystemRow(cfg, before, values) {
   if (!before || !before.is_system) return;
   const changed = cfg.columns.filter((c) => c.fixed && String(values[c.key] ?? '') !== String(before[c.key] ?? ''));

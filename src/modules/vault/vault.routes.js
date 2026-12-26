@@ -47,7 +47,6 @@
  * vault.secrets'), so the routes that serve both take either privilege.
  */
 const express = require('express');
-const { rateLimit } = require('express-rate-limit');
 const service = require('./vault.service');
 const importer = require('./vault.import');
 const operations = require('./vault.operations');
@@ -82,21 +81,6 @@ const SECRETS = (action) => requirePrivilege('vault.secrets', action);
 const EITHER = (action) => requireAnyPrivilege([['vault.secrets', action], ['vault.company', action]]);
 const OFFBOARDING = requirePrivilege('vault.offboarding', 'view');
 
-// the reveal's hourly limit, per person (never per address): vault.reveals_per_hour, read on each request so a new
-// value applies at once. Refused reveals (no access, no fresh confirmation, wiped) do not count.
-const revealLimit = rateLimit({
-  windowMs: 60 * 60 * 1000,
-  limit: async () => settings.number('vault.reveals_per_hour'),
-  keyGenerator: (req) => `user:${req.user.id}`,
-  skipFailedRequests: true,
-  standardHeaders: 'draft-7',
-  legacyHeaders: false,
-  validate: { keyGeneratorIpFallback: false },
-  handler: async (_req, _res, next, options) => {
-    const n = typeof options.limit === 'function' ? await options.limit() : options.limit;
-    next(service.limitError(n));
-  },
-});
 const reauth = requireConfirmed(async () => settings.number('vault.reauth_minutes'));
 
 router.get('/meta', EITHER('view'), async (req, res) => res.json({ data: await service.meta(ctx(req)) }));
@@ -182,7 +166,7 @@ router.post('/custodians/:id/check', OPS('add'), async (req, res) => res.json({ 
 router.get('/secrets/:id', EITHER('view'), async (req, res) => res.json({ data: await service.get(req.params.id, ctx(req)) }));
 router.put('/secrets/:id', EITHER('edit'), async (req, res) => res.json({ data: await service.update(req.params.id, req.body || {}, ctx(req)) }));
 router.post('/secrets/:id/rotated', EITHER('edit'), async (req, res) => res.json({ data: await service.markRotated(req.params.id, ctx(req)) }));
-router.post('/secrets/:id/reveal', EITHER('view'), reauth, revealLimit, async (req, res) => {
+router.post('/secrets/:id/reveal', EITHER('view'), reauth, async (req, res) => {
   res.set({ 'Cache-Control': 'no-store', Pragma: 'no-cache' });
   res.json({ data: await service.reveal(req.params.id, ctx(req)) });
 });

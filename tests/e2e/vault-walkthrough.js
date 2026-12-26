@@ -197,6 +197,8 @@ async function apiChecks(pages, db) {
   const r3 = await reveal(other, KHB);
   check(r1.status === 200 && r2.status === 200 && r3.status === 429 && r3.body.error.code === 'REVEAL_LIMIT', 'over vault.reveals_per_hour in an hour, a reveal is refused (429 REVEAL_LIMIT)', `${r1.status} ${r2.status} ${r3.status}`);
   seen.push(r3.text);
+  const [[{ kept }]] = await db.query("SELECT COUNT(*) AS kept FROM audit_trail a JOIN users u ON u.id = a.user_id WHERE u.username = ? AND a.action = 'REVEAL'", [OTHER.username]);
+  check(Number(kept) === 2, 'the refused one is not in the trail, which is what the limit counts, so a restart forgets nothing');
   await db.query("UPDATE settings SET value = ? WHERE setting_key = 'vault.reveals_per_hour'", [limitRow.value]);
 
   section('Add, Edit, Mark Rotated');

@@ -466,7 +466,20 @@ function draw() {
 
 // ---- where to start: an open session (with or without setup left), a sign-in ticket, or the form ----
 
+/** The form at once, with what was typed (and the cursor) before this script ran. */
+function takeOver() {
+  const typed = ['username', 'password'].map((id) => [id, val(id)]);
+  const at = document.activeElement && document.activeElement.id;
+  drawSignin();
+  typed.forEach(([id, value]) => { $(id).value = value; });
+  if (at === 'password') $('password').focus();
+}
+
+// the checks below never take the form from someone who has begun to sign in
+const untouched = () => state.step === 'signin' && !state.error && !val('username') && !val('password');
+
 async function start() {
+  takeOver();
   try {
     const status = (await api.get('/api/auth/status', { skipAuthRedirect: true })).data;
     if (status && status.signedIn) {
@@ -475,11 +488,10 @@ async function start() {
       return;
     }
     const ticket = (await api.get('/api/auth/login/ticket', { skipAuthRedirect: true })).data;
-    if (ticket && ticket.who) { go('2fa', { who: ticket.who }); return; }
+    if (ticket && ticket.who && untouched()) go('2fa', { who: ticket.who });
   } catch (_) {
     // the server cannot be reached: the form stays, and signing in says why
   }
-  draw();
 }
 
 start();

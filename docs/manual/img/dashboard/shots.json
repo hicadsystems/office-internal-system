@@ -9,7 +9,7 @@
   },
   "dashboard-export-dialog": {
     "spec": "b866094287d62776",
-    "source": "153ed6c65ada4681",
+    "source": "5dd877cbc235401a",
     "devices": [
       "desktop",
       "phone"
@@ -17,7 +17,7 @@
   },
   "dashboard-filter-strip": {
     "spec": "c588b0fad3ada730",
-    "source": "d03dfccec29544e2",
+    "source": "40974e73f0fae257",
     "devices": [
       "desktop",
       "phone"

@@ -1,7 +1,7 @@
 {
   "vault-add-form": {
     "spec": "5b82c9aa29ae465a",
-    "source": "166b58e1d9e97698",
+    "source": "c899d0f9be667c97",
     "devices": [
       "desktop",
       "phone"
@@ -33,7 +33,7 @@
   },
   "vault-grant-form": {
     "spec": "7b3c118092497353",
-    "source": "166b58e1d9e97698",
+    "source": "c899d0f9be667c97",
     "devices": [
       "desktop",
       "phone"
@@ -73,7 +73,7 @@
   },
   "vault-project-tab": {
     "spec": "12e16fa5243ba316",
-    "source": "166b58e1d9e97698",
+    "source": "c899d0f9be667c97",
     "devices": [
       "desktop",
       "phone"

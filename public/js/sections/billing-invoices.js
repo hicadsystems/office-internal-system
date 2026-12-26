@@ -68,7 +68,7 @@ export async function mountInvoices(outlet, { info, query = {} } = {}) {
   const lv = listView({
     columns: [
       {
-        key: 'number', label: 'Invoice', w: 'w-[15%] [@media(min-width:761px)_and_(max-width:1100px)]:w-[23%] phone:w-[34%]',
+        key: 'number', label: 'Invoice', w: 'w-[15%] [@media(min-width:761px)_and_(max-width:1199px)]:w-[23%] phone:w-[34%]',
         render: (x) => [
           h('b', { className: 'font-mono font-semibold phone:text-xs', text: x.number || 'Draft' }),
           h('span', { className: 'block truncate text-xs text-muted-foreground [@media(min-width:1101px)]:hidden', text: x.client.name }),
@@ -76,10 +76,10 @@ export async function mountInvoices(outlet, { info, query = {} } = {}) {
       },
       { key: 'client', label: 'Client', w: 'w-[21%]', phone: false, narrow: false, render: (x) => x.client.name },
       { key: 'issued', label: 'Issued', w: 'w-[10.5%]', phone: false, narrow: false, render: (x) => (x.issueDate ? dmy(x.issueDate) : na()) },
-      { key: 'due', label: 'Due', w: 'w-[10.5%] [@media(min-width:761px)_and_(max-width:1100px)]:w-[14%]', phone: false, render: (x) => (x.dueDate ? h('span', { className: overdue(x) ? 'font-semibold text-error' : '', text: dmy(x.dueDate) }) : na()) },
-      { key: 'state', label: 'Status', w: 'w-[11%] [@media(min-width:761px)_and_(max-width:1100px)]:w-[14%] phone:w-[24%]', render: (x) => statusPill(x.state) },
-      { key: 'total', label: 'Total', w: 'w-[16%] [@media(min-width:761px)_and_(max-width:1100px)]:w-[24%] phone:w-[37%]', right: true, render: (x) => money(x.total, x.currency, `phone:text-xs ${x.state === 'void' ? 'text-muted-foreground line-through' : 'font-semibold'}`) },
-      { key: 'balance', label: 'Balance', w: 'w-[16%] [@media(min-width:761px)_and_(max-width:1100px)]:w-[25%]', right: true, phone: false, render: (x) => (x.balance === null ? na() : money(x.balance, x.currency, overdue(x) ? 'font-semibold text-error' : '')) },
+      { key: 'due', label: 'Due', w: 'w-[10.5%] [@media(min-width:761px)_and_(max-width:1199px)]:w-[14%]', phone: false, render: (x) => (x.dueDate ? h('span', { className: overdue(x) ? 'font-semibold text-error' : '', text: dmy(x.dueDate) }) : na()) },
+      { key: 'state', label: 'Status', w: 'w-[11%] [@media(min-width:761px)_and_(max-width:1199px)]:w-[14%] phone:w-[24%]', render: (x) => statusPill(x.state) },
+      { key: 'total', label: 'Total', w: 'w-[16%] [@media(min-width:761px)_and_(max-width:1199px)]:w-[24%] phone:w-[37%]', right: true, render: (x) => money(x.total, x.currency, `phone:text-xs ${x.state === 'void' ? 'text-muted-foreground line-through' : 'font-semibold'}`) },
+      { key: 'balance', label: 'Balance', w: 'w-[16%] [@media(min-width:761px)_and_(max-width:1199px)]:w-[25%]', right: true, phone: false, render: (x) => (x.balance === null ? na() : money(x.balance, x.currency, overdue(x) ? 'font-semibold text-error' : '')) },
     ],
     load: async ({ page }) => {
       const res = await api.get(`/api/billing/invoices?${params({ page: String(page) })}`);

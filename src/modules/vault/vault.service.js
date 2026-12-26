@@ -286,11 +286,19 @@ const encryptPayload = (payload) => aesGcm.encrypt(JSON.stringify(payload));
  * Reveal: the one way a value leaves the server. The route has already checked the re-authentication and the hourly
  * limit; this checks canReveal, decrypts and records REVEAL (who, which secret, when; never the value).
  */
+/** At most vault.reveals_per_hour a person in the last hour, counted from the audit trail, so a restart forgets none. */
+async function requireRevealsLeft(userId, conn) {
+  const most = await settings.number('vault.reveals_per_hour', conn);
+  await repo.lockUser(userId, conn); // two reveals at once wait for each other, so the last one is counted
+  if (await repo.countRecentReveals(userId, conn) >= most) throw limitError(most);
+}
+
 async function reveal(idRaw, ctx) {
   return db.transaction(async (tx) => {
     const { r, shape } = await findListed(idRaw, ctx, tx.connection);
     await requireSeen(ctx, shape);
     if (!(await access.canReveal(userOf(ctx), shape))) throw conflict('This secret was wiped: its value is gone.', 'WIPED');
+    await requireRevealsLeft(ctx.userId, tx.connection);
     const payload = decryptPayload(await repo.findPayload(r.id, tx.connection));
     await audit.record(tx, ctx.actor, {
       action: 'REVEAL', table: 'secrets', recordId: r.id,
@@ -665,5 +673,4 @@ module.exports = {
   offboarding,
   offboardingAll,
   meta,
-  limitError,
 };

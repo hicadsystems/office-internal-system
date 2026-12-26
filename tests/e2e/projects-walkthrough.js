@@ -313,6 +313,10 @@ async function apiChecks(pages, db) {
   section('Clients with projects, and delete');
   const delClient = await t.api(admin, 'DELETE', `/api/projects/clients/${clientId}`);
   check(delClient.status === 409 && delClient.body.error.code === 'CLIENT_HAS_PROJECTS', 'a client with projects is never deleted (409)');
+  const billed = (await t.api(admin, 'POST', '/api/projects/clients', { name: `${TAG} Rate Only` })).body.data.id;
+  await db.query("INSERT INTO billing_rates (client_id, hourly_rate, valid_from) VALUES (?, 1000, '2026-01-01')", [billed]);
+  const delBilled = await t.api(admin, 'DELETE', `/api/projects/clients/${billed}`);
+  check(delBilled.status === 409 && delBilled.body.error.code === 'CLIENT_HAS_BILLING' && /rates or invoices/.test(delBilled.body.error.message), 'nor one with a rate, and the message says why (409)');
   const spare = await t.api(admin, 'POST', '/api/projects', { ...base, name: `${TAG} Spare`, taskPrefix: PFX('S') });
   const del = await t.api(admin, 'DELETE', `/api/projects/${spare.body.data.id}`);
   check(del.status === 200 && (await t.api(admin, 'GET', `/api/projects/${spare.body.data.id}`)).status === 404, 'an administrator deletes a project (soft): it is gone from the lists');

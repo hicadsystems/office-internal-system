@@ -40,7 +40,7 @@ const publicLimit = rateLimit({
 /** Runs a step that counts a wrong answer against the client's address. */
 async function throttled(req, wrongCodes, work) {
   const key = clientKey(req);
-  throttle.check(key);
+  await throttle.checkAddress(key);
   try {
     const result = await work();
     throttle.clear(key);

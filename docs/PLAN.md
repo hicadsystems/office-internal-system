@@ -269,27 +269,28 @@ Kept by the administrator: updated when a package starts, reports, and is merged
 | 0 | D5 Design: the demo's missing pages and flows | `design-gaps` | Done | 10/12/2026 (PRs #4 and #5) |
 | 0 | Design standard: the demo is the standard for the live code | `design-standard` | Done | 10/12/2026 (PR #3) |
 | 0 | Design touches: the account menu, the side menu's scroll place, the teal printouts | `design-touches` | Done | 10/12/2026 (PR #6) |
-| 1 | WP1 Accounts and security | `accounts` | Not started | |
-| 1 | WP2 Static Tables, settings and backups | `static-tables` | Not started | |
-| 1 | C1 CI and the owner's deploy | `ci` | Not started | |
-| 1 | P1 Printouts | `printouts` | Not started | |
-| 2 | WP3 Clients and projects | `projects` | Not started | |
-| 2 | WP4 Servers, environments, deployments, domains | `hosting` | Not started | |
-| 2 | WP5 Search and imports | `search-import` | Not started | |
-| 3 | WP6 The vault | `vault` | Not started | |
-| 3 | WP7 Vault operations | `vault-ops` | Not started | |
-| 4 | WP8 Tasks | `tasks` | Not started | |
-| 4 | WP9 Sprints | `sprints` | Not started | |
-| 4 | WP10 Time tracking | `time-tracking` | Not started | |
-| 4 | WP11 Billing | `billing` | Not started | |
-| 5 | WP12 Dashboard and exports | `dashboard-exports` | Not started | |
-| 5 | X1 The installable app | `installable-app` | Not started | |
-| 6 | G1 The user guide | `user-guide` | Not started | |
-| 6 | G2 The user guide's chapters | `user-guide-content` | Not started | |
-| 6 | K1 The developer documents and the technical handbook | `docs-book` | Not started | |
+| 1 | WP1 Accounts and security | `accounts` | Done | 10/12/2026 (PR #8) |
+| 1 | WP2 Static Tables, settings and backups | `static-tables` | Done | 10/12/2026 (PR #9) |
+| 1 | C1 CI and the owner's deploy | `ci` | Done | 10/12/2026 (PR #10) |
+| 1 | P1 Printouts | `printouts` | Done | 11/12/2026 (PR #11) |
+| 2 | WP3 Clients and projects | `projects` | Done | 11/12/2026 (PR #12) |
+| 2 | WP4 Servers, environments, deployments, domains | `hosting` | Done | 14/12/2026 (PR #13) |
+| 2 | WP5 Search and imports | `search-import` | Done | 14/12/2026 (PR #14) |
+| 3 | WP6 The vault | `vault` | Done | 17/12/2026 (PR #15) |
+| 3 | WP7 Vault operations | `vault-ops` | Done | 17/12/2026 (PR #16) |
+| 4 | WP8 Tasks | `tasks` | Done | 18/12/2026 (PR #17) |
+| 4 | WP9 Sprints | `sprints` | Done | 18/12/2026 (PR #18) |
+| 4 | WP10 Time tracking | `time-tracking` | Done | 20/12/2026 (PR #19) |
+| 4 | WP11 Billing | `billing` | Done | 26/12/2026 (PR #20) |
+| 5 | WP12 Dashboard and exports | `dashboard-exports` | Done | 26/12/2026 (PR #21) |
+| 5 | X1 The installable app | `installable-app` | Done | 26/12/2026 (PR #22) |
+| 6 | G1 The user guide | `user-guide` | Done | 26/12/2026 (PR #23) |
+| 6 | G2 The user guide's chapters | `user-guide-content` | Done | 26/12/2026 (PR #24) |
+| 6 | K1 The developer documents and the technical handbook | `docs-book` | Done | 26/12/2026 (PR #25) |
+| 6 | D6 Dashboard redesign | `dashboard-redesign` | Done | 26/12/2026 (PR #26) |
 
 **The demo build is finished and frozen (owner, 10/12/2026).** The design phase is closed: D1 to D5, the design standard
 and the design touches are done, and `docs/design/demo.html`, the printout designs and `docs/design/tokens.css` are the
 approved standard that nobody changes unless the owner asks. The packages are marked Done as the owner said on 10/12/2026. S0 and D1 to D4 were built on the `wave-zero` branch (not
 `skeleton` and the other branch names above) and merged as pull request #2 on 07/12/2026; the design standard is #3,
-D5 and its follow-ups #4 and #5, and the design touches #6, all on 10/12/2026. `demo-freeze` is not merged yet.
+D5 and its follow-ups #4 and #5, and the design touches #6, and `demo-freeze` #7, all on 10/12/2026.

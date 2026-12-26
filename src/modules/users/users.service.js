@@ -5,7 +5,7 @@ const audit = require('../../shared/audit');
 const password = require('../../shared/password');
 const { personDto } = require('../../shared/person');
 const usersRepo = require('./users.repo');
-const { validationError, notFound, conflict } = require('../../shared/errors');
+const { validationError, notFound, conflict, forbidden } = require('../../shared/errors');
 const { pageOf } = require('../../shared/paging');
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -103,12 +103,21 @@ async function parseFields(body, { current = null } = {}, conn = null) {
   return f;
 }
 
+/** Only a full-access role reaches the Administrators: anyone else neither makes one nor changes one's account. */
+async function assertMayReach(actor, roles, conn) {
+  if (!roles.some((r) => r && r.full_access)) return;
+  const self = await usersRepo.findById(actor.userId, conn);
+  if (self && self.full_access) return;
+  throw forbidden('Only an administrator may add an administrator or change an administrator\'s account.', 'ADMINISTRATORS_ONLY');
+}
+
 /** Adds an account with a random one-time password, returned once and kept nowhere in clear. */
 async function create(body, actor) {
   const oneTime = password.generateOneTime();
   const passwordHash = await password.hash(oneTime);
   const id = await db.transaction(async (tx) => {
     const f = await parseFields(body, {}, tx.connection);
+    await assertMayReach(actor, [await usersRepo.findRole(f.roleId, tx.connection)], tx.connection);
     if (await usersRepo.findByUsername(f.username, tx.connection)) {
       throw conflict('That username is already in use.', 'DUPLICATE_USERNAME', { username: 'That username is already in use.' });
     }
@@ -128,6 +137,7 @@ async function update(idRaw, body, actor) {
     const before = await usersRepo.findById(id, tx.connection, { lock: true });
     if (!before) throw notFound('Account not found.');
     const f = await parseFields(body, { current: before }, tx.connection);
+    await assertMayReach(actor, [before, await usersRepo.findRole(f.roleId, tx.connection)], tx.connection);
     if (f.roleId !== before.role_id) {
       if (id === actor.userId) {
         throw conflict('You cannot change the role of your own account.', 'SELF_ROLE_CHANGE', { roleId: 'You cannot change your own role.' });
@@ -151,6 +161,7 @@ async function setActive(idRaw, active, actor) {
   await db.transaction(async (tx) => {
     const before = await usersRepo.findById(id, tx.connection, { lock: true });
     if (!before) throw notFound('Account not found.');
+    await assertMayReach(actor, [before], tx.connection);
     if (!!before.is_active === active) {
       throw conflict(active ? 'This account is already active.' : 'This account is already deactivated.', 'NO_CHANGE');
     }
@@ -179,6 +190,7 @@ async function resetPassword(idRaw, actor) {
   const username = await db.transaction(async (tx) => {
     const target = await usersRepo.findById(id, tx.connection, { lock: true });
     if (!target) throw notFound('Account not found.');
+    await assertMayReach(actor, [target], tx.connection);
     if (id === actor.userId) throw conflict('Use Change Password in the account menu for your own account.', 'SELF_RESET');
     if (!target.is_active) throw conflict('This account is deactivated. Reactivate it before resetting its password.', 'ACCOUNT_INACTIVE');
     await usersRepo.setOneTimePassword(id, passwordHash, actor.userId, tx.connection);
@@ -206,6 +218,7 @@ async function resetTwoFactor(idRaw, actor) {
   await db.transaction(async (tx) => {
     const target = await usersRepo.findById(id, tx.connection, { lock: true });
     if (!target) throw notFound('Account not found.');
+    await assertMayReach(actor, [target], tx.connection);
     if (id === actor.userId) throw conflict('You cannot reset the 2FA of your own account. Ask another administrator.', 'SELF_RESET_2FA');
     if (!target.is_active) throw conflict('This account is deactivated. Reactivate it before resetting its 2FA.', 'ACCOUNT_INACTIVE');
     await usersRepo.clearTwoFactor(id, actor.userId, tx.connection);

@@ -60,7 +60,7 @@ export async function mountAdminRoles(outlet, { info } = {}) {
   const lv = listView({
     columns: [
       { key: 'name', label: 'Role', className: 'font-semibold text-foreground' },
-      { key: 'description', label: 'Description', render: (r) => r.description || '-', className: 'max-w-md truncate' },
+      { key: 'description', label: 'Description', render: (r) => r.description || '-', shrink: true, headClassName: 'w-[45%]' },
       { key: 'userCount', label: 'Users', render: (r) => String(r.userCount) },
       { key: 'access', label: 'Access', render: accessPill },
     ],

@@ -1,7 +1,7 @@
 {
   "tasks-board-page": {
     "spec": "1ba41a6e63b325dc",
-    "source": "229f21cf9c4e2a31",
+    "source": "1195e6cb63817621",
     "devices": [
       "desktop",
       "phone"
@@ -9,7 +9,7 @@
   },
   "tasks-dialog": {
     "spec": "223b8e9cffd1dbcd",
-    "source": "229f21cf9c4e2a31",
+    "source": "1195e6cb63817621",
     "devices": [
       "desktop",
       "phone"
@@ -17,7 +17,7 @@
   },
   "tasks-list-page": {
     "spec": "bb04e74d899cc8c4",
-    "source": "229f21cf9c4e2a31",
+    "source": "1195e6cb63817621",
     "devices": [
       "desktop",
       "phone"
@@ -25,7 +25,7 @@
   },
   "tasks-mine-page": {
     "spec": "61aaa705568e2b90",
-    "source": "229f21cf9c4e2a31",
+    "source": "1195e6cb63817621",
     "devices": [
       "desktop",
       "phone"
@@ -33,7 +33,7 @@
   },
   "tasks-move-dialog": {
     "spec": "f8ff1b07a186e73e",
-    "source": "229f21cf9c4e2a31",
+    "source": "1195e6cb63817621",
     "devices": [
       "desktop",
       "phone"
@@ -41,7 +41,7 @@
   },
   "tasks-new-form": {
     "spec": "b7cc448697fc0041",
-    "source": "229f21cf9c4e2a31",
+    "source": "1195e6cb63817621",
     "devices": [
       "desktop",
       "phone"

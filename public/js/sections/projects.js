@@ -63,14 +63,16 @@ export async function mountProjects(outlet, { info, query = {} } = {}) {
       {
         key: 'name',
         label: 'Project',
+        shrink: true,
         headClassName: 'w-[38%]',
         className: 'text-foreground',
         render: (p) => projectName(p, { sub: [p.taskPrefix, p.type && p.type.name].filter(Boolean).join(' · ') }),
       },
-      { key: 'client', label: 'Client', headClassName: 'w-[24%]', className: 'font-normal text-muted-foreground', render: (p) => (p.client ? p.client.name : '-') },
+      { key: 'client', label: 'Client', shrink: true, headClassName: 'w-[24%]', className: 'font-normal text-muted-foreground', render: (p) => (p.client ? p.client.name : '-') },
       {
         key: 'lead',
         label: 'Lead',
+        shrink: true,
         headClassName: 'w-[22%]',
         render: (p) => {
           const l = leadOf(p);

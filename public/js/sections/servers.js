@@ -72,6 +72,7 @@ export async function mountServers(outlet, { info, query = {} } = {}) {
       {
         key: 'name',
         label: 'Server',
+        shrink: true,
         headClassName: 'w-[28%]',
         className: 'text-foreground',
         render: (s) => h('span', { className: 'block min-w-0' }, [
@@ -82,6 +83,7 @@ export async function mountServers(outlet, { info, query = {} } = {}) {
       {
         key: 'provider',
         label: 'Provider',
+        shrink: true,
         headClassName: 'w-[22%]',
         className: 'font-normal',
         render: (s) => h('span', { className: 'block min-w-0' }, [
@@ -92,6 +94,7 @@ export async function mountServers(outlet, { info, query = {} } = {}) {
       {
         key: 'runs',
         label: 'What Runs Here',
+        shrink: true,
         headClassName: 'w-[30%]',
         className: 'font-normal',
         render: (s) => h('span', { className: 'block min-w-0' }, [

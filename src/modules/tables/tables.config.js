@@ -75,7 +75,7 @@ const TABLES = [
   lookup('project-types', 'Project Types', 'Type', 'ref_project_type'),
   lookup('engagement-types', 'Engagement Types', 'Engagement Type', 'ref_engagement_type'),
   lookup('environment-types', 'Environment Types', 'Environment Type', 'ref_environment_type',
-    [{ key: 'is_production', label: 'Production', type: 'bool', list: true, flag: true, hint: 'Production (the vault\'s access rules read it)' }]),
+    [{ key: 'is_production', label: 'Production', type: 'bool', list: true, flag: true, fixed: true, hint: 'Production (the vault\'s access rules read it)' }]),
   lookup('deployment-statuses', 'Deployment Statuses', 'Deployment Status', 'ref_deployment_status'),
   lookup('tech-stack', 'Tech Stack', 'Technology', 'ref_tech_stack',
     [categoryColumn(['frontend', 'backend', 'database', 'hosting'])]),

@@ -84,7 +84,7 @@ The screen hides what a person may not do, but only the server decides.
 - Signing in takes a password, then a 2FA code. Only then is a row written to `user_sessions`. The cookie holds a signed token that names that row, so a session can be ended or locked from the server, and a restart signs nobody out.
 - `requireAuth` reads the session, the account and its privileges on every request. A changed role or a deactivated account counts at once.
 - The cookie is `HttpOnly` and `SameSite=Strict`, and `Secure` in production. There are no bearer tokens.
-- **Kept in the process's memory**, so a restart clears them: the throttle of failed sign-ins by address, and the count of reveals an hour. An account's lockout is in the database and survives.
+- **The limits survive a restart.** An account's lockout is on its row. The reveals of the last hour, and the refused sign-ins of an address, are counted from the audit trail. Only a failed unlock and a Forgot Password request are counted in the process's memory.
 
 ## The vault
 

@@ -134,6 +134,9 @@ async function api(page, db) {
   check(del.status === 409 && del.body.error.code === 'SYSTEM_ROW', 'a system status cannot be deleted (409 SYSTEM_ROW)');
   const delLive = await t.api(page, 'DELETE', `/api/tables/environment-types/${live.id}`);
   check(delLive.status === 409 && delLive.body.error.code === 'SYSTEM_ROW', 'nor can Live');
+  const calm = await t.api(page, 'PUT', `/api/tables/environment-types/${live.id}`, { name: live.name, code: live.code, color: live.color, is_production: 0, is_active: true });
+  const still = (await t.api(page, 'GET', '/api/tables/environment-types')).body.data.find((e) => e.id === live.id);
+  check(calm.status === 409 && calm.body.error.code === 'SYSTEM_ROW' && still.is_production === 1, 'and Live stays a production type: the vault\'s access rules read it', `${calm.status}`);
   const keep = { name: done.name, code: done.code, category: done.category, color: done.color, is_active: true };
   const recode = await t.api(page, 'PUT', `${sbase}/${done.id}`, { ...keep, code: 'FINISHED' });
   check(recode.status === 409 && recode.body.error.code === 'SYSTEM_ROW', 'its code cannot change (409 SYSTEM_ROW)');

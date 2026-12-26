@@ -47,7 +47,7 @@ function renderHeader(info) {
     : h('img', { src: '/assets/logo.svg', alt: '', className: 'ml-1.5 h-9 w-9 flex-none' });
   const search = h('button', { type: 'button', className: ROUND, 'aria-label': 'Search', onClick: () => openSearch() }, icon('search', 'icon h-5 w-5'));
   const account = h('button', { type: 'button', className: ROUND, 'aria-label': 'Account' },
-    avatar({ person: user, size: 'xs', className: 'bg-sidebar-accent text-sidebar-accent-foreground shadow-none ring-0' }));
+    avatar({ person: user, size: 'xs', className: '!bg-none bg-sidebar-accent text-sidebar-accent-foreground shadow-none ring-0' }));
   attachMenu(account, accountItems, { variant: 'account', title: user.fullName || user.username || 'Account', subtitle: `${user.username || ''} · ${roleLabel(user)}` });
   header.replaceChildren(
     lead,

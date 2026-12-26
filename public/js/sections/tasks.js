@@ -66,6 +66,7 @@ export function taskListView({ load, onPick, onLoaded, empty }) {
       {
         key: 'task',
         label: 'Task',
+        shrink: true,
         headClassName: 'w-[46%]',
         className: 'text-foreground',
         // the project's logo is its avatar wherever it shows (owner, 10/12/2026)
@@ -77,7 +78,7 @@ export function taskListView({ load, onPick, onLoaded, empty }) {
           ]),
         ]),
       },
-      { key: 'assignee', label: 'Assignee', headClassName: 'w-[22%]', className: 'font-normal', render: (t) => personLine(t.assignee) },
+      { key: 'assignee', label: 'Assignee', shrink: true, headClassName: 'w-[22%]', className: 'font-normal', render: (t) => personLine(t.assignee) },
       { key: 'status', label: 'Status', headClassName: 'w-[16%]', render: (t) => statusPill(t.status) },
       { key: 'priority', label: 'Priority', headClassName: 'w-[16%]', render: (t) => priorityPill(t.priority) },
     ],

@@ -208,6 +208,34 @@ async function menuFolding(browser) {
   await page.goto(`${BASE}/app.html#dashboard`);
   await page.waitForSelector('#app-main h1');
   check((await width(page, '#rail')) === 240, 'the menu is open at 1024 px');
+  // the menu open and the page at its narrowest: every table still fits
+  for (const size of [1000, 1101, 1199]) {
+    await page.setViewportSize({ width: size, height: 900 });
+    const cut = [];
+    for (const route of ['projects', 'works-done', 'clients', 'servers', 'domains', 'tasks/list', 'time/team', 'billing/invoices', 'admin/users', 'admin/roles', 'admin/audit']) {
+      await page.goto(`${BASE}/app.html#${route}`);
+      await page.locator('#app-main tbody tr').first().waitFor();
+      await page.waitForLoadState('networkidle');
+      const over = await page.evaluate(() => [...document.querySelectorAll('#app-main table')].some((x) => x.offsetParent && x.getBoundingClientRect().right > x.parentElement.getBoundingClientRect().right + 1));
+      if (over || (await t.layoutIssues(page)).length) cut.push(route);
+    }
+    check(cut.length === 0, `no table is cut off at ${size} px`, cut.join());
+  }
+  // a slow page never moves the cursor from someone already typing in a dialog
+  await page.goto(`${BASE}/app.html#servers`);
+  await page.getByRole('button', { name: 'New Server' }).waitFor();
+  const [first, second] = await page.evaluate(async () => {
+    [...document.querySelectorAll('#app-main button')].find((b) => /New Server/.test(b.textContent)).click();
+    document.querySelector('[role="dialog"] [name="provider"]').focus();
+    await new Promise((done) => setTimeout(done, 100));
+    const typing = document.activeElement.name;
+    document.querySelector('[role="dialog"] [aria-label="Close"]').click();
+    [...document.querySelectorAll('#app-main button')].find((b) => /New Server/.test(b.textContent)).click();
+    await new Promise((done) => setTimeout(done, 100));
+    return [typing, document.activeElement.name];
+  });
+  check(first === 'provider' && second === 'name', 'a dialog starts in its first field, and leaves the cursor where the person has put it', `${first}, ${second}`);
+  await page.keyboard.press('Escape');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.locator('#rail-toggle').click();
   check((await width(page, '#rail')) === 66, 'the toggle folds it at 1440 px');

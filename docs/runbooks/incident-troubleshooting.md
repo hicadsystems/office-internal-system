@@ -138,7 +138,6 @@ A failed e-mail never undoes the change it was about. A task is still assigned.
 | `No Chrome or Edge installation was found` | Windows, with neither | install one, or set `PDF_CHROMIUM_PATH` |
 | `error while loading shared libraries` | a new server lacks what Chromium needs | install the library it names |
 | `The printout timed out`, `Target closed` | too little memory, or a very long printout | try again; set `PDF_TAB_POOL_SIZE=1`; ask the host about memory limits |
-| `spawn ETXTBSY`, once, just after a start | two PDFs asked for while the browser was unpacking | try again |
 | The PDF is made, but the preview is empty | the browser, not the server | press **Download PDF**; reload the page |
 
 ## The backup failed
@@ -182,7 +181,7 @@ The host may stop the app when it is idle, or when it uses too much memory. **Th
 | A running timer | keeps running: only its start is stored |
 | The daily jobs and the backup | are not affected: cron runs them |
 | The first page, and the first PDF | are slower |
-| The hourly count of reveals, and failed sign-ins by address | start again from nothing |
+| The hourly count of reveals, and refused sign-ins by address | carry on: they are counted from the audit trail |
 | A form someone was filling in | is still on their screen: they press Save again |
 
 If it restarts **again and again**, read the log just before each start. A crash prints its error. No error usually means the host's memory limit: set `PDF_TAB_POOL_SIZE=1`, and ask the host.
