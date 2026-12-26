@@ -146,6 +146,8 @@ export function openDialog({ title = '', body = null, footer = null, size = 'md'
   setInert(true);
 
   setTimeout(() => {
+    // someone already typing in the dialog keeps their place: the focus moves in only from outside it
+    if (done || panel.contains(document.activeElement)) return;
     const target = typeof initialFocus === 'string' ? panel.querySelector(initialFocus) : initialFocus;
     (target || closeBtn).focus();
   }, 0);

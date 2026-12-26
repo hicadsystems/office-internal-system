@@ -47,10 +47,11 @@
         </div>
 
         <div id="auth-card" class="rounded-dialog border border-login-ink/10 bg-login-glass shadow-pop backdrop-blur-md">
+          <!-- Until the script takes over (js/sections/auth.js) nothing can be sent: the button waits and the fields have no names -->
           <form id="login-form" data-step="signin" class="space-y-4 p-6" novalidate>
             <div>
               <label for="username" class="mb-1 block text-xs font-semibold text-login-ink/80">Username</label>
-              <input id="username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="Your username"
+              <input id="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="Your username"
                 class="w-full rounded-ctl border border-login-ink/15 bg-login-ink/5 px-3 py-2.5 text-sm text-login-ink transition placeholder:text-login-ink/70 focus:border-login-dot focus:bg-login-ink/10 focus:outline-none focus:ring-4 focus:ring-login-dot/30 phone:h-tap" />
             </div>
             <div>
@@ -58,11 +59,11 @@
                 <label for="password" class="block text-xs font-semibold text-login-ink/80">Password</label>
               </div>
               <div class="relative">
-                <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Your password"
+                <input id="password" type="password" autocomplete="current-password" required placeholder="Your password"
                   class="w-full rounded-ctl border border-login-ink/15 bg-login-ink/5 py-2.5 pl-3 pr-11 text-sm text-login-ink transition placeholder:text-login-ink/70 focus:border-login-dot focus:bg-login-ink/10 focus:outline-none focus:ring-4 focus:ring-login-dot/30 phone:h-tap" />
               </div>
             </div>
-            <button id="login-submit" type="submit"
+            <button id="login-submit" type="submit" disabled
               class="group inline-flex h-11 w-full items-center justify-center gap-2 rounded-ctl bg-gradient-to-r from-login-accent to-login-accent-deep px-4 text-sm font-semibold text-on-fill shadow-lg transition-all hover:-translate-y-0.5 hover:shadow-xl hover:brightness-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-login-dot/40 active:translate-y-0 disabled:pointer-events-none disabled:opacity-60 phone:h-tap">
               <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#log-in"></use></svg>
               <span>Sign In</span>
